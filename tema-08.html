@@ -1,0 +1,1632 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#0f4c5c">
+  <title>Testes de consolidação</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --tint: #eef5f7;
+      --accent-soft: #e6f1f4;
+      --text: #16202a;
+      --text-2: #475569;
+      --text-3: #64748b;
+      --scenario: #334155;
+      --border: #d9e2ec;
+      --border-strong: #bcccdc;
+      --accent: #0f4c5c;
+      --accent-hover: #0b3a47;
+      --ok-bg: #edf7f1;
+      --ok-border: #9bd3b2;
+      --ok-text: #14532d;
+      --err-bg: #fdf2f2;
+      --err-border: #eeb4b4;
+      --err-text: #8b1e1e;
+      --warn-bg: #fff8e6;
+      --warn-border: #e6c677;
+      --warn-text: #854d0e;
+      --radius-sm: 8px;
+      --radius: 10px;
+      --radius-lg: 14px;
+      --shadow: 0 1px 2px rgb(15 35 50 / .04), 0 2px 6px rgb(15 35 50 / .04);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 400 1rem/1.5 var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, p, dl, dd, ul, ol { margin: 0; }
+    h1, h2, h3, h4 { font-weight: 650; letter-spacing: -.01em; }
+    h1 { font-size: clamp(1.6rem, 3.6vw, 2.15rem); line-height: 1.18; }
+    h2 { font-size: 1.12rem; line-height: 1.3; }
+    h3 { font-size: 1.02rem; line-height: 1.35; }
+    main { min-width: 0; overflow-wrap: anywhere; }
+    abbr[title] { text-decoration: none; cursor: help; }
+    .numeric, .num { font-variant-numeric: tabular-nums; }
+    .muted { color: var(--text-3); }
+    .prose { white-space: pre-wrap; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    .wrap { width: min(64rem, calc(100% - 2rem)); margin-inline: auto; }
+    .wrap.narrow { width: min(46rem, calc(100% - 2rem)); }
+    .wrap.review-wrap { width: min(52rem, calc(100% - 2rem)); }
+    .wrap.test-wrap { width: min(50rem, calc(100% - 2rem)); }
+    .page { padding-block: clamp(1.25rem, 4vw, 2.5rem) max(2.5rem, env(safe-area-inset-bottom)); }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: .74rem;
+      font-weight: 650;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+    .lede { color: var(--text-2); font-size: 1rem; margin-block-start: .35rem; }
+    .page-header h1 { margin-block-start: .3rem; }
+
+    .icon {
+      width: 1em;
+      height: 1em;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Botões */
+    button, textarea { font: inherit; color: inherit; }
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .4rem;
+      min-height: 2.375rem;
+      padding: .45rem .95rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      font-size: .9rem;
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color .12s, border-color .12s, color .12s;
+    }
+    button:hover { background: var(--surface-subtle); border-color: var(--accent); color: var(--accent); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
+    button.ghost { border-color: transparent; background: transparent; color: var(--text-2); }
+    button.ghost:hover { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+    button.compact { min-height: 2rem; padding: .3rem .7rem; font-size: .85rem; }
+    button:disabled, button:disabled:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border);
+      color: var(--text-3);
+      opacity: .7;
+      cursor: default;
+    }
+    button.primary:disabled { background: var(--border-strong); border-color: var(--border-strong); color: #fff; }
+    button:focus-visible, textarea:focus-visible, .option:has(input:focus-visible) {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    [tabindex="-1"]:focus:not(:focus-visible), h1[tabindex="-1"]:focus { outline: none; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    /* Pills e badges */
+    .pill, .badge, .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-2);
+      font-size: .76rem;
+      font-weight: 600;
+      line-height: 1.25;
+      padding: .18rem .6rem;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .badge { border-radius: 6px; background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+    .tone-accent { background: var(--accent-soft); border-color: #b9d6de; color: var(--accent); }
+    .tone-ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .tone-err { background: var(--err-bg); border-color: var(--err-border); color: var(--err-text); }
+    .tone-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .tone-neutral { background: var(--surface-subtle); border-color: var(--border); color: var(--text-2); }
+    .dot { width: .45rem; height: .45rem; border-radius: 50%; background: currentColor; flex: none; }
+
+    .notice {
+      margin-block-start: 1rem;
+      padding: .6rem .85rem;
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius-sm);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: .87rem;
+    }
+
+    /* Índice / hub */
+    .hub-header { margin-block-end: 1.25rem; }
+    .summary { padding: 1.1rem 1.25rem; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr); gap: 1rem 2rem; align-items: center; }
+    .summary-label { font-size: .8rem; font-weight: 600; color: var(--text-2); }
+    .summary-value { font-size: 1.05rem; font-weight: 650; margin-block: .1rem .5rem; }
+    .meter { height: 8px; border-radius: 999px; background: var(--accent-soft); overflow: hidden; }
+    .meter-fill { height: 100%; border-radius: inherit; background: var(--accent); transition: width .3s; }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+    .stats > div { padding-inline-start: .85rem; border-inline-start: 1px solid var(--border); }
+    .stats dt { font-size: .78rem; color: var(--text-3); }
+    .stats dd { font-size: 1.15rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .stats dd small { font-size: .78rem; font-weight: 500; color: var(--text-3); margin-inline-start: .3rem; }
+
+    .section { margin-block-start: 2rem; }
+    .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem 1rem; margin-block-end: .75rem; }
+    .section-head .legend { font-size: .78rem; color: var(--text-3); }
+    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+    .module-card { display: flex; flex-direction: column; gap: .5rem; padding: 1rem 1.1rem; transition: border-color .12s, box-shadow .12s; }
+    .module-card:hover { border-color: var(--border-strong); }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+    .module-card h3 { font-size: 1.02rem; }
+    .meta-line { display: flex; flex-wrap: wrap; gap: .15rem .5rem; color: var(--text-3); font-size: .83rem; font-variant-numeric: tabular-nums; }
+    .meta-line > span + span::before { content: "·"; margin-inline-end: .5rem; color: var(--border-strong); }
+    .module-desc { color: var(--text-2); font-size: .9rem; }
+    .card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-block-start: auto; padding-block-start: .6rem; border-top: 1px solid var(--border); }
+    .card-foot .note { font-size: .8rem; color: var(--text-3); font-variant-numeric: tabular-nums; }
+    .card-foot .actions { margin-inline-start: auto; }
+    .module-card--final { border-inline-start: 4px solid var(--accent); background: linear-gradient(90deg, #f6fafb, var(--surface) 55%); padding-inline-start: 1.25rem; }
+    .module-card--final h3 { font-size: 1.12rem; }
+
+    /* Introdução (módulo isolado) */
+    .intro-card { margin-block-start: 1.25rem; padding: 1.25rem; display: grid; gap: 1rem; }
+    .intro-card .stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+    .intro-card .stats dd { font-size: .98rem; }
+    .intro-card p { color: var(--text-2); font-size: .92rem; }
+
+    /* Execução do teste */
+    .testbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: rgb(255 255 255 / .96);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: saturate(1.4) blur(6px);
+    }
+    .testbar-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3.1rem; padding-block: .45rem; }
+    .testbar-left { display: flex; align-items: center; gap: .6rem; min-width: 0; flex: 1; }
+    .testbar-left button { padding-inline: .5rem .7rem; }
+    .testbar-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; font-weight: 650; }
+    .testbar-name .short { display: none; }
+    .testbar-counter { flex: none; color: var(--text-3); font-size: .82rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .testbar-right { display: flex; align-items: center; gap: .5rem; flex: none; }
+    button.timer {
+      min-height: 2rem;
+      padding: .25rem .65rem;
+      border-radius: 999px;
+      border-color: var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: .88rem;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      min-width: 5.4rem;
+    }
+    button.timer .icon { color: var(--text-3); font-size: .9em; }
+    button.timer:hover { border-color: var(--accent); color: var(--accent); background: var(--tint); }
+    button.timer.is-paused { border-style: dashed; color: var(--text-3); background: var(--surface); }
+    button.timer.is-over { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    button.timer.is-over .icon { color: var(--warn-text); }
+    .thin-progress { height: 3px; background: var(--accent-soft); }
+    .thin-progress-fill { height: 100%; background: var(--accent); transition: width .25s; }
+
+    .test-body { padding-block: .9rem max(2.25rem, env(safe-area-inset-bottom)); display: grid; gap: .75rem; }
+    .qnav { display: flex; flex-wrap: wrap; gap: .3rem; }
+    .qnav button {
+      position: relative;
+      width: 2.125rem;
+      min-height: 2rem;
+      height: 2rem;
+      padding: 0;
+      border-color: var(--border);
+      border-radius: 7px;
+      color: var(--text-2);
+      font-size: .82rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .qnav.dense { gap: .19rem; }
+    .qnav.dense button { width: 1.85rem; }
+    .qnav button[data-answered="true"] { background: var(--accent-soft); border-color: #b9d6de; color: var(--accent); }
+    .qnav button[aria-current="step"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .qnav button[data-flagged="true"]::after {
+      content: "";
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: .58rem;
+      height: .58rem;
+      border-radius: 50%;
+      background: #d99a0b;
+      box-shadow: 0 0 0 2px var(--bg);
+    }
+
+    .qcard { display: grid; }
+    .qcard-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .7rem 1.1rem .1rem; }
+    .qcard-type { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem .6rem; min-width: 0; }
+    .type-hint { font-size: .8rem; color: var(--text-3); }
+    button.flag { min-height: 1.85rem; padding: .2rem .6rem; border-color: transparent; background: transparent; color: var(--text-3); font-size: .8rem; font-weight: 600; }
+    button.flag:hover { background: var(--warn-bg); color: var(--warn-text); border-color: transparent; }
+    button.flag[aria-pressed="true"] { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    button.flag[aria-pressed="true"] .icon { fill: currentColor; }
+    .qcard-body { padding: .55rem 1.1rem 1rem; display: grid; gap: .7rem; }
+    .scenario { color: var(--scenario); font-size: .95rem; line-height: 1.55; white-space: pre-wrap; }
+    .statements {
+      list-style: none;
+      margin: 0;
+      padding: .75rem .95rem;
+      border: 1px solid var(--border);
+      border-inline-start: 3px solid var(--accent);
+      border-radius: var(--radius);
+      background: var(--surface-subtle);
+      display: grid;
+      gap: .55rem;
+    }
+    .statements li {
+      display: grid;
+      grid-template-columns: 1.85rem minmax(0, 1fr);
+      gap: .5rem;
+      align-items: baseline;
+      font-size: .95rem;
+      line-height: 1.48;
+      color: var(--text);
+    }
+    .stmt-num {
+      font-weight: 700;
+      font-size: .78rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 5px;
+      text-align: center;
+      padding: .1rem .2rem;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .03em;
+    }
+    .prompt { font-size: 1.08rem; font-weight: 650; line-height: 1.42; letter-spacing: 0; white-space: pre-wrap; }
+    .option-list { display: grid; gap: .45rem; margin-block-start: .1rem; }
+    .option-list--tf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+    .option-list--tf .option { align-items: center; padding-block: .78rem; }
+    .option {
+      position: relative;
+      display: grid;
+      grid-template-columns: auto auto minmax(0, 1fr);
+      align-items: start;
+      gap: .65rem;
+      padding: .62rem .9rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color .12s, background-color .12s;
+    }
+    .option:hover { border-color: var(--border-strong); background: var(--surface-subtle); }
+    .option:has(input:checked) { border-color: var(--accent); background: var(--tint); box-shadow: inset 0 0 0 1px var(--accent); }
+    .option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+    .option-mark {
+      display: grid;
+      place-items: center;
+      width: 1.1rem;
+      height: 1.1rem;
+      margin-block-start: .17rem;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: #fff;
+      transition: background-color .12s, border-color .12s;
+    }
+    .option--single .option-mark { border-radius: 50%; }
+    .option--multi .option-mark { border-radius: 4px; }
+    .option-mark .icon { width: .8rem; height: .8rem; stroke-width: 3; opacity: 0; }
+    .option:has(input:checked) .option-mark { border-color: var(--accent); background: var(--accent); }
+    .option--single:has(input:checked) .option-mark { box-shadow: inset 0 0 0 3px #fff; }
+    .option--multi:has(input:checked) .option-mark .icon { opacity: 1; }
+    .option-letter { min-width: 1rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.5; }
+    .option-text { font-size: .95rem; line-height: 1.5; white-space: pre-wrap; }
+
+    .short-label { font-size: .84rem; color: var(--text-2); font-weight: 600; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 6.5rem;
+      padding: .7rem .8rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+      font-size: .95rem;
+      line-height: 1.5;
+      resize: vertical;
+      transition: border-color .12s, box-shadow .12s;
+    }
+    textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgb(15 76 92 / .15); outline: none; }
+    textarea:focus-visible { outline: none; }
+    .counter { text-align: right; font-size: .78rem; color: var(--text-3); font-variant-numeric: tabular-nums; margin-block-start: .3rem; }
+
+    .qcard-foot { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .7rem 1.1rem; border-top: 1px solid var(--border); background: var(--surface-subtle); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+    .kbd-hint { color: var(--text-3); font-size: .76rem; display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; }
+    kbd {
+      display: inline-block;
+      min-width: 1.35rem;
+      padding: .05rem .35rem;
+      border: 1px solid var(--border);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      background: var(--surface);
+      color: var(--text-2);
+      font: 600 .72rem/1.4 var(--font);
+      text-align: center;
+    }
+
+    /* Diálogos */
+    dialog {
+      width: min(30rem, calc(100% - 2rem));
+      max-height: calc(100% - 2rem);
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 18px 50px rgb(15 35 50 / .18);
+    }
+    dialog::backdrop { background: rgb(22 32 42 / .4); }
+    .dialog-body { display: grid; gap: .85rem; padding: 1.35rem 1.4rem 1.2rem; }
+    .dialog-body p { color: var(--text-2); font-size: .92rem; }
+    .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin-block-start: .25rem; }
+    .finish-summary { list-style: none; padding: 0; display: grid; gap: .45rem; }
+    .finish-summary li { display: flex; gap: .55rem; align-items: flex-start; padding: .55rem .75rem; border: 1px solid; border-radius: var(--radius-sm); font-size: .9rem; }
+    .finish-summary li .icon { margin-block-start: .2rem; }
+    .finish-summary small { display: block; font-size: .8rem; opacity: .85; font-variant-numeric: tabular-nums; }
+    #copy-dialog { width: min(42rem, calc(100% - 2rem)); }
+    #copy-output { min-height: 14rem; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .82rem; }
+
+    /* Revisão */
+    .review-summary { margin-block-start: 1.25rem; padding: 1.2rem 1.3rem; display: grid; gap: 1.1rem; }
+    .score-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.1rem 1.75rem; align-items: center; }
+    .score { display: grid; gap: .1rem; padding-inline-end: 1.75rem; border-inline-end: 1px solid var(--border); }
+    .score-label { font-size: .78rem; color: var(--text-3); font-weight: 600; }
+    .score-value { font-size: 2.4rem; font-weight: 700; line-height: 1.05; color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+    .score-sub { font-size: .85rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+    .breakdown { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: .7rem 1rem; }
+    .breakdown dt { font-size: .76rem; color: var(--text-3); }
+    .breakdown dd { font-size: .95rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .breakdown dd small { display: block; font-size: .74rem; font-weight: 500; color: var(--text-3); }
+    .review-actions { padding-block-start: 1rem; border-top: 1px solid var(--border); display: grid; gap: .55rem; }
+    .copy-status { font-size: .85rem; color: var(--ok-text); display: inline-flex; align-items: center; gap: .35rem; }
+    .copy-status:empty { display: none; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .filters button { min-height: 2rem; padding: .25rem .75rem; border-radius: 999px; border-color: var(--border); font-size: .83rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+    .filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .filter-empty { padding: 1.5rem; text-align: center; color: var(--text-3); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); }
+    .review-list { display: grid; gap: .85rem; }
+    .review-item { padding: 1rem 1.2rem 1.1rem; display: grid; gap: .75rem; border-inline-start: 4px solid var(--border-strong); }
+    .review-item.correct { border-inline-start-color: #3f9b68; }
+    .review-item.incorrect { border-inline-start-color: #c95353; }
+    .review-item.short { border-inline-start-color: var(--accent); }
+    .review-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .75rem; }
+    .review-head .qlabel { font-size: .8rem; font-weight: 650; color: var(--text-2); font-variant-numeric: tabular-nums; }
+    .review-item .prompt { font-size: 1.02rem; }
+    .ropts { list-style: none; padding: 0; display: grid; gap: .4rem; }
+    .ropt { padding: .55rem .8rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    .ropt.ok { background: var(--ok-bg); border-color: var(--ok-border); }
+    .ropt.missed { background: var(--ok-bg); border-color: var(--ok-border); border-style: dashed; }
+    .ropt.err { background: var(--err-bg); border-color: var(--err-border); }
+    .ropt-main { display: grid; grid-template-columns: 1.35rem minmax(0, 1fr); gap: .5rem; }
+    .ropt-main .option-letter { color: var(--text-2); }
+    .ropt.ok .option-letter, .ropt.missed .option-letter { color: var(--ok-text); }
+    .ropt.err .option-letter { color: var(--err-text); }
+    .ropt-text { font-size: .93rem; }
+    .ropt-tags { display: inline-flex; flex-wrap: wrap; gap: .3rem; margin-inline-start: .4rem; vertical-align: .08em; }
+    .ropt-tags .tag { font-size: .7rem; padding: .08rem .48rem; }
+    .ropt-feedback { margin: .3rem 0 0 1.85rem; font-size: .85rem; color: var(--text-2); line-height: 1.5; white-space: pre-wrap; }
+    .comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+    .comparison > div { padding: .75rem .85rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-subtle); }
+    .comparison > div.model { background: var(--ok-bg); border-color: var(--ok-border); }
+    .comparison h4, .block-label { font-size: .74rem; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); margin-block-end: .3rem; }
+    .comparison p { font-size: .93rem; }
+    .comparison .empty { color: var(--text-3); font-style: italic; }
+    .rubric { padding-inline-start: 1.2rem; display: grid; gap: .25rem; font-size: .92rem; }
+    .rubric li::marker { color: var(--accent); }
+    .explain { padding: .75rem .9rem; border-radius: var(--radius); background: var(--tint); font-size: .93rem; }
+    .explain .block-label { color: var(--accent); }
+    .refs { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .4rem; font-size: .8rem; color: var(--text-3); }
+    .refs .chip { padding: .1rem .5rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-subtle); color: var(--text-2); }
+
+    @media (max-width: 44rem) {
+      .summary { grid-template-columns: 1fr; }
+      .score-row { grid-template-columns: 1fr; }
+      .score { padding: 0 0 .9rem; border: 0; border-bottom: 1px solid var(--border); }
+    }
+    @media (max-width: 40rem) {
+      .wrap, .wrap.narrow, .wrap.review-wrap, .wrap.test-wrap { width: min(100%, calc(100% - 1.25rem)); }
+      .cards, .comparison { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .stats > div:last-child { grid-column: 1 / -1; }
+      .testbar-name .full { display: none; }
+      .testbar-name .short { display: inline; }
+      .testbar-row { gap: .5rem; }
+      .testbar-left { gap: .4rem; }
+      .kbd-hint { display: none !important; }
+      .qnav {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 4px 2px 2px;
+        gap: .32rem;
+      }
+      .qnav::-webkit-scrollbar { display: none; }
+      .qnav button, .qnav.dense button { flex: none; width: 2.35rem; height: 2.25rem; min-height: 2.25rem; }
+      .qcard-head, .qcard-body, .qcard-foot { padding-inline: .85rem; }
+      .qcard-body { gap: .6rem; }
+      .prompt { font-size: 1.03rem; }
+      .option { min-height: 2.85rem; padding: .68rem .8rem; gap: .55rem; }
+      .statements { padding: .65rem .75rem; gap: .5rem; }
+      .statements li { grid-template-columns: 1.7rem minmax(0, 1fr); gap: .45rem; font-size: .92rem; }
+      .card-foot .actions { margin-inline-start: 0; }
+      .flag-text { display: none; }
+    }
+    @media (max-width: 26rem) {
+      .testbar-counter { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+    @media print {
+      @page { margin: 15mm; }
+      body { background: #fff; color: #000; font-size: 10pt; line-height: 1.4; }
+      .no-print, dialog, .testbar, .filters, .filter-empty, .notice { display: none !important; }
+      .wrap, .wrap.review-wrap { width: auto; max-width: none; }
+      .page { padding: 0; }
+      .panel { box-shadow: none; border-color: #999; border-radius: 4px; background: #fff; }
+      .eyebrow, .lede, .muted, .score-label, .breakdown dt, .review-head .qlabel, .block-label, .comparison h4, .refs, .ropt-feedback, .scenario { color: #333 !important; }
+      .score-value, .option-letter { color: #000 !important; }
+      .review-summary { margin-block-start: .6rem; padding: .6rem .8rem; }
+      .review-actions { display: none; }
+      .section { margin-block-start: .8rem; }
+      h1 { font-size: 18pt; }
+      .score-value { font-size: 20pt; }
+      .review-list { display: block; }
+      .review-item { display: block; margin-block-end: .55rem; padding: .5rem .7rem; border-inline-start-width: 3px; break-inside: avoid; }
+      .review-item > * + * { margin-block-start: .4rem; }
+      .review-item.correct { border-inline-start: 3px solid #000; }
+      .review-item.incorrect { border-inline-start: 3px dashed #000; }
+      .review-item.short { border-inline-start: 3px double #000; }
+      .review-head, .prompt, .scenario { break-after: avoid; }
+      .ropt, .comparison > div, .explain { break-inside: avoid; }
+      .ropt, .ropt.ok, .ropt.missed, .ropt.err, .comparison > div, .comparison > div.model, .explain, .refs .chip, .statements, .stmt-num { background: #fff !important; }
+      .statements { border-color: #999; border-inline-start: 2.5px solid #000; break-inside: avoid; }
+      .stmt-num { color: #000 !important; border: 1px solid #666; }
+      .ropt { border-color: #bbb; padding: .3rem .5rem; }
+      .ropt.ok, .ropt.missed { border: 1.5px solid #000; }
+      .ropt.err { border: 1.5px dashed #000; }
+      .pill, .tag, .badge { background: #fff !important; color: #000 !important; border-color: #666 !important; }
+      .comparison { gap: .4rem; }
+    }
+  </style>
+</head>
+<body>
+  <main id="app"></main>
+  <noscript>Ativa o JavaScript para abrir o teste.</noscript>
+
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <form class="dialog-body" method="dialog">
+      <h2 id="reset-title">Refazer este teste?</h2>
+      <p>As respostas, as marcações e o tempo guardados para este módulo serão apagados e o teste recomeça do início.</p>
+      <div class="dialog-actions">
+        <button value="cancel" autofocus>Cancelar</button>
+        <button value="reset" class="primary">Sim, refazer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="finish-dialog" aria-labelledby="finish-title" aria-describedby="finish-summary">
+    <form class="dialog-body" method="dialog">
+      <h2 id="finish-title">Terminar o teste?</h2>
+      <ul id="finish-summary" class="finish-summary"></ul>
+      <p>Ao terminar, vês a correção e as explicações. As respostas deixam de poder ser alteradas.</p>
+      <div class="dialog-actions">
+        <button value="continue" autofocus>Continuar teste</button>
+        <button value="finish" class="primary">Terminar e ver revisão</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="copy-dialog" aria-labelledby="copy-title">
+    <form class="dialog-body" method="dialog">
+      <h2 id="copy-title">Copiar Markdown</h2>
+      <p>O navegador não permitiu copiar automaticamente. Seleciona o texto e copia-o com o comando de copiar do teu dispositivo.</p>
+      <textarea id="copy-output" readonly aria-label="Relatório em Markdown"></textarea>
+      <div class="dialog-actions">
+        <button class="primary">Fechar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="application/json" id="quiz-payload">{"themeId":"go-tema-08","courseCode":"GO · ISCA-UA","themeLabel":"Tema 8","themeTitle":"Motivação","subtitle":"Caderno de consolidação por capítulo e teste final integrador (T2)","storageKey":"go_t08_quiz_hub_v1","modules":[{"id":"8.1","kind":"mini","chapterRef":"Cap. 1","title":"Conceito de motivação, Maslow e Teorias X e Y","slidesRange":"Slides 4–7","timeLimitMinutes":10,"description":"Definição de motivação e seus três elementos; hierarquia das necessidades de Maslow (níveis e pressupostos); Teoria X e Teoria Y de McGregor.","questions":[{"id":1,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Um desenhador industrial passa dez horas entusiasmado a aperfeiçoar um detalhe estético secundário, falhando o prazo de entrega do protótipo prioritário.","prompt":"Qual dos três elementos da motivação falhou principalmente nesta situação?","options":[{"key":"A","text":"A energia, por ausência de intensidade no esforço diário."},{"key":"B","text":"A direção, pois o esforço não se alinhou com o objetivo."},{"key":"C","text":"A persistência, por desistência imediata perante a tarefa."},{"key":"D","text":"O traço de personalidade motivacional, que é imutável."}],"correct":"B","optionFeedback":{"A":"Incorreta. Trabalhar dez horas com entusiasmo revela elevada energia e intensidade.","B":"Correta. O esforço intenso foi canalizado para uma atividade que não servia o objetivo prioritário.","C":"Incorreta. Houve continuidade de esforço durante dez horas; o desvio foi de rumo.","D":"Incorreta. A motivação é um processo situacional, não um traço fixo de personalidade."},"explanation":"A motivação é o processo pelo qual os esforços de uma pessoa são energizados, dirigidos e sustentados para atingir um objetivo. Sem direção alinhada com os objetivos organizacionais, esforço intenso e contínuo não produz o resultado esperado.","refs":["Slide 4","Robbins Cap. 16"]},{"id":2,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"A motivação deve ser entendida como um traço estável de personalidade que varia apenas entre indivíduos diferentes.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"B","optionFeedback":{"A":"Incorreta. A mesma pessoa pode demonstrar níveis muito distintos de motivação consoante o contexto.","B":"Correta. A motivação resulta da interação entre o indivíduo e a situação, variando no tempo e no contexto."},"explanation":"Em gestão, a motivação não é um atributo fixo de personalidade, mas um processo dinâmico que varia tanto entre indivíduos como no mesmo indivíduo de uma situação para outra.","refs":["Slide 4","Robbins Cap. 16"]},{"id":3,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"Na hierarquia de Maslow, qual pressuposto explica que um nível superior só motiva após satisfação razoável dos inferiores?","options":[{"key":"A","text":"Princípio da emergência."},{"key":"B","text":"Princípio da substituição externa."},{"key":"C","text":"Princípio do reforço contínuo."},{"key":"D","text":"Princípio da equidade proporcional."}],"correct":"A","optionFeedback":{"A":"Correta. O princípio da emergência afirma que cada nível só emerge como motivador quando os inferiores estão razoavelmente satisfeitos.","B":"Incorreta. Não integra os três pressupostos da teoria de Maslow apresentados nos slides.","C":"Incorreta. O reforço pertence à abordagem comportamental de Skinner, não a Maslow.","D":"Incorreta. A equidade pertence à teoria de J. Stacy Adams."},"explanation":"O Slide 5 enuncia três pressupostos de Maslow: só necessidades insatisfeitas motivam; pelo princípio da dominância, uma necessidade básica insatisfeita bloqueia a influência das restantes; pelo princípio da emergência, níveis superiores só emergem após satisfação razoável dos níveis inferiores.","refs":["Slide 5","Robbins Cap. 16"]},{"id":4,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre a Pirâmide das Necessidades de Maslow no contexto laboral:","statements":["Horário de trabalho, intervalos de descanso e conforto físico satisfazem necessidades fisiológicas.","Remuneração e benefícios e permanência no emprego associam-se às necessidades de segurança.","Amizade dos colegas e chefe amigável correspondem às necessidades de estima."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e III são verdadeiras."},{"key":"B","text":"Apenas II e III são verdadeiras."},{"key":"C","text":"Apenas I e II são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"C","optionFeedback":{"A":"Incorreta. A afirmação III troca necessidades sociais por necessidades de estima.","B":"Incorreta. A afirmação I é verdadeira e a afirmação III é falsa.","C":"Correta. I e II reproduzem o Slide 6; amizade dos colegas e chefe amigável pertencem às necessidades sociais.","D":"Incorreta. Estima no trabalho envolve reconhecimento, responsabilidade, orgulho e promoções."},"explanation":"Na pirâmide oficial do Slide 6, horário, descanso e conforto físico integram as necessidades fisiológicas; trabalho seguro, remuneração/benefícios e permanência integram a segurança; amizade dos colegas, interação com clientes e chefe amigável pertencem às necessidades sociais.","refs":["Slide 6","Robbins Cap. 16"]},{"id":5,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Uma engenheira com contrato estável, bom salário e ótima relação com a equipa sente-se estagnada por não ter desafios nem autonomia.","prompt":"Segundo Maslow, que patamar deve o gestor estimular prioritariamente?","options":[{"key":"A","text":"Necessidades fisiológicas, aumentando os intervalos de descanso."},{"key":"B","text":"Necessidades de segurança, reforçando o seguro de saúde."},{"key":"C","text":"Necessidades sociais, organizando mais almoços de equipa."},{"key":"D","text":"Necessidades de autorrealização, oferecendo trabalho desafiante e autonomia."}],"correct":"D","optionFeedback":{"A":"Incorreta. As necessidades fisiológicas não são o patamar insatisfeito descrito no caso.","B":"Incorreta. A estabilidade e remuneração já satisfazem o patamar de segurança.","C":"Incorreta. A boa relação com a equipa indica necessidades sociais já satisfeitas.","D":"Correta. O Slide 6 enquadra trabalho desafiante, diversidade/autonomia e participação nas decisões na autorrealização."},"explanation":"Como as necessidades satisfeitas deixam de motivar, o gestor deve atuar no patamar ainda insatisfeito. Com segurança e pertença asseguradas, trabalho desafiante, autonomia e crescimento pessoal respondem diretamente à autorrealização.","refs":["Slides 5–6","Robbins Cap. 16"]},{"id":6,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Na teoria de Maslow, as necessidades fisiológicas e de segurança são classificadas como necessidades de ordem inferior, satisfeitas sobretudo externamente.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"A","optionFeedback":{"A":"Correta. Fisiológicas e segurança constituem a ordem inferior; sociais, estima e autorrealização formam a ordem superior.","B":"Incorreta. Apenas sociais, estima e autorrealização pertencem à ordem superior, satisfeita internamente."},"explanation":"Maslow agrupa os cinco níveis em ordem inferior (fisiológicas e segurança, satisfeitas externamente por salários, contratos e condições) e ordem superior (sociais, estima e autorrealização, satisfeitas internamente).","refs":["Slides 5–6","Robbins Cap. 16"]},{"id":7,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Um chefe de oficina controla cada pausa com cronómetro, acredita que os mecânicos fogem ao esforço e ameaça sanções ao mínimo atraso.","prompt":"Em que pressuposto de Douglas McGregor assenta este estilo de gestão?","options":[{"key":"A","text":"Teoria X, assente na visão negativa de preguiça e coerção."},{"key":"B","text":"Teoria Y, centrada na criatividade e autodireção dos trabalhadores."},{"key":"C","text":"Princípio da emergência de Maslow."},{"key":"D","text":"Autorrealização participativa."}],"correct":"A","optionFeedback":{"A":"Correta. A Teoria X pressupõe que os empregados não gostam de trabalhar, evitam responsabilidade e precisam de ser coagidos.","B":"Incorreta. A Teoria Y assume justamente o oposto: gosto pelo trabalho, criatividade e autodireção.","C":"Incorreta. Esse princípio pertence à hierarquia das necessidades de Maslow.","D":"Incorreta. A coerção e vigilância estreita contrariam a participação e autonomia."},"explanation":"Segundo o Slide 7, a Teoria X traduz o pressuposto negativo de que os empregados não gostam de trabalhar, são preguiçosos, evitam a responsabilidade e devem ser coagidos no seu desempenho.","refs":["Slide 7","Robbins Cap. 16"]},{"id":8,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre as teorias de Maslow e McGregor:","statements":["A pirâmide de Maslow goza de ampla validação empírica quanto à subida rígida degrau a degrau.","A Teoria Y pressupõe que os empregados procuram responsabilidade e conseguem exercer autodireção.","Não existe evidência empírica de que apenas os pressupostos da Teoria Y produzam gestores eficazes."],"prompt":"Assinale a opção correta:","options":[{"key":"A","text":"Apenas I e II são verdadeiras."},{"key":"B","text":"Apenas II e III são verdadeiras."},{"key":"C","text":"Apenas I e III são verdadeiras."},{"key":"D","text":"Todas são verdadeiras."}],"correct":"B","optionFeedback":{"A":"Incorreta. A afirmação I é falsa: a investigação não validou empiricamente a hierarquia rígida de Maslow.","B":"Correta. A Teoria Y valoriza responsabilidade e autodireção, mas não há prova empírica de que seja a única abordagem eficaz.","C":"Incorreta. A afirmação I é falsa e a afirmação II é verdadeira.","D":"Incorreta. Apesar da popularidade, a teoria de Maslow carece de suporte empírico sólido."},"explanation":"Apesar da enorme popularidade intuitiva, a hierarquia de Maslow não apresenta validação empírica robusta. Quanto a McGregor, embora tenha defendido a Teoria Y (criatividade, responsabilidade e autodireção), não existe prova empírica de que só essa visão funcione.","refs":["Slides 5–7","Robbins Cap. 16"]},{"id":9,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre os pressupostos e níveis da teoria de Maslow, seleciona todas as afirmações corretas.","options":[{"key":"A","text":"Uma necessidade substancialmente satisfeita continua a ser o principal motor do comportamento."},{"key":"B","text":"Pelo princípio da dominância, necessidades básicas insatisfeitas tendem a sobrepor-se às superiores."},{"key":"C","text":"Reconhecimento, responsabilidade e promoções integram as necessidades de estima no trabalho."},{"key":"D","text":"Participação nas decisões e trabalho desafiante surgem no patamar das necessidades sociais."},{"key":"E","text":"As necessidades de estima incluem tanto fatores internos como fatores externos."}],"correct":["B","C","E"],"optionFeedback":{"A":"Incorreta. Só as necessidades insatisfeitas motivam ou influenciam o comportamento.","B":"Correta. Reproduz o princípio da dominância definido no Slide 5.","C":"Correta. Constam na coluna de satisfação no trabalho do nível Estima no Slide 6.","D":"Incorreta. No Slide 6, ambos integram o nível de Autorrealização.","E":"Correta. Incluem fatores internos (autorrespeito, autonomia) e externos (estatuto, reconhecimento)."},"explanation":"Nos Slides 5–6, apenas necessidades insatisfeitas motivam, o princípio da dominância dá prioridade às básicas insatisfeitas, e a estima abarca fatores internos e externos como reconhecimento, responsabilidade e promoções.","refs":["Slides 5–6","Robbins Cap. 16"]},{"id":10,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre o conceito de motivação e a Teoria X / Teoria Y, seleciona todas as afirmações verdadeiras.","options":[{"key":"A","text":"A motivação articula três elementos-chave: energia, direção e persistência."},{"key":"B","text":"A Teoria X assume que os trabalhadores procuram naturalmente assumir responsabilidades."},{"key":"C","text":"A Teoria Y associa-se a participação nas decisões e funções desafiantes."},{"key":"D","text":"McGregor provou empiricamente que gestores com estilo Teoria X falham sempre."},{"key":"E","text":"Trabalhar intensamente sem alinhamento aos objetivos organizacionais revela falha de persistência."}],"correct":["A","C"],"optionFeedback":{"A":"Correta. Corresponde aos três verbos da definição oficial: energizados, dirigidos e sustentados.","B":"Incorreta. A Teoria X assume o contrário: que os empregados evitam a responsabilidade.","C":"Correta. McGregor defendia a Teoria Y como guia para participação, responsabilidade e autodireção.","D":"Incorreta. Não há prova empírica de que apenas a Teoria Y resulte em liderança eficaz.","E":"Incorreta. Falta de alinhamento aos objetivos representa falha de direção, não de persistência."},"explanation":"A motivação integra energia, direção e persistência (Slide 4). Na dicotomia de McGregor (Slide 7), a Teoria Y promove participação e autodireção, enquanto a Teoria X pressupõe aversão ao trabalho e necessidade de coerção.","refs":["Slides 4 e 7","Robbins Cap. 16"]}]},{"id":"8.2","kind":"mini","chapterRef":"Cap. 2","title":"Dois Fatores (Herzberg) e Três Necessidades (McClelland)","slidesRange":"Slides 8–10","timeLimitMinutes":10,"description":"Teoria bi-fatorial de Herzberg (motivadores vs. higiene e duplo continuum); Teoria das Três Necessidades Adquiridas de McClelland (nAch, nPow, nAff e perfil de gestores).","questions":[{"id":1,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Uma clínica veterinária aumentou os salários em 15% e renovou o consultório, mas os técnicos continuam sem entusiasmo porque executam tarefas idênticas sem autonomia.","prompt":"Segundo Frederick Herzberg, em que estado se encontram agora estes técnicos?","options":[{"key":"A","text":"Satisfação plena, pois o salário é um fator motivador intrínseco."},{"key":"B","text":"Nenhuma insatisfação, mas ainda sem verdadeira satisfação ou motivação."},{"key":"C","text":"Insatisfação aguda agravada pela melhoria das condições físicas."},{"key":"D","text":"Elevada motivação intrínseca garantida pela segurança laboral."}],"correct":"B","optionFeedback":{"A":"Incorreta. Na teoria de Herzberg, o salário é um fator de higiene (extrínseco), não motivador.","B":"Correta. Melhorar fatores de higiene elimina a insatisfação, conduzindo ao ponto neutro sem ativar motivadores.","C":"Incorreta. Bons salários e condições físicas reduzem a insatisfação em vez de a agravar.","D":"Incorreta. A segurança é também um fator de higiene e não gera motivação intrínseca."},"explanation":"Na Teoria dos Dois Fatores (Slides 8–9), salário e condições de trabalho são fatores de higiene que eliminam a insatisfação mas não motivam. Para gerar satisfação real é necessário atuar nos fatores motivadores ligados ao conteúdo do trabalho.","refs":["Slides 8–9","Robbins Cap. 16"]},{"id":2,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"De acordo com a lista do Slide 8, qual conjunto contém APENAS fatores motivadores (intrínsecos) de Herzberg?","options":[{"key":"A","text":"Concretização, reconhecimento, responsabilidade e crescimento."},{"key":"B","text":"Reconhecimento, salário, progresso e supervisão."},{"key":"C","text":"Trabalho em si, estatuto, segurança e crescimento."},{"key":"D","text":"Responsabilidade, relação com pares, políticas da empresa e progresso."}],"correct":"A","optionFeedback":{"A":"Correta. Todos integram os seis fatores motivadores do Slide 8 (junto com trabalho em si e progresso).","B":"Incorreta. Salário e supervisão são fatores de higiene.","C":"Incorreta. Estatuto e segurança são fatores de higiene.","D":"Incorreta. Relação com pares e políticas da empresa são fatores de higiene."},"explanation":"O Slide 8 fixa seis fatores motivadores intrínsecos: concretização, reconhecimento, trabalho em si, responsabilidade, progresso e crescimento. Salário, supervisão, estatuto, segurança, políticas e relações laborais pertencem aos dez fatores de higiene.","refs":["Slide 8","Robbins Cap. 16"]},{"id":3,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"No duplo continuum de Herzberg, o oposto de «satisfação» é «nenhuma satisfação» e o oposto de «insatisfação» é «nenhuma insatisfação».","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"A","optionFeedback":{"A":"Correta. Corresponde exatamente ao enunciado do duplo continuum no Slide 9.","B":"Incorreta. Tratar satisfação e insatisfação como opostos diretos é a visão tradicional rejeitada por Herzberg."},"explanation":"Ao contrário da visão tradicional de eixo único, Herzberg (Slide 9) propõe dois eixos independentes: os motivadores variam entre satisfação e nenhuma satisfação; os fatores de higiene variam entre nenhuma insatisfação e insatisfação.","refs":["Slide 9","Robbins Cap. 16"]},{"id":4,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre a Teoria dos Dois Fatores de Herzberg:","statements":["Os fatores de higiene são extrínsecos e relacionam-se com o contexto que rodeia o trabalho.","A teoria de Herzberg foi imune a críticas metodológicas, sendo validada em todos os estudos.","Apesar das críticas, influenciou decisivamente o desenho e o enriquecimento de funções."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e II são verdadeiras."},{"key":"B","text":"Apenas II e III são verdadeiras."},{"key":"C","text":"Apenas I e III são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"C","optionFeedback":{"A":"Incorreta. A afirmação II é falsa porque a metodologia de Herzberg recebeu críticas por enviesamento de atribuição.","B":"Incorreta. I é verdadeira e II é falsa.","C":"Correta. Fatores de higiene são extrínsecos e o legado prático da teoria marcou o enriquecimento de funções.","D":"Incorreta. Os críticos apontaram limitações metodológicas e simplificação na separação dos fatores."},"explanation":"Herzberg classificou os fatores de higiene como extrínsecos (Slide 8). Embora criticada por limitações metodológicas (as pessoas tendem a atribuir sucessos a si próprias e frustrações ao contexto), a teoria impulsionou o redesenho e enriquecimento do trabalho.","refs":["Slides 8–9","Robbins Cap. 16"]},{"id":5,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Uma analista de qualidade prefere projetos de risco moderado onde assuma responsabilidade pessoal, receba retorno rápido e supere o seu próprio recorde de eficiência.","prompt":"Que necessidade de David McClelland domina o perfil desta analista?","options":[{"key":"A","text":"Necessidade de afiliação (nAff)."},{"key":"B","text":"Necessidade de poder (nPow)."},{"key":"C","text":"Necessidade de segurança básica."},{"key":"D","text":"Necessidade de realização (nAch)."}],"correct":"D","optionFeedback":{"A":"Incorreta. A afiliação foca-se em relações pessoais estreitas e amigáveis.","B":"Incorreta. O poder foca-se em controlar ou influenciar o desempenho de outros.","C":"Incorreta. Segurança pertence à pirâmide de Maslow, não às três necessidades de McClelland.","D":"Correta. Alta nAch caracteriza-se por desafio moderado, responsabilidade pessoal, feedback rápido e superação de padrões."},"explanation":"Na teoria de McClelland (Slide 10), a necessidade de realização (nAch) traduz o desejo de atingir objetivos desafiantes e fazer algo melhor ou mais eficientemente, preferindo risco moderado, responsabilidade pessoal e feedback inequívoco.","refs":["Slide 10","Robbins Cap. 16"]},{"id":6,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"Segundo a investigação de McClelland, qual combinação de necessidades tende a caracterizar os melhores gestores?","options":[{"key":"A","text":"Elevada necessidade de afiliação e baixa necessidade de poder."},{"key":"B","text":"Elevada necessidade de realização e elevada necessidade de afiliação."},{"key":"C","text":"Elevada necessidade de poder e baixa necessidade de afiliação."},{"key":"D","text":"Baixa necessidade de poder e baixa necessidade de realização."}],"correct":"C","optionFeedback":{"A":"Incorreta. Elevada afiliação pode dificultar decisões impopulares e avaliações objetivas.","B":"Incorreta. Alta realização foca o desempenho individual e alta afiliação compromete a firmeza na gestão.","C":"Correta. Bons gestores apreciam influenciar e coordenar outros sem temer desagradar em decisões difíceis.","D":"Incorreta. Sem interesse em influenciar o desempenho alheio, a liderança da equipa enfraquece."},"explanation":"Os estudos de McClelland mostram que alta necessidade de realização não garante um bom gestor, pois centra-se no desempenho individual; os gestores mais eficazes combinam elevada necessidade de poder com baixa necessidade de afiliação.","refs":["Slide 10","Robbins Cap. 16"]},{"id":7,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Para David McClelland, as necessidades de realização, poder e afiliação são inatas, não podendo ser aprendidas nem estimuladas por treino.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"B","optionFeedback":{"A":"Incorreta. O próprio nome da teoria sublinha que estas necessidades são adquiridas socialmente.","B":"Correta. Desenvolvem-se através da experiência de vida e podem inclusivamente ser estimuladas por treino."},"explanation":"O Slide 10 define a teoria de McClelland como teoria das necessidades adquiridas: são desenvolvidas através da experiência ao longo da vida em interação com o ambiente, podendo a realização (nAch) ser estimulada mediante treino.","refs":["Slide 10","Robbins Cap. 16"]},{"id":8,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre a Teoria das Três Necessidades de McClelland:","statements":["O teste projetivo TAT (Thematic Apperception Test) tem sido usado para medir nAch, nPow e nAff.","Pessoas com elevada nAch preferem desafios impossíveis onde o sucesso depende sobretudo da sorte.","A necessidade de poder consiste no desejo de controlar, influenciar ou ser responsável pelo desempenho de outros."],"prompt":"Assinale a opção correta:","options":[{"key":"A","text":"Apenas I e II são verdadeiras."},{"key":"B","text":"Apenas II e III são verdadeiras."},{"key":"C","text":"Todas são verdadeiras."},{"key":"D","text":"Apenas I e III são verdadeiras."}],"correct":"D","optionFeedback":{"A":"Incorreta. A afirmação II é falsa: quem tem alta nAch procura desafios moderados, não apostas impossíveis.","B":"Incorreta. II é falsa e I é verdadeira.","C":"Incorreta. Quem tem elevada nAch evita tanto tarefas demasiado fáceis como riscos extremos dependentes da sorte.","D":"Correta. O TAT mede as três necessidades através de histórias sobre imagens ambíguas e III define rigorosamente nPow."},"explanation":"Na teoria de McClelland, o TAT mede o peso das três necessidades adquiridas e a necessidade de poder traduz o desejo de influenciar ou responsabilizar-se pelo desempenho de outros (Slide 10). Já quem tem alta nAch escolhe objetivos de desafio moderado, rejeitando jogos de pura sorte.","refs":["Slide 10","Robbins Cap. 16"]},{"id":9,"type":"multi","typeLabel":"Múltipla seleção","scenario":"Um diretor de hotel quer diagnosticar quais dos elementos abaixo atuam como fatores de higiene segundo Herzberg.","prompt":"Seleciona todas as opções que correspondem a fatores de higiene (extrínsecos) no Slide 8.","options":[{"key":"A","text":"Relação com o superior e com os subordinados."},{"key":"B","text":"Progresso e concretização."},{"key":"C","text":"Políticas da empresa e supervisão."},{"key":"D","text":"Estatuto e vida pessoal."},{"key":"E","text":"O trabalho em si e o reconhecimento."}],"correct":["A","C","D"],"optionFeedback":{"A":"Correta. As relações interpessoais no trabalho pertencem aos fatores de higiene.","B":"Incorreta. Progresso e concretização são fatores motivadores intrínsecos.","C":"Correta. Políticas da empresa e supervisão figuram na coluna dos fatores de higiene.","D":"Correta. Estatuto e vida pessoal integram os dez fatores de higiene do Slide 8.","E":"Incorreta. Trabalho em si e reconhecimento são fatores motivadores intrínsecos."},"explanation":"O Slide 8 coloca nos fatores de higiene supervisão, políticas da empresa, relações com superior/pares/subordinados, condições de trabalho, salário, vida pessoal, estatuto e segurança. Progresso, concretização, trabalho em si e reconhecimento são motivadores.","refs":["Slide 8","Robbins Cap. 16"]},{"id":10,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre as quatro teorias iniciais (Maslow, McGregor, Herzberg e McClelland), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"Em Herzberg, melhorar a supervisão elimina queixas mas não gera por si motivação intrínseca."},{"key":"B","text":"Em McClelland, promover o melhor técnico com altíssima nAch garante automaticamente um ótimo diretor."},{"key":"C","text":"Em Herzberg, o estatuto associado ao cargo é classificado como fator motivador."},{"key":"D","text":"Em McClelland, a necessidade de afiliação expressa o desejo de relações pessoais estreitas e amigáveis."},{"key":"E","text":"Na visão tradicional de satisfação, eliminar fatores desagradáveis bastaria para criar trabalhadores motivados."}],"correct":["A","D","E"],"optionFeedback":{"A":"Correta. Supervisão é fator de higiene: reduz insatisfação sem produzir motivação intrínseca.","B":"Incorreta. Alta nAch centra-se no desempenho próprio e não garante eficácia a gerir o desempenho de outros.","C":"Incorreta. O Slide 8 coloca o estatuto nos fatores de higiene, não nos motivadores.","D":"Correta. Corresponde à definição literal de nAff no Slide 10.","E":"Correta. A visão tradicional tratava satisfação e insatisfação como polos do mesmo eixo contínuo."},"explanation":"Herzberg rompeu com a visão tradicional de eixo único ao mostrar que fatores de higiene (como supervisão e estatuto) apenas removem insatisfação. Em McClelland, nAff traduz busca de relações estreitas e alta nAch não equivale automaticamente a boa gestão de equipas.","refs":["Slides 8–10","Robbins Cap. 16"]}]},{"id":"8.3","kind":"mini","chapterRef":"Cap. 3","title":"Definição de Objetivos e Teoria do Reforço","slidesRange":"Slides 11–12","timeLimitMinutes":10,"description":"Teoria da Definição de Objetivos (Locke e Latham): especificidade, dificuldade, compromisso, aceitação, participação, feedback autogerado, autoeficácia e cultura; Teoria do Reforço (Skinner).","questions":[{"id":1,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Numa fábrica têxtil, a equipa A recebeu a instrução «reduzam defeitos ao máximo»; a equipa B aceitou reduzir defeitos de 6% para 3% em oito semanas.","prompt":"Segundo Locke e Latham, que resultado é mais previsível?","options":[{"key":"A","text":"A equipa A alcançará melhor desempenho por ter maior margem de liberdade."},{"key":"B","text":"Ambas terão desempenho idêntico, pois a especificidade é irrelevante."},{"key":"C","text":"A equipa B terá desempenho superior graças a objetivos específicos, difíceis e aceites."},{"key":"D","text":"A equipa B ficará automaticamente mais satisfeita com o trabalho do que a equipa A."}],"correct":"C","optionFeedback":{"A":"Incorreta. Instruções vagas como «dar o melhor» produzem desempenho inferior a metas específicas.","B":"Incorreta. A especificidade atua como estímulo interno decisivo para organizar o esforço.","C":"Correta. Objetivos específicos e difíceis, quando aceites, geram desempenho superior a instruções vagas.","D":"Incorreta. A teoria comprova ganhos de desempenho, não aumento automático de satisfação laboral."},"explanation":"A Teoria da Definição de Objetivos (Slide 11) estabelece que objetivos específicos e difíceis, quando aceites, produzem desempenho superior ao de objetivos fáceis ou apelos vagos como «dar o melhor», embora não garantam automaticamente maior satisfação.","refs":["Slide 11","Robbins Cap. 16"]},{"id":2,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"No esquema do Slide 11 (Locke e Latham), que conjunto de fatores fortalece diretamente o «Compromisso» com os objetivos?","options":[{"key":"A","text":"Objetivos públicos, objetivos definidos pelo indivíduo e controlo interno."},{"key":"B","text":"Autoeficácia elevada, cultura nacional e punição imediata."},{"key":"C","text":"Salário fixo, estabilidade contratual e supervisão estreita."},{"key":"D","text":"Objetivos vagos, sigilo interno e controlo externo."}],"correct":"A","optionFeedback":{"A":"Correta. São literalmente os três fatores ligados à caixa «Compromisso» no Slide 11.","B":"Incorreta. Autoeficácia e cultura nacional influenciam a motivação no esquema, e punição pertence a outra abordagem.","C":"Incorreta. Esses elementos não figuram no diagrama de Locke e Latham.","D":"Incorreta. Inverte exatamente os três fatores que reforçam o compromisso."},"explanation":"No diagrama oficial do Slide 11, o compromisso com o objetivo é reforçado por três fatores específicos: objetivos públicos, objetivos definidos pelo próprio indivíduo e controlo interno (locus de controlo interno).","refs":["Slide 11","Robbins Cap. 16"]},{"id":3,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Na Teoria da Definição de Objetivos, o feedback autogerado do progresso tende a ser um motivador mais poderoso do que o feedback externo de um supervisor.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"A","optionFeedback":{"A":"Correta. Acompanhar o próprio progresso em tempo real revela-se mais motivador do que esperar por avaliações externas.","B":"Incorreta. O Slide 11 destaca expressamente o «Feedback auto-gerado do progresso» entre motivação e alto desempenho."},"explanation":"O feedback ajuda a identificar desvios entre o realizado e a meta, e a investigação mostra que o feedback autogerado — quando o próprio trabalhador monitoriza a sua evolução — tem efeito motivacional ainda mais forte.","refs":["Slide 11","Robbins Cap. 16"]},{"id":4,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre os fatores contingenciais da definição de objetivos:","statements":["A participação na definição de objetivos eleva sempre o desempenho acima de metas atribuídas pelo gestor.","Indivíduos com elevada autoeficácia respondem a dificuldades e feedback negativo com maior esforço.","A teoria ajusta-se melhor a culturas com baixa distância ao poder, baixa aversão à incerteza e alta valorização do desempenho."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e II são verdadeiras."},{"key":"B","text":"Apenas I e III são verdadeiras."},{"key":"C","text":"Todas são verdadeiras."},{"key":"D","text":"Apenas II e III são verdadeiras."}],"correct":"D","optionFeedback":{"A":"Incorreta. I é falsa: a participação nem sempre supera metas atribuídas, embora facilite a aceitação perante resistência.","B":"Incorreta. I é falsa e II é verdadeira.","C":"Incorreta. Os estudos mostram resultados mistos da participação sobre o desempenho, sendo a sua grande vantagem a aceitação.","D":"Correta. Alta autoeficácia impulsiona persistência perante obstáculos e a eficácia da teoria depende do perfil cultural."},"explanation":"A participação facilita a aceitação quando há resistência a metas difíceis, mas não supera sempre metas atribuídas. Já a autoeficácia elevada reforça o esforço perante obstáculos e a cultura nacional (baixa distância ao poder, baixa aversão à incerteza e foco no desempenho) condiciona o impacto do modelo.","refs":["Slide 11","Robbins Cap. 16"]},{"id":5,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"Como se concilia o facto de Locke e Latham defenderem objetivos difíceis enquanto McClelland associa alta nAch a desafios moderados?","options":[{"key":"A","text":"As duas teorias são incompatíveis e a de McClelland foi descartada."},{"key":"B","text":"A definição de objetivos aplica-se à população geral e exige aceitação, enquanto McClelland refere-se à minoria com alta nAch."},{"key":"C","text":"Locke e Latham aplicam-se apenas a gestores de topo e McClelland apenas a operários."},{"key":"D","text":"Objetivos difíceis geram desempenho mesmo quando o trabalhador os rejeita."}],"correct":"B","optionFeedback":{"A":"Incorreta. Não há contradição entre as duas conclusões quando se observam os seus âmbitos.","B":"Correta. A definição de objetivos visa trabalhadores em geral sob condição de aceitação; alta nAch representa apenas 10% a 20%.","C":"Incorreta. Nenhuma das duas teorias se limita a um nível hierárquico específico.","D":"Incorreta. Sem aceitação e compromisso, objetivos difíceis perdem eficácia motivacional."},"explanation":"Não existe contradição entre as duas teorias: a definição de objetivos aplica-se à população trabalhadora em geral e pressupõe que os objetivos difíceis sejam aceites, enquanto a preferência por desafios moderados diz respeito ao subgrupo minoritário com elevada nAch.","refs":["Slides 10–11","Robbins Cap. 16"]},{"id":6,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Numa empresa de logística portuária, o coordenador elogia de imediato cada motorista que cumpre a lista de segurança sem falhas, aumentando a adesão ao procedimento.","prompt":"Na Teoria do Reforço de B. F. Skinner, como se classifica este elogio imediato?","options":[{"key":"A","text":"Reforçador, pois é uma consequência imediata que aumenta a probabilidade de repetição."},{"key":"B","text":"Objetivo autogerado, porque resulta de metas definidas pelo motorista."},{"key":"C","text":"Fator de higiene, porque elimina a insatisfação mas não altera comportamentos."},{"key":"D","text":"Autoeficácia cognitiva, porque mede a crença interna do trabalhador."}],"correct":"A","optionFeedback":{"A":"Correta. Corresponde à definição literal de reforçador no Slide 12.","B":"Incorreta. A teoria do reforço ignora metas internas e centra-se em consequências externas observáveis.","C":"Incorreta. O elogio imediato visa moldar a frequência do comportamento na lógica de Skinner.","D":"Incorreta. Skinner rejeita explicações baseadas em estados cognitivos internos."},"explanation":"Segundo o Slide 12, a Teoria do Reforço de Skinner sustenta que o comportamento se desenvolve em função das suas consequências, definindo reforçadores como consequências imediatas que aumentam a probabilidade de repetição do comportamento.","refs":["Slide 12","Robbins Cap. 16"]},{"id":7,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Na aplicação prática da Teoria do Reforço, punir comportamentos indesejáveis é preferível a ignorá-los porque elimina o problema de forma permanente e sem custos organizacionais.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"B","optionFeedback":{"A":"Incorreta. Embora interrompa o comportamento mais depressa, a punição tem efeito muitas vezes temporário e gera custos disfuncionais.","B":"Correta. A teoria recomenda reforço positivo para o desejável e ignorar o indesejável, evitando conflitos, absentismo e rotatividade."},"explanation":"Embora a punição suprima o comportamento indesejado mais depressa do que o não reforço, o seu efeito é frequentemente temporário e arrasta consequências disfuncionais como conflitos, absentismo e maior rotação de pessoal.","refs":["Slide 12","Robbins Cap. 16"]},{"id":8,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações comparando Definição de Objetivos e Teoria do Reforço:","statements":["A Definição de Objetivos é uma abordagem cognitiva centrada no propósito consciente que orienta a ação.","A Teoria do Reforço explica o comportamento através de fatores externos e consequências observáveis.","A Teoria do Reforço analisa sobretudo necessidades inconscientes e expectativas futuras do trabalhador."],"prompt":"Assinale a opção correta:","options":[{"key":"A","text":"Apenas I e III são verdadeiras."},{"key":"B","text":"Apenas I e II são verdadeiras."},{"key":"C","text":"Apenas II e III são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"B","optionFeedback":{"A":"Incorreta. A afirmação III contradiz a natureza comportamental da teoria de Skinner.","B":"Correta. Locke e Latham partem da intenção cognitiva; Skinner foca exclusivamente consequências externas observáveis.","C":"Incorreta. I é verdadeira e III é falsa.","D":"Incorreta. A Teoria do Reforço ignora propositadamente necessidades, objetivos e expectativas internas."},"explanation":"Enquanto a Teoria da Definição de Objetivos adota uma perspetiva cognitiva baseada em metas conscientes que dirigem o esforço, a Teoria do Reforço adota uma perspetiva comportamental que ignora estados internos e analisa apenas consequências observáveis.","refs":["Slides 11–12","Robbins Cap. 16"]},{"id":9,"type":"multi","typeLabel":"Múltipla seleção","scenario":"Uma diretora comercial pretende aumentar a adesão da sua equipa a uma meta exigente de novos clientes no trimestre.","prompt":"Segundo o modelo de Locke e Latham (Slide 11), seleciona todas as medidas que reforçam o compromisso ou a aceitação.","options":[{"key":"A","text":"Envolver os comerciais na definição da meta para facilitar a sua aceitação."},{"key":"B","text":"Manter as metas de cada comercial em segredo absoluto perante a equipa."},{"key":"C","text":"Tornar públicos os objetivos assumidos perante o grupo."},{"key":"D","text":"Substituir o número concreto por um apelo genérico para todos se esforçarem mais."},{"key":"E","text":"Permitir que cada colaborador defina metas intermédias próprias."}],"correct":["A","C","E"],"optionFeedback":{"A":"Correta. A participação alimenta diretamente a aceitação dos objetivos no Slide 11.","B":"Incorreta. O modelo indica que objetivos públicos, e não secretos, fortalecem o compromisso.","C":"Correta. Objetivos públicos figuram explicitamente como fator de compromisso.","D":"Incorreta. Apelos vagos enfraquecem o efeito motivador da especificidade.","E":"Correta. Objetivos definidos pelo indivíduo reforçam diretamente o compromisso."},"explanation":"No Slide 11, a aceitação é apoiada pela participação e o compromisso cresce quando os objetivos são públicos, definidos pelo próprio indivíduo e apoiados por controlo interno, mantendo sempre a especificidade e o desafio da meta.","refs":["Slide 11","Robbins Cap. 16"]},{"id":10,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre a Teoria do Reforço de Skinner, seleciona todas as afirmações corretas.","options":[{"key":"A","text":"O comportamento individual desenvolve-se em função das suas consequências."},{"key":"B","text":"O reforçador deve ocorrer imediatamente após o comportamento desejado para maximizar o efeito."},{"key":"C","text":"A punição severa nunca provoca efeitos secundários como absentismo ou conflitos."},{"key":"D","text":"O controlo dos comportamentos assenta sobretudo nas necessidades fisiológicas de Maslow."},{"key":"E","text":"Deixar de reforçar comportamentos indesejáveis é recomendado em alternativa à punição."}],"correct":["A","B","E"],"optionFeedback":{"A":"Correta. Reproduz a definição central da teoria do reforço no Slide 12.","B":"Correta. O Slide 12 sublinha que reforçadores são consequências imediatamente a seguir ao comportamento.","C":"Incorreta. A punição está associada a conflitos, absentismo e maior rotatividade.","D":"Incorreta. Skinner não baseia a sua explicação em hierarquias internas de necessidades.","E":"Correta. Ignorar (não reforçar) o indesejável e reforçar positivamente o desejável é a recomendação central."},"explanation":"A Teoria do Reforço (Slide 12) defende que consequências imediatas (reforçadores) aumentam a probabilidade de repetição de um comportamento, recomendando aos gestores reforço positivo para ações alinhadas e não reforço em vez de punição.","refs":["Slide 12","Robbins Cap. 16"]}]},{"id":"8.4","kind":"mini","chapterRef":"Cap. 4","title":"Desenho do Trabalho, Modelo JCM e Atualizações","slidesRange":"Slides 13–15","timeLimitMinutes":10,"description":"Desenho organizacional do trabalho (alargamento vs. enriquecimento); Modelo das 5 Características do Trabalho (JCM de Hackman e Oldham) e orientações de redesenho; perspetivas relacional, proativa e práticas de alto envolvimento.","questions":[{"id":1,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Numa padaria industrial, um operador que antes só embalava pão passou também a etiquetar caixas e empilhar paletes, sem qualquer poder de planeamento ou controlo.","prompt":"Que intervenção de desenho do trabalho foi aplicada nesta função?","options":[{"key":"A","text":"Enriquecimento do trabalho, aumentando a profundidade decisória."},{"key":"B","text":"Perspetiva proativa iniciada autonomamente pelo trabalhador."},{"key":"C","text":"Alargamento do trabalho, expandindo horizontalmente o número de tarefas."},{"key":"D","text":"Alargamento de conhecimento através de competências analíticas complexas."}],"correct":"C","optionFeedback":{"A":"Incorreta. O enriquecimento implica expansão vertical com responsabilidades de planeamento e avaliação.","B":"Incorreta. A alteração foi imposta pela gestão, não iniciada pelo colaborador.","C":"Correta. Somar tarefas do mesmo nível aumenta a amplitude horizontal (job scope), configurando alargamento do trabalho.","D":"Incorreta. Embalar, etiquetar e empilhar são tarefas operacionais simples, não expansão do leque de conhecimentos."},"explanation":"O alargamento do trabalho (job enlargement) expande horizontalmente a amplitude da função juntando mais tarefas do mesmo nível, o que raramente motiva por si só; já o enriquecimento expande verticalmente a profundidade ao delegar planeamento e avaliação.","refs":["Slide 13","Robbins Cap. 16"]},{"id":2,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"No Modelo das 5 Características do Trabalho (Slide 14), que trio de dimensões gera o estado psicológico «experiencia o significado do trabalho»?","options":[{"key":"A","text":"Autonomia, feedback e importância da tarefa."},{"key":"B","text":"Variedade de competências, autonomia e feedback."},{"key":"C","text":"Identidade da tarefa, autonomia e necessidade de crescimento."},{"key":"D","text":"Variedade de competências, identidade da tarefa e importância da tarefa."}],"correct":"D","optionFeedback":{"A":"Incorreta. Autonomia gera responsabilidade pelos resultados e feedback gera conhecimento dos resultados.","B":"Incorreta. Mistura dimensões dos três estados psicológicos críticos.","C":"Incorreta. Necessidade de crescimento é a variável moderadora do modelo, não uma dimensão do trabalho.","D":"Correta. No Slide 14, estas três dimensões combinam-se para produzir a experiência do significado do trabalho."},"explanation":"No JCM de Hackman e Oldham (Slide 14), variedade de competências, identidade da tarefa e importância da tarefa ativam o significado do trabalho; autonomia ativa a responsabilidade pelos resultados; feedback proporciona o conhecimento dos resultados reais.","refs":["Slide 14","Robbins Cap. 16"]},{"id":3,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"No JCM de Hackman e Oldham, a ligação entre dimensões do trabalho, estados psicológicos e resultados é moderada pela força da necessidade de crescimento dos colaboradores.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"A","optionFeedback":{"A":"Correta. O Slide 14 coloca a «Força da Necessidade de Crescimento dos Colaboradores» na base do modelo como moderador.","B":"Incorreta. Colaboradores com elevada necessidade de crescimento respondem mais fortemente a funções enriquecidas."},"explanation":"O efeito motivador das cinco dimensões do JCM depende da força da necessidade de crescimento do colaborador (desejo de autoestima e autorrealização): quem tem essa necessidade elevada beneficia muito mais de funções ricas e autónomas.","refs":["Slide 14","Robbins Cap. 16"]},{"id":4,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre as cinco orientações práticas de redesenho do JCM:","statements":["Combinar tarefas fragmentadas num módulo completo reforça a variedade de competências e a identidade da tarefa.","Expandir funções verticalmente transfere controlo de planeamento e decisão, reforçando sobretudo a autonomia.","Estabelecer relações diretas com clientes reduz o feedback porque aumenta a distância ao supervisor."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e II são verdadeiras."},{"key":"B","text":"Apenas II e III são verdadeiras."},{"key":"C","text":"Apenas I e III são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"A","optionFeedback":{"A":"Correta. I e II descrevem rigorosamente combinar tarefas e expansão vertical; III inverte o efeito do contacto com clientes.","B":"Incorreta. A afirmação III é falsa e a afirmação I é verdadeira.","C":"Incorreta. Ligar o colaborador diretamente ao cliente reforça variedade, autonomia e feedback.","D":"Incorreta. O contacto direto com clientes internos ou externos aumenta, não reduz, o feedback."},"explanation":"As orientações práticas do JCM ligam cada intervenção a dimensões específicas: combinar tarefas reforça variedade e identidade; expandir verticalmente reforça autonomia; estabelecer relações com clientes reforça variedade, autonomia e feedback direto.","refs":["Slide 14","Robbins Cap. 16"]},{"id":5,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Numa fábrica de bicicletas, cada montador deixou de apertar apenas travões e passou a montar, afinar e testar a bicicleta inteira do princípio ao fim.","prompt":"Que dimensão do JCM foi mais diretamente reforçada por concluir o produto inteiro?","options":[{"key":"A","text":"Feedback da chefia."},{"key":"B","text":"Identidade da tarefa."},{"key":"C","text":"Perspetiva relacional externa."},{"key":"D","text":"Segurança no emprego."}],"correct":"B","optionFeedback":{"A":"Incorreta. A mudança principal foi concluir uma peça completa e identificável de trabalho.","B":"Correta. Identidade da tarefa é o grau em que o trabalho exige a conclusão de uma peça inteira e identificável.","C":"Incorreta. O caso incide na completude da tarefa produtiva, não em relações sociais entre equipas.","D":"Incorreta. Segurança no emprego não pertence às cinco dimensões do JCM."},"explanation":"A identidade da tarefa mede em que grau a função requer a realização de um trabalho completo e identificável do início ao fim. Passar de um microgesto isolado para a montagem integral da bicicleta eleva diretamente esta dimensão.","refs":["Slide 14","Robbins Cap. 16"]},{"id":6,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Uma rececionista de um lar de idosos decidiu, por iniciativa própria, organizar um caderno com preferências musicais dos residentes para tornar o acolhimento mais humano.","prompt":"Qual atualização da teoria do desenho do trabalho (Slide 15) ilustra este comportamento?","options":[{"key":"A","text":"Alargamento horizontal imposto pela direção."},{"key":"B","text":"Perspetiva relacional da conceção do trabalho."},{"key":"C","text":"Práticas de remuneração variável."},{"key":"D","text":"Perspetiva proativa da conceção do trabalho."}],"correct":"D","optionFeedback":{"A":"Incorreta. A mudança nasceu da iniciativa voluntária da colaboradora, não de imposição hierárquica.","B":"Incorreta. A perspetiva relacional foca como os cargos se apoiam em relações sociais; aqui destaca-se a iniciativa própria de redesenhar a função.","C":"Incorreta. Não há qualquer mecanismo de remuneração variável no exemplo.","D":"Correta. O Slide 15 define perspetiva proativa como a abordagem em que colaboradores tomam a iniciativa de mudar como o trabalho é realizado."},"explanation":"Na atualização da teoria do desenho do trabalho (Slide 15), a perspetiva proativa descreve situações em que os próprios colaboradores tomam a iniciativa de moldar e enriquecer o modo como realizam a sua função.","refs":["Slide 15","Robbins Cap. 16"]},{"id":7,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"As práticas de trabalho de alto envolvimento consistem em restringir a participação dos colaboradores para garantir maior padronização técnica.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"B","optionFeedback":{"A":"Incorreta. A definição do Slide 15 afirma exatamente o oposto quanto ao contributo dos trabalhadores.","B":"Correta. São práticas concebidas para suscitar maior contributo, envolvimento e compromisso dos trabalhadores."},"explanation":"Segundo o Slide 15, práticas de trabalho de alto envolvimento são práticas concebidas pelas organizações para suscitar um maior contributo, envolvimento e compromisso dos trabalhadores nas decisões e ações do seu trabalho.","refs":["Slide 15","Robbins Cap. 16"]},{"id":8,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre desenho do trabalho e o modelo JCM:","statements":["Os gestores devem planear as tarefas refletindo o ambiente em mudança, a organização, a tecnologia e as competências e preferências dos funcionários.","Os quatro resultados pessoais e do trabalho do JCM incluem motivação interna alta, desempenho de alta qualidade, alta satisfação e baixo absentismo/rotação.","A perspetiva relacional defende que o trabalho moderno é cada vez mais isolado e independente de interações sociais."],"prompt":"Assinale a opção correta:","options":[{"key":"A","text":"Apenas II e III são verdadeiras."},{"key":"B","text":"Apenas I e III são verdadeiras."},{"key":"C","text":"Apenas I e II são verdadeiras."},{"key":"D","text":"Todas são verdadeiras."}],"correct":"C","optionFeedback":{"A":"Incorreta. A afirmação III inverte a definição de perspetiva relacional.","B":"Incorreta. II é verdadeira e III é falsa.","C":"Correta. I reproduz o Slide 13 e II reproduz exatamente os quatro resultados do diagrama do Slide 14.","D":"Incorreta. A perspetiva relacional destaca a crescente dependência das tarefas face às relações sociais."},"explanation":"Os Slides 13–14 fixam que o desenho das tarefas deve refletir ambiente, organização, tecnologia e pessoas, gerando no JCM motivação interna alta, desempenho de alta qualidade, alta satisfação e baixo absentismo/rotação. A perspetiva relacional (Slide 15) sublinha o papel crescente das relações sociais.","refs":["Slides 13–15","Robbins Cap. 16"]},{"id":9,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre alargamento e enriquecimento do trabalho, seleciona todas as afirmações verdadeiras.","options":[{"key":"A","text":"O alargamento simples de tarefas mecânicas produz quase sempre grande entusiasmo duradouro."},{"key":"B","text":"O alargamento de conhecimento associa-se a maior satisfação, melhor serviço e menos erros."},{"key":"C","text":"O enriquecimento do trabalho aumenta a profundidade ao atribuir planeamento e avaliação ao trabalhador."},{"key":"D","text":"Amplitude (job scope) e profundidade (job depth) são sinónimos perfeitos na gestão do trabalho."},{"key":"E","text":"O design do trabalho refere-se à forma como as tarefas são combinadas para formar trabalhos completos."}],"correct":["B","C","E"],"optionFeedback":{"A":"Incorreta. Somar tarefas igualmente mecânicas teve resultados historicamente frustrantes.","B":"Correta. A investigação confirma benefícios claros quando se expande o leque de conhecimentos aplicados.","C":"Correta. O enriquecimento é expansão vertical que reforça controlo, planeamento e avaliação.","D":"Incorreta. Amplitude refere-se à extensão horizontal de tarefas; profundidade refere-se ao grau de controlo vertical.","E":"Correta. Corresponde à definição literal do Slide 13."},"explanation":"O desenho do trabalho combina tarefas em funções completas (Slide 13). Enquanto o alargamento horizontal puro teve resultados fracos (salvo no alargamento de conhecimento), o enriquecimento vertical aumenta a profundidade decisória através de planeamento e avaliação.","refs":["Slide 13","Robbins Cap. 16"]},{"id":10,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre as dimensões do JCM e as atualizações do desenho do trabalho, seleciona todas as afirmações corretas.","options":[{"key":"A","text":"Importância da tarefa mede o impacto substancial do trabalho na vida ou trabalho de outras pessoas."},{"key":"B","text":"Autonomia produz diretamente o conhecimento do resultado real das atividades."},{"key":"C","text":"A perspetiva relacional centra-se no modo como as tarefas dependem cada vez mais das relações sociais."},{"key":"D","text":"Feedback no JCM refere-se exclusivamente à avaliação anual assinada pela direção de recursos humanos."},{"key":"E","text":"Criar unidades naturais de trabalho diminui a identidade da tarefa."}],"correct":["A","C"],"optionFeedback":{"A":"Correta. Reflete fielmente a definição de importância da tarefa no JCM.","B":"Incorreta. Autonomia gera responsabilidade pelos resultados; o conhecimento dos resultados provém do feedback.","C":"Correta. Corresponde à definição literal do Slide 15.","D":"Incorreta. No JCM, feedback é a informação direta e clara fornecida pela própria execução do trabalho.","E":"Incorreta. Criar unidades naturais de trabalho reforça identidade e importância da tarefa."},"explanation":"No JCM (Slide 14), a importância da tarefa mede o impacto no trabalho ou vida de outros, a autonomia gera responsabilidade e o feedback gera conhecimento dos resultados reais. A atualização relacional (Slide 15) sublinha a centralidade das relações sociais nas funções modernas.","refs":["Slides 14–15","Robbins Cap. 16"]}]},{"id":"8.5","kind":"mini","chapterRef":"Cap. 5","title":"Equidade, Expetativa e Modelo Integrado","slidesRange":"Slides 16–18","timeLimitMinutes":10,"description":"Teoria da Equidade de J. Stacy Adams (inputs/outputs, referentes, justiça distributiva vs. processual); Teoria da Expetativa (três ligações); Modelo Integrado das Teorias Contemporâneas.","questions":[{"id":1,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Um engenheiro descobre que um colega recém-admitido com igual qualificação e desempenho recebe mais 18%, passando a reduzir deliberadamente o seu ritmo de trabalho.","prompt":"Segundo J. Stacy Adams, como se explica esta reação comportamental?","options":[{"key":"A","text":"Sobre-recompensa corrigida através do aumento de outputs."},{"key":"B","text":"Sub-recompensa percebida corrigida pela redução dos próprios inputs."},{"key":"C","text":"Falta de necessidade de afiliação perante o novo colega."},{"key":"D","text":"Rutura da ligação entre esforço e desempenho na Teoria da Expetativa."}],"correct":"B","optionFeedback":{"A":"Incorreta. O engenheiro percebe receber menos para entradas equivalentes, o que configura sub-recompensa.","B":"Correta. Perante um rácio inferior ao do referente, o trabalhador procura repor o equilíbrio baixando os seus inputs.","C":"Incorreta. A reação resulta da perceção de injustiça relativa, não da necessidade de afiliação.","D":"Incorreta. O gatilho aqui é a comparação social de rácios outputs/inputs, típica da Teoria da Equidade."},"explanation":"Na Teoria da Equidade (Slide 16), quando um trabalhador percebe sub-recompensa face a um referente, surge tensão motivacional para igualar os rácios outputs/inputs, atuando nos inputs (ex.: baixar esforço ou qualidade) ou nos outputs.","refs":["Slide 16","Robbins Cap. 16"]},{"id":2,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"Qual distinção expressa rigorosamente os efeitos distintos da justiça distributiva e da justiça processual?","options":[{"key":"A","text":"A justiça distributiva pesa mais na confiança na chefia; a processual só afeta o salário base."},{"key":"B","text":"Ambas produzem exatamente os mesmos efeitos, sendo termos permutáveis."},{"key":"C","text":"A justiça distributiva pesa mais na satisfação; a processual pesa mais no compromisso, confiança na chefia e intenção de sair."},{"key":"D","text":"A justiça processual avalia apenas o montante pago; a distributiva avalia a transparência dos critérios."}],"correct":"C","optionFeedback":{"A":"Incorreta. Inverte a relação empírica entre os dois tipos de justiça.","B":"Incorreta. Distinguem-se tanto no objeto (montante vs. processo) como nos efeitos predominantes.","C":"Correta. O montante (distributiva) influencia mais a satisfação; o processo (processual) influencia mais compromisso, confiança e retenção.","D":"Incorreta. Inverte as definições de justiça distributiva e processual."},"explanation":"A justiça distributiva refere-se à perceção de justiça do montante e alocação final das recompensas, influenciando mais a satisfação. A justiça processual incide sobre a transparência e imparcialidade dos critérios de decisão, pesando mais no compromisso, confiança na chefia e intenção de abandonar a empresa.","refs":["Slide 16","Robbins Cap. 16"]},{"id":3,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Na Teoria da Equidade, os referentes de comparação limitam-se apenas a outros colegas que exercem a mesma função dentro da mesma empresa.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"B","optionFeedback":{"A":"Incorreta. Os colaboradores comparam-se com três categorias mais amplas de referentes.","B":"Correta. Existem três categorias de referentes: Pessoas (internas ou externas), Sistemas (políticas salariais) e O próprio (experiências passadas)."},"explanation":"A investigação sobre a Teoria da Equidade identifica três categorias de referentes: Pessoas (colegas internos, amigos ou profissionais noutras empresas), Sistemas (políticas e critérios organizacionais de remuneração) e O próprio (empregos anteriores e compromissos pessoais).","refs":["Slide 16","Robbins Cap. 16"]},{"id":4,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Uma técnica comercial acredita que conseguirá atingir facilmente a quota de vendas, mas desconfia que a direção vai alterar as regras para não pagar o bónus prometido.","prompt":"Na Teoria da Expetativa (Slide 17), qual das três ligações está quebrada?","options":[{"key":"A","text":"Expectativa (ligação Esforço–Desempenho)."},{"key":"B","text":"Atratividade da recompensa (Valência)."},{"key":"C","text":"Sensibilidade à equidade processual."},{"key":"D","text":"Instrumentalidade (ligação Desempenho–Recompensa)."}],"correct":"D","optionFeedback":{"A":"Incorreta. A técnica confia que o seu esforço lhe permite atingir a quota de vendas.","B":"Incorreta. O problema descrito não é desinteresse pelo bónus, mas falta de confiança na sua atribuição.","C":"Incorreta. Não corresponde a uma das três ligações da Teoria da Expetativa do Slide 17.","D":"Correta. A ligação Desempenho–Recompensa falha quando o colaborador não acredita que atingir a meta garantirá a recompensa."},"explanation":"A Teoria da Expetativa (Slide 17) articula três elos: Esforço–Desempenho (Expectativa), Desempenho–Recompensa (Instrumentalidade) e Atratividade da recompensa (Valência). Desconfiar que o desempenho alcançado não originará a recompensa prometida quebra a instrumentalidade.","refs":["Slide 17","Robbins Cap. 16"]},{"id":5,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre a Teoria da Expetativa:","statements":["O modelo é contingencial porque o valor atribuído a uma recompensa varia de pessoa para pessoa.","As perceções do colaborador contam mais para a motivação do que a realidade objetiva escrita no regulamento.","Desde que a recompensa seja muito atrativa, a motivação mantém-se alta mesmo que o colaborador considere impossível atingir o desempenho."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e II são verdadeiras."},{"key":"B","text":"Apenas II e III são verdadeiras."},{"key":"C","text":"Apenas I e III são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"A","optionFeedback":{"A":"Correta. O modelo é contingencial e baseado em perceções; quebrar qualquer um dos três elos trava a motivação.","B":"Incorreta. A afirmação III é falsa: se a expectativa Esforço–Desempenho for nula, a motivação cai.","C":"Incorreta. A afirmação III contraria a lógica multiplicativa dos três elos da teoria.","D":"Incorreta. Os três elos precisam de funcionar em conjunto para sustentar a motivação."},"explanation":"A Teoria da Expetativa é contingencial, centrada nas perceções individuais e depende do encadeamento dos três elos: basta que a expectativa (Esforço–Desempenho), a instrumentalidade ou a atratividade falhem para a motivação enfraquecer seriamente.","refs":["Slide 17","Robbins Cap. 16"]},{"id":6,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"Segundo a nota explícita do Slide 18, em que modelo simplificado se baseia a espinha dorsal da Integração das Teorias Contemporâneas da Motivação?","options":[{"key":"A","text":"Na Hierarquia das Necessidades de Maslow."},{"key":"B","text":"Na Teoria dos Dois Fatores de Herzberg."},{"key":"C","text":"Na Teoria do Reforço de Skinner."},{"key":"D","text":"Na Teoria da Expetativa."}],"correct":"D","optionFeedback":{"A":"Incorreta. As teorias tradicionais entram no modelo integrado apenas junto às necessidades dominantes no elo final.","B":"Incorreta. Herzberg não fornece o eixo central do diagrama integrador.","C":"Incorreta. A Teoria do Reforço aparece num ciclo específico de retorno entre recompensas e desempenho.","D":"Correta. O Slide 18 indica expressamente que o modelo integrado baseia-se no modelo simplificado da teoria da expetativa."},"explanation":"O Slide 18 afirma explicitamente que o modelo integrador assenta na espinha dorsal simplificada da Teoria da Expetativa (Esforço Individual → Desempenho Individual → Recompensas Organizacionais → Objetivos Individuais), encaixando nela todas as restantes teorias.","refs":["Slide 18","Robbins Cap. 16"]},{"id":7,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"No Modelo Integrado do Slide 18, a alta necessidade de realização (High nAch) liga diretamente o esforço individual aos objetivos individuais, sem depender apenas das recompensas organizacionais.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"A","optionFeedback":{"A":"Correta. O arco superior «High nAch» mostra que realizadores natos são movidos internamente para os seus objetivos.","B":"Incorreta. Essa ligação direta superior existe exatamente para integrar a teoria de McClelland no diagrama."},"explanation":"No diagrama integrador do Slide 18, o arco superior «High nAch» contorna as recompensas formais da organização, ligando diretamente o esforço individual aos objetivos individuais para refletir a motivação interna dos indivíduos com alta realização.","refs":["Slide 18","Robbins Cap. 16"]},{"id":8,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre o lugar de cada teoria no Modelo Integrado (Slide 18):","statements":["A Teoria do Reforço liga as Recompensas Organizacionais de volta ao Desempenho Individual.","A Teoria da Equidade intervém entre o Desempenho Individual e as Recompensas Organizacionais através da comparação de rácios.","A Teoria da Definição de Objetivos atua através de um arco que liga os Objetivos Individuais de volta ao Esforço Individual."],"prompt":"Assinale a opção correta:","options":[{"key":"A","text":"Apenas I e II são verdadeiras."},{"key":"B","text":"Apenas II e III são verdadeiras."},{"key":"C","text":"I, II e III são verdadeiras."},{"key":"D","text":"Apenas I e III são verdadeiras."}],"correct":"C","optionFeedback":{"A":"Incorreta. A afirmação III também está correta («Goals Direct Behavior»).","B":"Incorreta. A afirmação I também descreve fielmente o ciclo do reforço no diagrama.","C":"Correta. As três afirmações descrevem com rigor o posicionamento de Reforço, Equidade e Definição de Objetivos no Slide 18.","D":"Incorreta. A afirmação II corresponde igualmente ao diagrama oficial."},"explanation":"No Modelo Integrado (Slide 18), os objetivos dirigem o comportamento do esforço (Definição de Objetivos), a comparação de equidade e os critérios de avaliação medeiam desempenho e recompensas (Equidade), e as recompensas percebidas como consequência do desempenho realimentam esse desempenho (Reforço).","refs":["Slide 18","Robbins Cap. 16"]},{"id":9,"type":"multi","typeLabel":"Múltipla seleção","scenario":"Num laboratório farmacêutico, um gestor lista o que entra em «Inputs» e «Outputs» segundo o quadro do Slide 16.","prompt":"Seleciona todas as opções classificadas como OUTPUTS (saídas) na tabela oficial da Teoria da Equidade.","options":[{"key":"A","text":"Esforço, lealdade e sacrifício pessoal."},{"key":"B","text":"Reconhecimento, reputação e responsabilidade."},{"key":"C","text":"Habilidade, adaptabilidade e determinação."},{"key":"D","text":"Salário, benefícios, bónus e formação/desenvolvimento."},{"key":"E","text":"Tolerância e confiança nos colegas."}],"correct":["B","D"],"optionFeedback":{"A":"Incorreta. Esforço, lealdade e sacrifício pessoal são inputs (entradas) do colaborador.","B":"Correta. Reconhecimento, reputação e responsabilidade constam nos outputs do Slide 16.","C":"Incorreta. Habilidade, adaptabilidade e determinação são inputs.","D":"Correta. Remuneração, benefícios, bónus e treino/desenvolvimento integram os outputs.","E":"Incorreta. Tolerância e confiança nos colegas pertencem aos inputs."},"explanation":"A tabela do Slide 16 inclui nos inputs o que o trabalhador entrega (esforço, lealdade, habilidade, adaptabilidade, tolerância, sacrifício pessoal) e nos outputs o que recebe (salário, benefícios, bónus, reconhecimento, reputação, responsabilidade e desenvolvimento).","refs":["Slide 16","Robbins Cap. 16"]},{"id":10,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre Equidade, Expetativa e o Modelo Integrado (Slides 16–18), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"A sobre-recompensa tem impacto comportamental muito mais destrutivo do que a sub-recompensa."},{"key":"B","text":"No Modelo Integrado, as Teorias Tradicionais entram através das necessidades dominantes no elo das recompensas aos objetivos."},{"key":"C","text":"Na Teoria da Expetativa, a capacidade técnica do colaborador influencia a transformação de esforço em desempenho."},{"key":"D","text":"A sensibilidade à equidade é idêntica em todos os seres humanos."},{"key":"E","text":"Diferenças salariais explicadas por custo de vida ou experiência constituem automaticamente discriminação ilegal."}],"correct":["B","C"],"optionFeedback":{"A":"Incorreta. As pessoas racionalizam facilmente a sobre-recompensa; a sub-recompensa é que tem impacto mais destrutivo.","B":"Correta. No Slide 18, «Dominant Needs» liga-se às Teorias Tradicionais entre recompensas organizacionais e objetivos individuais.","C":"Correta. O nó «Ability» no Slide 18 mostra que esforço sem capacidade não produz bom desempenho.","D":"Incorreta. A sensibilidade à equidade varia de indivíduo para indivíduo.","E":"Incorreta. Custo de vida, experiência, formação e desempenho são fatores legítimos de diferenciação salarial."},"explanation":"No Modelo Integrado (Slide 18), capacidade (Ability) medeia esforço e desempenho, enquanto necessidades dominantes ligam recompensas a objetivos individuais. Na equidade, a sub-recompensa gera maior reação negativa do que a sobre-recompensa e a sensibilidade varia entre indivíduos.","refs":["Slides 16–18","Robbins Cap. 16"]}]},{"id":"8.6","kind":"mini","chapterRef":"Cap. 6","title":"Desafios Transculturais, Grupos Únicos e Recompensas","slidesRange":"Slides 19–23","timeLimitMinutes":10,"description":"Desafios motivacionais transculturais; motivação de grupos únicos (empregados diversificados, profissionais e trabalhadores temporários); gestão de livros abertos, reconhecimento e remuneração por desempenho.","questions":[{"id":1,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Uma empresa norte-americana copiou sem adaptações o seu sistema de prémios individuais competitivos para filiais na Suécia e no Japão, gerando mal-estar nas equipas.","prompt":"Que princípio transcultural (Slide 20) explica melhor este insucesso?","options":[{"key":"A","text":"Nenhuma teoria motivacional possui qualquer fator transversal entre países."},{"key":"B","text":"A maioria das teorias atuais nasceu nos EUA sobre cultura individualista e não se transfere automaticamente."},{"key":"C","text":"Os trabalhadores fora dos EUA não respondem a qualquer tipo de feedback ou reconhecimento."},{"key":"D","text":"Na Suécia, a hierarquia de Maslow elimina completamente as necessidades sociais."}],"correct":"B","optionFeedback":{"A":"Incorreta. Fatores como trabalho interessante e motivadores intrínsecos mostram elevada transversalidade cultural.","B":"Correta. O Slide 20 alerta que a maioria das teorias foi desenvolvida nos EUA com base na cultura empresarial americana.","C":"Incorreta. O modo de expressar reconhecimento varia culturalmente, mas o apreço continua relevante.","D":"Incorreta. Em países nórdicos como a Suécia, as necessidades sociais ocupam precisamente a base motivacional."},"explanation":"O Slide 20 sublinha que os gestores não podem assumir que programas eficazes num país funcionam em todos os outros, porque a maioria das teorias atuais foi criada nos EUA com forte marca de individualismo e realização individual.","refs":["Slide 20","Robbins Cap. 16"]},{"id":2,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"Segundo os estudos transculturais referidos no manual, qual associação entre cultura e teoria motivacional está correta?","options":[{"key":"A","text":"Em Portugal e no Chile, a necessidade de realização (nAch) individualista é a mais elevada do mundo."},{"key":"B","text":"Na Suécia e na Dinamarca, as necessidades de segurança substituem totalmente o trabalho em grupo."},{"key":"C","text":"Em países com alta aversão à incerteza (como Japão ou Grécia), a segurança tende a ocupar a base operacional de Maslow."},{"key":"D","text":"Nos EUA, a equidade salarial ignora o desempenho e baseia-se apenas nas necessidades familiares."}],"correct":"C","optionFeedback":{"A":"Incorreta. A investigação aponta precisamente o contrário: forte nAch surge nos EUA/Canadá/GB e é relativamente ausente no Chile e em Portugal.","B":"Incorreta. Em países nórdicos orientados para qualidade de vida, são as necessidades sociais que formam a base.","C":"Correta. Em culturas de elevada aversão à incerteza (Japão, Grécia, México), a segurança ganha peso central na base.","D":"Incorreta. Nos EUA espera-se forte ligação entre desempenho individual e remuneração."},"explanation":"As prioridades motivacionais deslocam-se conforme o perfil cultural: segurança ganha peso basal em culturas com elevada aversão à incerteza (Japão, Grécia, México), necessidades sociais dominam nos países nórdicos, e a nAch individualista é mais marcada em países anglo-saxónicos do que em Portugal ou no Chile.","refs":["Slide 20","Robbins Cap. 16"]},{"id":3,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"A investigação empírica indica que a satisfação laboral cresce linearmente e sem limite quanto maior for o número de horas em teletrabalho.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"B","optionFeedback":{"A":"Incorreta. Excesso de horas à distância reduz interações informais e faz nivelar ou recuar ligeiramente a satisfação.","B":"Correta. A satisfação sobe inicialmente com o teletrabalho, mas quando se torna excessivo tende a nivelar, recuar ligeiramente e estabilizar."},"explanation":"O teletrabalho é uma das quatro modalidades de flexibilidade do Slide 21, mas a sua relação com a satisfação não é linear: cresce inicialmente, porém excesso de isolamento remoto leva ao nivelamento e ligeiro recuo por perda de interação informal.","refs":["Slide 21","Robbins Cap. 16"]},{"id":4,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre a motivação de profissionais qualificados (Slide 21):","statements":["Dinheiro e promoções surgem habitualmente em primeiro lugar nas prioridades motivacionais dos profissionais.","Trabalho desafiante e envolvimento na solução de problemas integram os quatro pilares do Slide 21.","Os profissionais apresentam forte compromisso com a sua área de especialidade e podem vivenciar estados de fluxo (flow)."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e II são verdadeiras."},{"key":"B","text":"Apenas I e III são verdadeiras."},{"key":"C","text":"I, II e III são verdadeiras."},{"key":"D","text":"Apenas II e III são verdadeiras."}],"correct":"D","optionFeedback":{"A":"Incorreta. A afirmação I é falsa: dinheiro e promoções surgem habitualmente baixo na lista por já serem bem pagos.","B":"Incorreta. I é falsa e II é verdadeira.","C":"Incorreta. Os profissionais valorizam sobretudo desafio intelectual, resolução de problemas e significado do trabalho.","D":"Correta. II corresponde ao diagrama do Slide 21 e III sintetiza a dedicação à especialidade e experiência de flow."},"explanation":"Os profissionais são normalmente bem remunerados e têm compromisso forte com a sua especialidade. Por isso, o Slide 21 aponta quatro alavancas prioritárias: trabalho desafiante, envolvimento na solução de problemas, apoio/orientação para objetivos e perceção de importância/pertença.","refs":["Slide 21","Robbins Cap. 16"]},{"id":5,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Uma empresa de energias renováveis contrata técnicos temporários para picos sazonais, mas sofre com desmotivação e erros frequentes junto às equipas efetivas.","prompt":"Segundo o Slide 22, qual conjunto de medidas atua diretamente sobre os três pilares de motivação de temporários?","options":[{"key":"A","text":"Possibilidade de efetivação, formação contínua e equidade na compensação e benefícios."},{"key":"B","text":"Teletrabalho integral, redução de formação e ausência de avaliação."},{"key":"C","text":"Supervisão coerciva, prémios secretos e rotação semanal de chefias."},{"key":"D","text":"Eliminação de benefícios para temporários e aumento da interdependência com efetivos."}],"correct":"A","optionFeedback":{"A":"Correta. Reproduz exatamente os três pilares do diagrama «Motivação dos Colaboradores Temporários» no Slide 22.","B":"Incorreta. Reduzir formação enfraquece a empregabilidade e desmotiva trabalhadores temporários.","C":"Incorreta. Não corresponde às alavancas do Slide 22.","D":"Incorreta. Aumentar a desigualdade lado a lado com efetivos agrava a perceção de iniquidade."},"explanation":"O Slide 22 define três pilares específicos para motivar trabalhadores temporários: oportunidade de se tornar colaborador permanente, oportunidade de formação/atualização e aprendizagem contínua, e equidade na compensação e benefícios.","refs":["Slide 22","Robbins Cap. 16"]},{"id":6,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Um estúdio de arquitetura começou a partilhar mensalmente a demonstração de resultados com toda a equipa após dar formação de literacia financeira.","prompt":"Que programa de recompensas (Slide 23) está a ser implementado?","options":[{"key":"A","text":"Programa de remuneração por desempenho."},{"key":"B","text":"Programa de reconhecimento de funcionários."},{"key":"C","text":"Gestão de livros abertos / transparente."},{"key":"D","text":"Trabalho comprimido."}],"correct":"C","optionFeedback":{"A":"Incorreta. Remuneração por desempenho liga parte do pagamento a métricas de resultado.","B":"Incorreta. Reconhecimento consiste em expressão de atenção, aprovação e apreço.","C":"Correta. A gestão de livros abertos partilha os mapas financeiros com todos os funcionários para pensarem como proprietários.","D":"Incorreta. Trabalho comprimido é uma modalidade de flexibilidade de horário (Slide 21)."},"explanation":"Na gestão de livros abertos / transparente (Slide 23), os estados financeiros («os livros») são partilhados com todos os colaboradores. Ensinar previamente a ler os números é essencial para que entendam o impacto das suas decisões nos resultados.","refs":["Slide 23","Robbins Cap. 16"]},{"id":7,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Nos programas de recompensas do Slide 23, os programas de remuneração por desempenho são os mais diretamente compatíveis com a Teoria da Expetativa.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"A","optionFeedback":{"A":"Correta. Ao ligar remuneração variável ao desempenho mensurável, reforçam diretamente a ligação Desempenho–Recompensa.","B":"Incorreta. A compatibilidade direta com a Teoria da Expetativa é uma característica central dos planos pay-for-performance."},"explanation":"Os programas de remuneração por desempenho (pay-for-performance) variam o pagamento conforme a adequação do desempenho (Slide 23), tornando visível a ligação Desempenho–Recompensa (instrumentalidade) da Teoria da Expetativa.","refs":["Slides 17 e 23","Robbins Cap. 16"]},{"id":8,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre programas de recompensas e grupos contingentes:","statements":["Os prestadores independentes (independent contractors) tendem a apresentar satisfação equivalente à dos efetivos, ao contrário dos temporários tradicionais.","Programas de reconhecimento consistem em atenção pessoal, interesse, aprovação e apreço por um trabalho bem feito.","Comissões individuais agressivas fortalecem sempre a entreajuda e as tarefas coletivas de equipa."],"prompt":"Assinale a opção correta:","options":[{"key":"A","text":"Apenas I e III são verdadeiras."},{"key":"B","text":"Apenas I e II são verdadeiras."},{"key":"C","text":"Apenas II e III são verdadeiras."},{"key":"D","text":"Todas são verdadeiras."}],"correct":"B","optionFeedback":{"A":"Incorreta. A afirmação III é falsa: incentivos estritamente individuais podem minar a cooperação coletiva.","B":"Correta. Prestadores independentes têm satisfação comparável aos efetivos e II reproduz literalmente o Slide 23.","C":"Incorreta. I é verdadeira e III é falsa.","D":"Incorreta. Planos individuais mal calibrados levam colaboradores a ignorar colegas e tarefas partilhadas."},"explanation":"Os estudos distinguem temporários tradicionais (menor satisfação) de prestadores independentes (satisfação equivalente à dos efetivos). Quanto às recompensas (Slide 23), o reconhecimento expressa apreço pessoal, enquanto comissões puramente individuais podem prejudicar a cooperação se não forem equilibradas com metas de equipa.","refs":["Slides 22–23","Robbins Cap. 16"]},{"id":9,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"No Slide 21, quais das seguintes opções integram literalmente o ciclo «Flexibilidade» para empregados diversificados?","options":[{"key":"A","text":"Gestão de livros abertos."},{"key":"B","text":"Horário flexível."},{"key":"C","text":"Trabalho comprimido."},{"key":"D","text":"Tempo parcial."},{"key":"E","text":"Remuneração por desempenho."}],"correct":["B","C","D"],"optionFeedback":{"A":"Incorreta. Gestão de livros abertos é um programa de recompensas (Slide 23).","B":"Correta. Consta literalmente no ciclo «Flexibilidade» do Slide 21.","C":"Correta. Consta literalmente no ciclo «Flexibilidade» do Slide 21.","D":"Correta. Consta literalmente no ciclo «Flexibilidade» do Slide 21 (junto com Teletrabalho).","E":"Incorreta. Remuneração por desempenho pertence aos programas de recompensas (Slide 23)."},"explanation":"O ciclo «Flexibilidade» do Slide 21 inclui exatamente quatro modalidades: Horário flexível, Tempo parcial, Trabalho comprimido e Teletrabalho. Gestão de livros abertos e remuneração por desempenho são programas de recompensas (Slide 23).","refs":["Slides 21 e 23","Robbins Cap. 16"]},{"id":10,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre cuidados críticos nos programas de recompensas do Slide 23, seleciona todas as afirmações corretas.","options":[{"key":"A","text":"Na gestão de livros abertos, basta enviar os mapas contabilísticos sem explicar como os interpretar."},{"key":"B","text":"Expor salários ou avaliações individuais de colegas sob pretexto de transparência pode violar a privacidade e gerar conflitos."},{"key":"C","text":"Programas de reconhecimento ligam-se fortemente à Teoria do Reforço e podem ter custo monetário nulo."},{"key":"D","text":"A remuneração por desempenho funciona bem mesmo quando os objetivos são vagos e a diferença de prémios é irrisória."},{"key":"E","text":"Basta aprovar formalmente um programa de reconhecimento no regulamento para os trabalhadores se sentirem apreciados."}],"correct":["B","C"],"optionFeedback":{"A":"Incorreta. É indispensável ensinar os colaboradores a ler e interpretar os números financeiros.","B":"Correta. A transparência financeira da empresa não deve invadir privacidade de dados individuais.","C":"Correta. Elogiar prontamente comportamentos exemplares reforça a repetição sem exigir grandes orçamentos.","D":"Incorreta. Sem metas mensuráveis e diferenciação real de recompensas, o plano perde credibilidade e falha.","E":"Incorreta. A investigação mostra grande desfasamento entre ter um programa formal e expressar apreço genuíno e frequente."},"explanation":"A eficácia dos programas de recompensas depende da sua execução prática: livros abertos exigem literacia financeira e proteção da privacidade individual; reconhecimento exige apreço genuíno e frequente (alinhado ao Reforço); remuneração por desempenho exige metas claras e diferenciação significativa.","refs":["Slides 12, 17 e 23","Robbins Cap. 16"]}]},{"id":"final","kind":"final","chapterRef":"Tema 8","title":"Teste Final Integrador — Motivação","slidesRange":"Slides 4–24","timeLimitMinutes":30,"description":"Avaliação global integradora de todos os capítulos do Tema 8 (9 escolha múltipla, 5 afirmações, 4 verdadeiro/falso, 4 múltipla seleção e 2 respostas curtas).","questions":[{"id":1,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Após uma convenção anual inspiradora, uma equipa comercial arranca com forte empenho e metas certas na segunda-feira, mas abandona o ritmo logo na quarta-feira.","prompt":"Qual elemento da definição de motivação (Slide 4) está em falta neste comportamento?","options":[{"key":"A","text":"Energia, porque o arranque inicial foi demasiado fraco."},{"key":"B","text":"Direção, porque as metas comerciais estavam incorretas."},{"key":"C","text":"Autoeficácia, porque a equipa desconhecia o produto."},{"key":"D","text":"Persistência, pois o esforço não foi sustentado ao longo do tempo."}],"correct":"D","optionFeedback":{"A":"Incorreta. A equipa arrancou com forte empenho, evidenciando energia inicial.","B":"Incorreta. O cenário indica expressamente que as metas estavam certas.","C":"Incorreta. Autoeficácia pertence à definição de objetivos, não aos três elementos do conceito base de motivação.","D":"Correta. Faltou sustentar o esforço ao longo do tempo para atingir o objetivo."},"explanation":"A motivação é o processo pelo qual os esforços são energizados (energia), dirigidos (direção) e sustentados (persistência) para atingir um objetivo. Um arranque intenso que se esgota em dois dias traduz falha de persistência.","refs":["Slide 4","Robbins Cap. 16"]},{"id":2,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Segundo o princípio da dominância de Maslow, uma necessidade básica já plenamente satisfeita continua a bloquear o surgimento das necessidades superiores.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"B","optionFeedback":{"A":"Incorreta. Só enquanto a necessidade básica não for satisfeita é que domina o comportamento.","B":"Correta. Assim que uma necessidade inferior fica razoavelmente satisfeita, deixa de motivar e permite a emergência do nível seguinte."},"explanation":"No Slide 5, apenas necessidades insatisfeitas motivam. O princípio da dominância aplica-se enquanto uma necessidade básica permanece insatisfeita; uma vez razoavelmente satisfeita, atua o princípio da emergência e os níveis superiores ganham relevância.","refs":["Slide 5","Robbins Cap. 16"]},{"id":3,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"Na Pirâmide de Maslow (Slide 6), qual par liga corretamente o nível à sua forma de satisfação no trabalho?","options":[{"key":"A","text":"Autorrealização — participação nas decisões e diversidade e autonomia."},{"key":"B","text":"Segurança — amizade dos colegas e interação com clientes."},{"key":"C","text":"Estima — intervalo de descanso e conforto físico."},{"key":"D","text":"Sociais — remuneração e benefícios e permanência no emprego."}],"correct":"A","optionFeedback":{"A":"Correta. Ambos constam literalmente na coluna «Satisfação no trabalho» do nível Autorrealização no Slide 6.","B":"Incorreta. Amizade dos colegas e interação com clientes correspondem às necessidades sociais.","C":"Incorreta. Intervalo de descanso e conforto físico correspondem às necessidades fisiológicas.","D":"Incorreta. Remuneração/benefícios e permanência no emprego pertencem às necessidades de segurança."},"explanation":"O Slide 6 mapeia cada patamar da pirâmide no trabalho: fisiológicas (horário, descanso, conforto), segurança (trabalho seguro, remuneração/benefícios, permanência), sociais (amizade, clientes, chefe amigável), estima (reconhecimento, responsabilidade, orgulho, promoções) e autorrealização (trabalho desafiante, diversidade/autonomia, participação, crescimento).","refs":["Slide 6","Robbins Cap. 16"]},{"id":4,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre as quatro teorias iniciais da motivação:","statements":["Em McGregor, a Teoria X assenta na visão negativa de que os empregados evitam responsabilidade e devem ser coagidos.","Em Herzberg, o salário e as condições de trabalho integram os fatores de higiene (extrínsecos).","Em McClelland, a necessidade de realização (nAch) é inata e garante sempre sucesso em cargos de direção."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e III são verdadeiras."},{"key":"B","text":"Apenas II e III são verdadeiras."},{"key":"C","text":"Apenas I e II são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"C","optionFeedback":{"A":"Incorreta. A afirmação III contém dois erros: em McClelland as necessidades são adquiridas e alta nAch não garante bom gestor.","B":"Incorreta. I é verdadeira e III é falsa.","C":"Correta. I reproduz a Teoria X (Slide 7) e II reproduz os fatores de higiene de Herzberg (Slide 8).","D":"Incorreta. Em McClelland, nAch é adquirida socialmente e foca o desempenho próprio, não necessariamente a liderança de equipas."},"explanation":"A Teoria X pressupõe aversão ao trabalho e necessidade de coerção (Slide 7), e Herzberg classifica salário e condições de trabalho como fatores de higiene extrínsecos (Slide 8). Já em McClelland (Slide 10), as três necessidades são adquiridas pela experiência e alta nAch não garante eficácia como gestor.","refs":["Slides 7–10","Robbins Cap. 16"]},{"id":5,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Numa agência de viagens com salários competitivos e ótimo clima entre colegas, os consultores queixam-se de tarefas padronizadas sem responsabilidade nem reconhecimento.","prompt":"Segundo Herzberg, que intervenção transfere a equipa para o polo da verdadeira satisfação?","options":[{"key":"A","text":"Atribuir um subsídio de alimentação mais alto e remodelar a copa."},{"key":"B","text":"Enriquecer as funções com maior responsabilidade, autonomia e reconhecimento."},{"key":"C","text":"Reforçar a supervisão direta e formalizar mais políticas internas."},{"key":"D","text":"Aumentar o estatuto simbólico dos gabinetes sem alterar o conteúdo do trabalho."}],"correct":"B","optionFeedback":{"A":"Incorreta. Remuneração e condições físicas são fatores de higiene que apenas evitam insatisfação.","B":"Correta. Responsabilidade, trabalho em si e reconhecimento são fatores motivadores intrínsecos do Slide 8.","C":"Incorreta. Supervisão e políticas da empresa pertencem aos fatores de higiene.","D":"Incorreta. O estatuto figura na lista dos fatores de higiene no Slide 8."},"explanation":"No duplo continuum de Herzberg (Slides 8–9), quando os fatores de higiene já estão assegurados, reforçá-los mantém a equipa em «nenhuma insatisfação». Só os fatores motivadores intrínsecos (trabalho em si, responsabilidade, reconhecimento, concretização, progresso e crescimento) geram motivação genuína.","refs":["Slides 8–9","Robbins Cap. 16"]},{"id":6,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Uma empresa promoveu o seu melhor programador (focado em resolver sozinho desafios técnicos moderados) a chefe de trinta pessoas, mas ele evita delegar e tenta agradar a todos.","prompt":"Que leitura de David McClelland explica melhor o desajustamento neste cargo de direção?","options":[{"key":"A","text":"Elevada nAch não basta para gerir outros; bons gestores combinam alta nPow com baixa nAff."},{"key":"B","text":"O cargo exige apenas alta nAff para eliminar todos os conflitos internos."},{"key":"C","text":"Pessoas com alta nAch recusam qualquer tipo de feedback sobre resultados."},{"key":"D","text":"A necessidade de poder impede qualquer coordenação eficaz de grandes equipas."}],"correct":"A","optionFeedback":{"A":"Correta. Alta nAch privilegia o feito individual, enquanto a gestão eficaz beneficia de elevada nPow e baixa nAff.","B":"Incorreta. Elevada necessidade de afiliação prejudica a objetividade em decisões difíceis de gestão.","C":"Incorreta. Quem tem alta nAch procura precisamente feedback rápido e inequívoco.","D":"Incorreta. A elevada necessidade de poder, orientada para coordenar o desempenho de outros, é traço dos melhores gestores."},"explanation":"Na Teoria das Três Necessidades (Slide 10), alta necessidade de realização orienta o indivíduo para o desempenho pessoal e não garante boa liderança de equipas. Segundo McClelland, os gestores mais eficazes combinam elevada necessidade de poder com baixa necessidade de afiliação.","refs":["Slide 10","Robbins Cap. 16"]},{"id":7,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"A investigação sobre a Teoria da Definição de Objetivos demonstra que metas específicas e difíceis aumentam o desempenho, mas não prova que aumentem automaticamente a satisfação no trabalho.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"A","optionFeedback":{"A":"Correta. O aumento de desempenho está fortemente validado, mas não implica ganho automático de satisfação laboral.","B":"Incorreta. Desempenho elevado sob metas exigentes pode coexistir com desgaste ou baixa satisfação."},"explanation":"A Teoria da Definição de Objetivos de Locke e Latham (Slide 11) apresenta forte evidência de que metas específicas, difíceis e aceites elevam o desempenho, mas a literatura sublinha que não existe evidência de que aumentem automaticamente a satisfação no trabalho.","refs":["Slide 11","Robbins Cap. 16"]},{"id":8,"typeLabel":"Escolha múltipla","type":"mcq","scenario":"Considere as seguintes afirmações sobre Definição de Objetivos (Locke e Latham) e Teoria do Reforço (Skinner):","statements":["No modelo de Locke e Latham, autoeficácia e cultura nacional influenciam a relação entre objetivos aceites e motivação.","Na Teoria do Reforço, o foco recai nas consequências imediatas do comportamento e não nos processos mentais internos.","Na Teoria da Definição de Objetivos, o compromisso é mais forte quando os objetivos são privados e impostos sem participação."],"prompt":"Assinale a opção correta:","options":[{"key":"A","text":"Apenas I e III são verdadeiras."},{"key":"B","text":"Apenas I e II são verdadeiras."},{"key":"C","text":"Apenas II e III são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"B","optionFeedback":{"A":"Incorreta. A afirmação III inverte os fatores de compromisso do Slide 11.","B":"Correta. I reproduz os moderadores do Slide 11 e II reproduz a abordagem comportamental de Skinner no Slide 12.","C":"Incorreta. I é verdadeira e III é falsa.","D":"Incorreta. O compromisso aumenta com objetivos públicos, definidos pelo indivíduo e controlo interno."},"explanation":"No Slide 11, autoeficácia e cultura nacional moderam a motivação, enquanto objetivos públicos, definidos pelo indivíduo e controlo interno fortalecem o compromisso. Em contraste, a Teoria do Reforço (Slide 12) ignora processos cognitivos internos e centra-se nas consequências observáveis.","refs":["Slides 11–12","Robbins Cap. 16"]},{"id":9,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Um supervisor de armazém repreende publicamente cada erro de expedição sem nunca assinalar turnos sem falhas; os erros baixam um dia, mas crescem conflitos e faltas.","prompt":"Que correção prescreve a Teoria do Reforço (Slide 12) para inverter este padrão?","options":[{"key":"A","text":"Intensificar a severidade das punições até eliminar permanentemente o absentismo."},{"key":"B","text":"Substituir o acompanhamento diário por um questionário anual sobre necessidades."},{"key":"C","text":"Aplicar reforçadores positivos imediatos aos turnos corretos e ignorar comportamentos indesejáveis em vez de punir."},{"key":"D","text":"Adiar qualquer elogio para o final do ano para evitar dependência emocional."}],"correct":"C","optionFeedback":{"A":"Incorreta. Punições severas agravam conflitos, absentismo e rotatividade sem garantir mudança duradoura.","B":"Incorreta. A teoria de Skinner atua sobre consequências comportamentais, não sobre necessidades internas.","C":"Correta. Reforço positivo imediato fortalece os comportamentos desejados e evitar punição reduz efeitos secundários disfuncionais.","D":"Incorreta. O Slide 12 especifica que reforçadores atuam imediatamente a seguir ao comportamento."},"explanation":"A punição pode interromper rapidamente um erro, mas tem efeito frequentemente temporário e gera conflitos, absentismo e rotatividade. A Teoria do Reforço (Slide 12) recomenda aplicar reforçadores positivos imediatamente após comportamentos alinhados e ignorar o comportamento indesejável.","refs":["Slide 12","Robbins Cap. 16"]},{"id":10,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"Qual afirmação distingue corretamente alargamento do trabalho, alargamento de conhecimento e enriquecimento do trabalho?","options":[{"key":"A","text":"Todos consistem apenas em adicionar tarefas repetitivas ao mesmo nível hierárquico."},{"key":"B","text":"Enriquecimento reduz a autonomia do trabalhador para concentrar o planeamento na chefia."},{"key":"C","text":"Alargamento de conhecimento gera os mesmos resultados frustrantes do alargamento mecânico simples."},{"key":"D","text":"Alargamento soma tarefas horizontais; o de conhecimento amplia saberes; enriquecimento delega planeamento e avaliação."}],"correct":"D","optionFeedback":{"A":"Incorreta. Essa descrição aplica-se apenas ao alargamento horizontal mecânico.","B":"Incorreta. O enriquecimento aumenta, não reduz, a autonomia e profundidade decisória.","C":"Incorreta. Ao contrário do alargamento mecânico simples, o alargamento de conhecimento eleva a satisfação e reduz erros.","D":"Correta. Sintetiza rigorosamente a expansão horizontal (amplitude), o alargamento de saberes e a expansão vertical (profundidade)."},"explanation":"No desenho do trabalho (Slide 13), o alargamento simples aumenta a amplitude horizontal de tarefas com resultados fracos, o alargamento de conhecimento melhora satisfação e qualidade, e o enriquecimento aumenta a profundidade vertical delegando planeamento e avaliação.","refs":["Slide 13","Robbins Cap. 16"]},{"id":11,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre o Modelo das 5 Características do Trabalho (JCM, Slide 14):","statements":["Autonomia ativa o estado psicológico crítico de experimentar responsabilidade pelos resultados do trabalho.","Feedback proporciona o conhecimento do resultado real das atividades realizadas.","Um colaborador com baixa necessidade de crescimento responde sempre com entusiasmo idêntico ao de um colaborador com alta necessidade de crescimento."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e III são verdadeiras."},{"key":"B","text":"Apenas I e II são verdadeiras."},{"key":"C","text":"Apenas II e III são verdadeiras."},{"key":"D","text":"Todas são verdadeiras."}],"correct":"B","optionFeedback":{"A":"Incorreta. A afirmação III ignora o papel moderador da força da necessidade de crescimento.","B":"Correta. I e II reproduzem exatamente o mapeamento do Slide 14; III falha quanto ao moderador do modelo.","C":"Incorreta. I é verdadeira e III é falsa.","D":"Incorreta. A força da necessidade de crescimento diferencia fortemente a resposta ao enriquecimento de funções."},"explanation":"No JCM de Hackman e Oldham (Slide 14), autonomia gera responsabilidade pelos resultados e feedback gera conhecimento dos resultados reais. Porém, toda a relação é moderada pela força da necessidade de crescimento individual.","refs":["Slide 14","Robbins Cap. 16"]},{"id":12,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Numa tecnológica, a sede foi redesenhada para intensificar o apoio mútuo entre equipas e aproximar programadores dos clientes que usam o suporte técnico.","prompt":"Qual conceito da atualização do desenho do trabalho (Slide 15) enquadra diretamente esta iniciativa?","options":[{"key":"A","text":"Perspetiva relacional da conceção do trabalho."},{"key":"B","text":"Teoria X aplicada ao trabalho criativo."},{"key":"C","text":"Alargamento horizontal de microtarefas."},{"key":"D","text":"Gestão de livros abertos."}],"correct":"A","optionFeedback":{"A":"Correta. O Slide 15 define a perspetiva relacional pelo enfoque na base cada vez mais social e colaborativa das tarefas.","B":"Incorreta. Não envolve coerção nem pressupostos negativos sobre os trabalhadores.","C":"Incorreta. O foco está no apoio social e interação com clientes, não em somar tarefas mecânicas.","D":"Incorreta. Gestão de livros abertos refere-se à partilha dos mapas financeiros da organização."},"explanation":"A perspetiva relacional da conceção do trabalho (Slide 15) destaca que as funções contemporâneas dependem cada vez mais de relações sociais, acesso a apoio entre colegas, interdependência e contacto direto com utilizadores ou clientes.","refs":["Slide 15","Robbins Cap. 16"]},{"id":13,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Na Teoria da Equidade, a justiça processual exerce maior influência no compromisso organizacional, na confiança na chefia e na intenção de sair do que a justiça distributiva.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"A","optionFeedback":{"A":"Correta. A justiça distributiva pesa mais na satisfação; a justiça processual pesa mais no compromisso, confiança e retenção.","B":"Incorreta. Processos transparentes e imparciais sustentam a confiança na chefia mesmo quando os montantes ficam abaixo do desejado."},"explanation":"A investigação em equidade distingue justiça distributiva (justiça do montante/alocação, com maior efeito na satisfação) e justiça processual (justiça dos critérios e processo de decisão, com maior efeito no compromisso organizacional, confiança na chefia e intenção de abandonar a empresa).","refs":["Slide 16","Robbins Cap. 16"]},{"id":14,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Uma equipa de engenheiros confia que atingirá a meta e receberá o prémio prometido — um jantar formal —, mas nenhum membro valoriza esse prémio.","prompt":"Na Teoria da Expetativa (Slide 17), qual elo explica a fraca motivação gerada?","options":[{"key":"A","text":"Expectativa (ligação Esforço–Desempenho)."},{"key":"B","text":"Instrumentalidade (ligação Desempenho–Recompensa)."},{"key":"C","text":"Atratividade da recompensa (Valência)."},{"key":"D","text":"Justiça distributiva face a referentes externos."}],"correct":"C","optionFeedback":{"A":"Incorreta. Os engenheiros acreditam que conseguem atingir a meta.","B":"Incorreta. A equipa confia que o prémio será efetivamente atribuído se cumprir a meta.","C":"Correta. Quando a recompensa oferecida não responde aos objetivos nem interesses pessoais, falha a atratividade (Valência).","D":"Incorreta. Não há comparação com rácios de referentes no caso descrito."},"explanation":"Mesmo quando o colaborador confia na sua capacidade de atingir o desempenho (Expectativa) e no cumprimento da promessa organizacional (Instrumentalidade), a motivação falha se a recompensa tiver baixa atratividade pessoal (Valência).","refs":["Slide 17","Robbins Cap. 16"]},{"id":15,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"No Modelo Integrado das Teorias Contemporâneas da Motivação (Slide 18), onde intervém diretamente a Teoria do Design do Trabalho?","options":[{"key":"A","text":"Apenas no arco superior da alta necessidade de realização (High nAch)."},{"key":"B","text":"Apenas na comparação matemática de equidade entre colegas."},{"key":"C","text":"Exclusivamente fora do circuito da Teoria da Expetativa."},{"key":"D","text":"Tanto na ligação Esforço–Desempenho como junto aos Objetivos Individuais."}],"correct":"D","optionFeedback":{"A":"Incorreta. O arco superior corresponde à alta necessidade de realização de McClelland.","B":"Incorreta. A comparação de rácios pertence à Teoria da Equidade.","C":"Incorreta. Todas as teorias contemporâneas são articuladas sobre a espinha dorsal da Teoria da Expetativa.","D":"Correta. No diagrama do Slide 18, o círculo «Job Design» surge tanto entre esforço e desempenho como junto aos objetivos individuais."},"explanation":"No diagrama do Slide 18, «Job Design» aparece em duas posições estratégicas: estimulando a conversão de esforço individual em desempenho individual e contribuindo para satisfazer objetivos individuais (autonomia e controlo).","refs":["Slide 18","Robbins Cap. 16"]},{"id":16,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Os estudos internacionais indicam que os fatores motivadores intrínsecos de Herzberg e o desejo de um trabalho interessante só têm relevância motivacional nos Estados Unidos.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"B","optionFeedback":{"A":"Incorreta. Apesar das diferenças culturais noutras dimensões, há motivadores com forte consistência internacional.","B":"Correta. Trabalho interessante, respeito, crescimento, realização e responsabilidade surgem no topo em numerosos países distintos."},"explanation":"Embora muitas teorias reflitam a cultura norte-americana (Slide 20), estudos transculturais revelam pontos comuns fortes: o desejo de trabalho interessante e os motivadores intrínsecos de Herzberg (crescimento, realização, responsabilidade) mantêm elevado peso em culturas diversas.","refs":["Slide 20","Robbins Cap. 16"]},{"id":17,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre desafios atuais e grupos únicos de colaboradores (Slides 20–22):","statements":["Os três grupos únicos destacados no Slide 20 são empregados diversificados, profissionais e trabalhadores contingentes (ex.: temporários).","Em culturas coletivistas, destacar publicamente um único trabalhador num pódio individual pode causar embaraço por ferir a harmonia do grupo.","Para motivar profissionais qualificados, o Slide 21 recomenda focar exclusivamente aumentos salariais e controlo rigoroso do horário."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e III são verdadeiras."},{"key":"B","text":"Apenas II e III são verdadeiras."},{"key":"C","text":"Apenas I e II são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"C","optionFeedback":{"A":"Incorreta. A afirmação III contradiz os quatro pilares da motivação de profissionais no Slide 21.","B":"Incorreta. I é verdadeira e III é falsa.","C":"Correta. I enumera literalmente os três grupos do Slide 20 e II traduz uma nuance central das culturas coletivistas.","D":"Incorreta. Profissionais valorizam trabalho desafiante, envolvimento na solução de problemas, apoio para objetivos e perceção de importância."},"explanation":"Os Slides 20–21 identificam três grupos únicos (diversificados, profissionais e contingentes/temporários) e alertam para choques culturais como o elogio individual destacado em culturas coletivistas. Para profissionais, dinheiro e horários rígidos pesam menos do que desafio, envolvimento e propósito.","refs":["Slides 20–22","Robbins Cap. 16"]},{"id":18,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre programas de recompensas adequados (Slide 23):","statements":["A gestão de livros abertos visa levar os trabalhadores a compreender o impacto das suas decisões nos resultados financeiros e a pensar como proprietários.","Os programas de reconhecimento de funcionários combinam bem com a Teoria do Reforço ao expressar apreço imediato por um trabalho bem feito.","Nos planos de remuneração por desempenho, o pagamento mantém-se fixo independentemente da adequação do desempenho."],"prompt":"Assinale a opção correta:","options":[{"key":"A","text":"Apenas I e III são verdadeiras."},{"key":"B","text":"Apenas I e II são verdadeiras."},{"key":"C","text":"Apenas II e III são verdadeiras."},{"key":"D","text":"Todas são verdadeiras."}],"correct":"B","optionFeedback":{"A":"Incorreta. A afirmação III contradiz diretamente a definição de remuneração variável por desempenho.","B":"Correta. I e II refletem com rigor a gestão de livros abertos e os programas de reconhecimento do Slide 23.","C":"Incorreta. I é verdadeira e III é falsa.","D":"Incorreta. Remuneração por desempenho é, por definição, um plano de remuneração variável."},"explanation":"No Slide 23, a gestão de livros abertos partilha os estados financeiros para fomentar visão de proprietário, os programas de reconhecimento reforçam bons comportamentos através de apreço pessoal e os programas de remuneração por desempenho são planos variáveis ligados à adequação do desempenho.","refs":["Slides 12 e 23","Robbins Cap. 16"]},{"id":19,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre as teorias iniciais da motivação (Slides 4–10), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"Na pirâmide de Maslow, segurança e fisiológicas são necessidades de ordem inferior."},{"key":"B","text":"Em Herzberg, o salário figura entre os seis fatores motivadores intrínsecos."},{"key":"C","text":"Na Teoria Y de McGregor, os trabalhadores evitam responsabilidades e precisam de coerção."},{"key":"D","text":"Em McClelland, a necessidade de realização (nAch) pode ser estimulada mediante treino."},{"key":"E","text":"A teoria de Maslow dispõe de forte validação empírica da ordem rígida dos cinco degraus."}],"correct":["A","D"],"optionFeedback":{"A":"Correta. Fisiológicas e segurança constituem a ordem inferior (satisfação externa).","B":"Incorreta. Salário é fator de higiene extrínseco no Slide 8.","C":"Incorreta. Essa descrição corresponde à Teoria X, não à Teoria Y.","D":"Correta. Sendo uma necessidade adquirida, a nAch pode ser estimulada com treino adequado.","E":"Incorreta. A hierarquia rígida de Maslow carece de suporte empírico sólido."},"explanation":"Nas teorias iniciais, Maslow separa ordem inferior (fisiológicas e segurança) de ordem superior sem validação empírica robusta da sequência rígida, Herzberg inclui o salário na higiene, McGregor opõe X (coerção) a Y (autodireção) e McClelland trata nAch como necessidade adquirida treinável.","refs":["Slides 5–10","Robbins Cap. 16"]},{"id":20,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre Definição de Objetivos, Reforço e Desenho do Trabalho (Slides 11–15), seleciona todas as afirmações verdadeiras.","options":[{"key":"A","text":"Na Definição de Objetivos, instruções vagas como «dá o teu melhor» superam metas numéricas difíceis."},{"key":"B","text":"No JCM, combinar tarefas fragmentadas reforça a variedade de competências e a identidade da tarefa."},{"key":"C","text":"Na perspetiva proativa, os colaboradores tomam a iniciativa de mudar a forma como o trabalho é realizado."},{"key":"D","text":"A Teoria do Reforço recomenda punição sistemática como método principal para elevar a satisfação."},{"key":"E","text":"No modelo de Locke e Latham, o feedback autogerado do progresso reforça o caminho até ao alto desempenho."}],"correct":["B","C","E"],"optionFeedback":{"A":"Incorreta. Objetivos específicos e difíceis aceites produzem desempenho superior a instruções vagas.","B":"Correta. É a primeira orientação prática de redesenho associada ao JCM.","C":"Correta. Reproduz a definição literal do Slide 15.","D":"Incorreta. Skinner recomenda reforço positivo para comportamentos desejados e não reforço em vez de punição.","E":"Correta. Consta literalmente na ligação entre motivação e alto desempenho no Slide 11."},"explanation":"Locke e Latham destacam metas específicas/difíceis e feedback autogerado (Slide 11); Skinner recomenda reforço positivo em vez de punição (Slide 12); e o desenho do trabalho articula o JCM (como combinar tarefas) com a perspetiva proativa dos colaboradores (Slides 14–15).","refs":["Slides 11–15","Robbins Cap. 16"]},{"id":21,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Articulando justiça laboral, cálculo de expetativas e integração teórica (Slides 16–18), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"Na Teoria da Equidade, Pessoas, Sistemas e O próprio constituem as três categorias de referentes."},{"key":"B","text":"Na Teoria da Equidade, reconhecimento e formação são classificados como inputs do colaborador."},{"key":"C","text":"Na Teoria da Expetativa, os elos são Expectativa, ligação Desempenho–Recompensa e Atratividade da recompensa."},{"key":"D","text":"No Modelo Integrado, os critérios de avaliação de desempenho não têm qualquer relação com equidade."},{"key":"E","text":"No Modelo Integrado, as recompensas organizacionais retroalimentam o desempenho através da Teoria do Reforço."}],"correct":["A","C","E"],"optionFeedback":{"A":"Correta. São exatamente as três categorias de referentes da literatura de equidade.","B":"Incorreta. Reconhecimento e treino/formação constam nos outputs (saídas) no Slide 16.","C":"Correta. Corresponde fielmente às três ligações do diagrama do Slide 17.","D":"Incorreta. No Slide 18, o círculo da Teoria da Equidade envolve justamente «Performance Evaluation Criteria» e «Equity Comparison».","E":"Correta. O nó «Reinforcement» no Slide 18 liga recompensas organizacionais de volta ao desempenho individual."},"explanation":"A Teoria da Equidade opera com referentes de Pessoas, Sistemas e O próprio (Slide 16), a Teoria da Expetativa encadeia Expectativa, ligação Desempenho–Recompensa e Atratividade (Slide 17), e o Modelo Integrado (Slide 18) liga recompensas de volta ao desempenho via Reforço.","refs":["Slides 16–18","Robbins Cap. 16"]},{"id":22,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre desafios atuais, grupos únicos e programas de recompensas (Slides 20–23), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"Em países como a Dinamarca e a Suécia, a competitividade individualista domina acima das necessidades sociais."},{"key":"B","text":"Apoio, acompanhamento e orientação na obtenção de objetivos é um dos quatro pilares para motivar profissionais."},{"key":"C","text":"Separar temporários de programas de formação aumenta a sua motivação para permanecerem produtivos."},{"key":"D","text":"Equilibrar incentivos individuais com objetivos de equipa reduz o risco de comportamentos egoístas em planos variáveis."},{"key":"E","text":"Trabalhadores temporários tradicionais apresentam sistematicamente maior satisfação laboral do que efetivos."}],"correct":["B","D"],"optionFeedback":{"A":"Incorreta. Em países nórdicos orientados para qualidade de vida, as necessidades sociais formam a base motivacional.","B":"Correta. Consta literalmente no ciclo «Motivação de Profissionais» do Slide 21.","C":"Incorreta. O Slide 22 destaca justamente a oportunidade de formação/atualização contínua como pilar dos temporários.","D":"Correta. Planos puramente individuais podem destruir a cooperação; metas de equipa mitigam esse risco.","E":"Incorreta. Temporários tradicionais têm menor satisfação que efetivos (ao contrário dos prestadores independentes)."},"explanation":"O Slide 21 destaca apoio/orientação para objetivos entre os quatro pilares dos profissionais, enquanto o Slide 22 sublinha formação e equidade para temporários. Nos planos variáveis (Slide 23), combinar métricas de equipa evita que comissões individuais destruam a cooperação.","refs":["Slides 20–23","Robbins Cap. 16"]},{"id":23,"type":"short","typeLabel":"Resposta curta","scenario":"Numa cadeia de óticas, técnicos com bons salários e instalações fazem apenas medições repetitivas, sem contacto com clientes nem critérios claros de promoção.","prompt":"Diagnostica a falta de motivação articulando Herzberg, o modelo JCM e a Teoria da Equidade, e propõe duas intervenções concretas.","modelAnswer":"Segundo Herzberg, os salários e instalações asseguram apenas fatores de higiene (ausência de insatisfação), faltando motivadores intrínsecos; no JCM, a função sofre de baixa variedade, identidade e feedback direto; e os critérios opacos de promoção comprometem a justiça processual (Equidade), minando confiança e compromisso. A direção deve enriquecer verticalmente os cargos estabelecendo relação direta com clientes e canais de feedback (JCM/motivadores) e publicar critérios claros e consistentes de avaliação e promoção (justiça processual).","rubric":["Identifica em Herzberg que salário e instalações são fatores de higiene (eliminam insatisfação mas não geram motivação intrínseca).","Aponta no JCM falhas concretas nas dimensões do trabalho (ex.: baixa variedade, identidade, autonomia ou feedback) e na Equidade a falha de justiça processual pelos critérios opacos de promoção.","Propõe duas intervenções coerentes: redesenhar/enriquecer a função (ex.: contacto com clientes, autonomia, feedback) e clarificar/divulgar critérios objetivos de promoção."],"maxChars":600,"explanation":"O caso cruza três teorias complementares: higiene sem motivadores (Slides 8–9), funções pobres nas dimensões do JCM (Slide 14) e défice de justiça processual (Slide 16). Corrigir o problema exige enriquecer o conteúdo do trabalho e tornar transparentes os critérios de progressão.","refs":["Slides 8–9, 14 e 16","Robbins Cap. 16"]},{"id":24,"type":"short","typeLabel":"Resposta curta","scenario":"Uma cooperativa criou um bónus anual por «melhorar o serviço», pagando apenas mais 15 € aos melhores e sem elogios das chefias no dia a dia.","prompt":"Explica por que razão este plano falhou à luz da Definição de Objetivos, da Teoria da Expetativa e da Teoria do Reforço, indicando como o corrigir.","modelAnswer":"O plano violou a Definição de Objetivos ao usar metas vagas («melhorar o serviço») em vez de objetivos específicos e mensuráveis; quebrou a Teoria da Expetativa nas ligações Desempenho–Recompensa e Atratividade porque 15 € de diferença não distinguem mérito nem geram valor pessoal; e falhou na Teoria do Reforço por ausentar consequências positivas imediatas (reconhecimento). Deve definir metas específicas e participadas com feedback contínuo, diferenciar de forma significativa o prémio variável e instituir reconhecimento frequente e imediato.","rubric":["Diagnostica a falha na Definição de Objetivos: meta vaga («melhorar o serviço») em vez de objetivos específicos, mensuráveis e aceites.","Diagnostica a falha na Teoria da Expetativa: diferença irrisória (15 €) enfraquece a ligação Desempenho–Recompensa (instrumentalidade) e a atratividade da recompensa (valência).","Integra a Teoria do Reforço / programas de reconhecimento (falta de apreço imediato) e propõe correções alinhadas nos três eixos."],"maxChars":600,"explanation":"Um programa de remuneração por desempenho (Slide 23) só funciona quando assenta em objetivos específicos e mensuráveis (Slide 11), diferenciação real e atrativa que sustente a Expetativa (Slide 17) e reforço positivo imediato mediante reconhecimento (Slides 12 e 23).","refs":["Slides 11–12, 17 e 23","Robbins Cap. 16"]}]}]}</script>
+  <script>
+    "use strict";
+
+    const data = JSON.parse(document.getElementById("quiz-payload").textContent);
+    const payload = data && typeof data === "object" ? data : null;
+    const app = document.getElementById("app");
+    const resetDialog = document.getElementById("reset-dialog");
+    const finishDialog = document.getElementById("finish-dialog");
+    const finishSummary = document.getElementById("finish-summary");
+    const copyDialog = document.getElementById("copy-dialog");
+    const copyOutput = document.getElementById("copy-output");
+    const emptyState = () => ({ index: 0, answers: {}, started: false, elapsedMs: 0, completedAt: "", flagged: [] });
+    let activeClock = null;
+    let activeTest = null;
+    let storageUnavailable = false;
+
+    const ICONS = {
+      back: '<path d="M15 18l-6-6 6-6"/>',
+      flag: '<path d="M5 21V4"/><path d="M5 4.5c2.8-1.5 5.2 1.5 8 0s4.6-.9 6 0v8.6c-1.4-.9-3.2-1.5-6 0s-5.2-1.5-8 0"/>',
+      pause: '<path d="M9 6v12M15 6v12"/>',
+      play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+      check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+      alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>',
+      copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+      print: '<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/>',
+      redo: '<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/>',
+      grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+      arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+      arrowLeft: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    };
+    const TYPE_ABBR = {
+      mcq: ["EM", "escolha múltipla"],
+      tf: ["V/F", "verdadeiro/falso"],
+      multi: ["MS", "múltipla seleção"],
+      short: ["RC", "resposta curta"],
+    };
+    const ROMAN = ["I", "II", "III", "IV"];
+    const isSingleChoice = question => question.type === "mcq" || question.type === "tf";
+
+    function readStorage() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(payload.storageKey));
+        return Object.assign(Object.create(null), saved);
+      } catch {
+        return Object.create(null);
+      }
+    }
+
+    function restore(module, saved) {
+      const state = emptyState();
+      if (!saved || typeof saved !== "object") return state;
+      if (Number.isInteger(saved.index) && saved.index >= 0 && saved.index < module.questions.length) {
+        state.index = saved.index;
+      }
+      state.started = saved.started === true;
+      if (Number.isFinite(saved.elapsedMs) && saved.elapsedMs >= 0) state.elapsedMs = saved.elapsedMs;
+      if (typeof saved.completedAt === "string" && Number.isFinite(Date.parse(saved.completedAt))) {
+        state.completedAt = saved.completedAt;
+      }
+      for (const question of module.questions) {
+        const answer = saved.answers?.[question.id];
+        if (question.type === "short" && typeof answer === "string") {
+          state.answers[question.id] = answer.slice(0, question.maxChars ?? 600);
+        } else if (isSingleChoice(question) && question.options.some(option => option.key === answer)) {
+          state.answers[question.id] = answer;
+        } else if (question.type === "multi" && Array.isArray(answer)) {
+          state.answers[question.id] = question.options.map(option => option.key).filter(key => answer.includes(key));
+        }
+      }
+      if (Array.isArray(saved.flagged)) {
+        const ids = new Set(module.questions.map(question => question.id));
+        state.flagged = [...new Set(saved.flagged)].filter(id => ids.has(id)).sort((a, b) => a - b);
+      }
+      return state;
+    }
+
+    const saved = payload ? readStorage() : Object.create(null);
+    const states = new Map((payload?.modules ?? []).map(module => [module.id, restore(module, saved[module.id])]));
+
+    function save(module) {
+      try {
+        const latest = readStorage();
+        latest[module.id] = states.get(module.id);
+        localStorage.setItem(payload.storageKey, JSON.stringify(latest));
+      } catch {
+        storageUnavailable = true;
+        const notice = document.getElementById("storage-notice");
+        if (notice) notice.hidden = false;
+      }
+    }
+
+    /* Utilitários de DOM */
+    function el(tag, className = "", text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text !== undefined) element.textContent = text;
+      return element;
+    }
+
+    function appendTo(parent, tag, className, text) {
+      const element = el(tag, className, text);
+      parent.append(element);
+      return element;
+    }
+
+    function icon(name) {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("class", "icon");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("focusable", "false");
+      svg.innerHTML = ICONS[name];
+      return svg;
+    }
+
+    function button(label, action, { variant = "", iconName = "", iconAfter = false } = {}) {
+      const element = el("button", variant);
+      element.type = "button";
+      setButtonContent(element, label, iconName, iconAfter);
+      if (action) element.addEventListener("click", action);
+      return element;
+    }
+
+    function setButtonContent(element, label, iconName = "", iconAfter = false) {
+      const text = el("span", "", label);
+      if (!iconName) element.replaceChildren(text);
+      else if (iconAfter) element.replaceChildren(text, icon(iconName));
+      else element.replaceChildren(icon(iconName), text);
+    }
+
+    function pill(text, tone = "neutral", className = "pill") {
+      return el("span", `${className} tone-${tone}`, text);
+    }
+
+    function focusHeading(heading, preventScroll = false) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll });
+    }
+
+    function openView(view, { focus = true } = {}) {
+      app.replaceChildren(view);
+      window.scrollTo(0, 0);
+      const heading = view.querySelector("h1");
+      if (focus && heading) focusHeading(heading, true);
+    }
+
+    function pageHeader(parent, eyebrow, title, description = "") {
+      const header = appendTo(parent, "header", "page-header");
+      appendTo(header, "p", "eyebrow", eyebrow);
+      appendTo(header, "h1", "", title);
+      if (description) appendTo(header, "p", "lede", description);
+      return header;
+    }
+
+    function statList(entries, className = "stats") {
+      const list = el("dl", className);
+      for (const [label, value, note] of entries) {
+        const pair = appendTo(list, "div");
+        appendTo(pair, "dt", "", label);
+        const dd = appendTo(pair, "dd", "", String(value));
+        if (note) appendTo(dd, "small", "", note);
+      }
+      return list;
+    }
+
+    function addStorageNotice(view, visible = storageUnavailable) {
+      const notice = appendTo(view, "p", "notice no-print", "O navegador bloqueou a gravação local. Mantém este ficheiro aberto para conservar a sessão.");
+      notice.id = "storage-notice";
+      notice.setAttribute("role", "status");
+      notice.hidden = !visible;
+    }
+
+    /* Correção */
+    function isAnswered(question, answer) {
+      return question.type === "multi" ? Boolean(answer?.length) : Boolean(answer?.trim());
+    }
+
+    function isCorrect(question, answer) {
+      if (isSingleChoice(question)) return answer === question.correct;
+      if (question.type === "multi") {
+        const selected = new Set(answer);
+        return selected.size === question.correct.length && question.correct.every(key => selected.has(key));
+      }
+      return false;
+    }
+
+    function score(module) {
+      const { answers } = states.get(module.id);
+      const result = { mcq: [0, 0], tf: [0, 0], multi: [0, 0], short: [0, 0], objective: [0, 0] };
+      for (const question of module.questions) {
+        const answer = answers[question.id];
+        const tally = result[question.type];
+        tally[1]++;
+        if (question.type === "short") {
+          if (isAnswered(question, answer)) tally[0]++;
+        } else if (isCorrect(question, answer)) {
+          tally[0]++;
+        }
+      }
+      result.objective = [0, 1].map(index => result.mcq[index] + result.tf[index] + result.multi[index]);
+      return result;
+    }
+
+    function percent(correct, total) {
+      return total ? Math.round(100 * correct / total).toLocaleString("pt-PT") + "%" : "—";
+    }
+
+    function duration(seconds) {
+      return [Math.floor(seconds / 60), seconds % 60].map(value => String(value).padStart(2, "0")).join(":");
+    }
+
+    function elapsedLabel(module) {
+      const seconds = Math.floor(states.get(module.id).elapsedMs / 1000);
+      const extra = seconds - module.timeLimitMinutes * 60;
+      return extra > 0 ? `${duration(seconds)} (mais ${duration(extra)})` : duration(seconds);
+    }
+
+    function dateLabel(state) {
+      return new Date(state.completedAt).toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" });
+    }
+
+    function composition(module) {
+      const tally = { mcq: 0, tf: 0, multi: 0, short: 0 };
+      for (const question of module.questions) tally[question.type]++;
+      return [["mcq", "escolha múltipla"], ["tf", "verdadeiro/falso"], ["multi", "múltipla seleção"], ["short", "resposta curta"]]
+        .filter(([kind]) => tally[kind] > 0)
+        .map(([kind, label]) => `${tally[kind]} ${label}`).join(" · ");
+    }
+
+    function compositionShort(module) {
+      const tally = { mcq: 0, tf: 0, multi: 0, short: 0 };
+      for (const question of module.questions) tally[question.type]++;
+      const span = el("span");
+      const parts = Object.keys(TYPE_ABBR).filter(kind => tally[kind] > 0);
+      parts.forEach((kind, index) => {
+        if (index) span.append(" · ");
+        const abbr = appendTo(span, "abbr", "", `${tally[kind]} ${TYPE_ABBR[kind][0]}`);
+        abbr.title = `${tally[kind]} de ${TYPE_ABBR[kind][1]}`;
+      });
+      return span;
+    }
+
+    function renderStatements(parent, statements) {
+      if (!Array.isArray(statements) || !statements.length) return;
+      const list = appendTo(parent, "ol", "statements");
+      statements.forEach((text, index) => {
+        const li = appendTo(list, "li");
+        appendTo(li, "span", "stmt-num", `${ROMAN[index] ?? index + 1}.`);
+        appendTo(li, "span", "prose", text);
+      });
+    }
+
+    function answeredCount(module) {
+      const { answers } = states.get(module.id);
+      return module.questions.filter(question => isAnswered(question, answers[question.id])).length;
+    }
+
+    function isHub() {
+      return payload.modules.length > 1;
+    }
+
+    function enter(module) {
+      if (isHub()) showTest(module);
+      else showIntro(module);
+    }
+
+    /* Ecrã 1 — Índice */
+    function showIndex({ focus = true } = {}) {
+      stopClock();
+      if (!isHub()) {
+        showIntro(payload.modules[0], { focus });
+        return;
+      }
+
+      const view = el("div", "wrap page");
+      const header = pageHeader(view, `${payload.courseCode} · ${payload.themeLabel}`, payload.themeTitle, payload.subtitle);
+      header.classList.add("hub-header");
+      view.append(summaryCard());
+
+      const groups = [
+        ["mini", "Mini-testes por capítulo"],
+        ["final", "Teste Final Integrador"],
+      ];
+      for (const [kind, label] of groups) {
+        const modules = payload.modules.filter(module => module.kind === kind);
+        if (!modules.length) continue;
+        const section = appendTo(view, "section", "section");
+        const head = appendTo(section, "div", "section-head");
+        const heading = appendTo(head, "h2", "", label);
+        heading.id = `section-${kind}`;
+        section.setAttribute("aria-labelledby", heading.id);
+        if (kind === "mini") appendTo(head, "p", "legend", "EM escolha múltipla · V/F verdadeiro/falso · MS múltipla seleção · RC resposta curta");
+        const cards = appendTo(section, "div", kind === "mini" ? "cards" : "cards-final");
+        for (const module of modules) cards.append(moduleCard(module, kind === "final"));
+      }
+      addStorageNotice(view);
+      openView(view, { focus });
+    }
+
+    function summaryCard() {
+      const completed = payload.modules.filter(module => states.get(module.id).completedAt);
+      const [correct, total] = completed.reduce(([sumCorrect, sumTotal], module) => {
+        const [nextCorrect, nextTotal] = score(module).objective;
+        return [sumCorrect + nextCorrect, sumTotal + nextTotal];
+      }, [0, 0]);
+      const questionCount = payload.modules.reduce((count, module) => count + module.questions.length, 0);
+      const card = el("section", "panel summary");
+      card.setAttribute("aria-label", "Progresso global");
+      const left = appendTo(card, "div");
+      appendTo(left, "p", "summary-label", "Progresso global");
+      appendTo(left, "p", "summary-value numeric", `${completed.length} de ${payload.modules.length} módulos concluídos`);
+      const meter = appendTo(left, "div", "meter");
+      meter.setAttribute("role", "progressbar");
+      meter.setAttribute("aria-label", "Módulos concluídos");
+      meter.setAttribute("aria-valuemin", "0");
+      meter.setAttribute("aria-valuemax", String(payload.modules.length));
+      meter.setAttribute("aria-valuenow", String(completed.length));
+      appendTo(meter, "div", "meter-fill").style.width = `${100 * completed.length / payload.modules.length}%`;
+      card.append(statList([
+        ["Módulos concluídos", `${completed.length}/${payload.modules.length}`],
+        ["Total de perguntas", questionCount],
+        ["Precisão nas objetivas", percent(correct, total), total ? `${correct}/${total}` : ""],
+      ]));
+      return card;
+    }
+
+    function moduleCard(module, wide = false) {
+      const state = states.get(module.id);
+      const card = el("article", `panel module-card${wide ? " module-card--final" : ""}`);
+      const top = appendTo(card, "div", "card-top");
+      appendTo(top, "span", "badge", module.chapterRef);
+      if (state.completedAt) {
+        const [correct, total] = score(module).objective;
+        const status = pill(`Concluído · ${correct}/${total}`, "ok");
+        status.title = `${correct} de ${total} perguntas objetivas certas`;
+        status.prepend(icon("check"));
+        top.append(status);
+      } else if (state.started) {
+        const status = pill("Em curso", "accent");
+        status.prepend(el("span", "dot"));
+        top.append(status);
+      } else {
+        top.append(pill("Por iniciar", "neutral"));
+      }
+
+      appendTo(card, "h3", "", module.title);
+      const meta = appendTo(card, "p", "meta-line");
+      appendTo(meta, "span", "", module.slidesRange);
+      appendTo(meta, "span", "", `${module.questions.length} perguntas`);
+      appendTo(meta, "span", "", `${module.timeLimitMinutes} min`);
+      meta.append(compositionShort(module));
+      if (wide) appendTo(card, "p", "module-desc", module.description);
+      else card.title = module.description;
+
+      const foot = appendTo(card, "div", "card-foot");
+      const note = appendTo(foot, "span", "note");
+      const actions = appendTo(foot, "div", "actions");
+      if (state.completedAt) {
+        note.textContent = `Tempo ${elapsedLabel(module)}`;
+        actions.append(button("Refazer", () => confirmReset(module), { variant: "compact", iconName: "redo" }),
+          button("Ver revisão", () => showReview(module), { variant: "primary compact" }));
+      } else if (state.started) {
+        note.textContent = `${answeredCount(module)}/${module.questions.length} respondidas · ${duration(Math.floor(state.elapsedMs / 1000))}`;
+        actions.append(button("Retomar", () => showTest(module), { variant: "primary compact", iconName: "arrowRight", iconAfter: true }));
+      } else {
+        actions.append(button("Iniciar", () => showTest(module), { variant: "primary compact", iconName: "arrowRight", iconAfter: true }));
+      }
+      return card;
+    }
+
+    /* Introdução — só em ficheiros com um único módulo */
+    function showIntro(module, { focus = true } = {}) {
+      stopClock();
+      const state = states.get(module.id);
+      const view = el("div", "wrap narrow page");
+      if (isHub()) {
+        const back = button("Voltar ao índice", showIndex, { variant: "ghost compact", iconName: "back" });
+        back.style.marginBlockEnd = "1rem";
+        view.append(back);
+      }
+      pageHeader(view, `${payload.courseCode} · ${payload.themeLabel} · ${module.chapterRef}`, module.title, module.description);
+      const card = appendTo(view, "section", "panel intro-card");
+      card.append(statList([
+        ["Âmbito", module.slidesRange],
+        ["Composição", composition(module)],
+        ["Tempo recomendado", `${module.timeLimitMinutes} min`],
+      ]));
+      appendTo(card, "p", "", "As soluções e explicações ficam disponíveis depois de terminares. Podes voltar a perguntas anteriores, marcar perguntas para rever e continuar mesmo depois de acabar o tempo recomendado.");
+      const actions = appendTo(card, "div", "actions");
+      if (state.completedAt) {
+        actions.append(button("Ver revisão", () => showReview(module), { variant: "primary" }),
+          button("Refazer", () => confirmReset(module), { iconName: "redo" }));
+      } else {
+        actions.append(button(state.started ? "Retomar teste" : "Iniciar teste", () => showTest(module),
+          { variant: "primary", iconName: "arrowRight", iconAfter: true }));
+        if (state.started) appendTo(actions, "span", "muted numeric", `${answeredCount(module)}/${module.questions.length} respondidas`);
+      }
+      addStorageNotice(view);
+      openView(view, { focus });
+    }
+
+    /* Cronómetro */
+    function elapsedMs() {
+      const clock = activeClock;
+      return clock.state.elapsedMs + (clock.running ? performance.now() - clock.startedAt : 0);
+    }
+
+    function checkpointClock() {
+      if (!activeClock) return;
+      activeClock.state.elapsedMs = elapsedMs();
+      activeClock.startedAt = performance.now();
+      save(activeClock.module);
+    }
+
+    function setRunning(running) {
+      const clock = activeClock;
+      if (!clock) return;
+      if (clock.running !== running) {
+        checkpointClock();
+        clock.running = running;
+        clock.startedAt = performance.now();
+      }
+      clock.onChange?.();
+    }
+
+    function toggleManualPause() {
+      const clock = activeClock;
+      if (!clock) return;
+      clock.manualPaused = !clock.manualPaused;
+      setRunning(!clock.manualPaused && !document.hidden);
+    }
+
+    function stopClock() {
+      activeTest = null;
+      if (!activeClock) return;
+      clearInterval(activeClock.interval);
+      checkpointClock();
+      activeClock = null;
+    }
+
+    window.addEventListener("pagehide", checkpointClock);
+    document.addEventListener("visibilitychange", () => {
+      if (!activeClock) return;
+      if (document.hidden) setRunning(false);
+      else if (!activeClock.manualPaused) setRunning(true);
+    });
+
+    document.addEventListener("keydown", event => {
+      if (!activeTest || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (document.querySelector("dialog[open]")) return;
+      const target = event.target;
+      if (target instanceof HTMLTextAreaElement || target?.isContentEditable) return;
+      if (target instanceof HTMLInputElement && target.type !== "radio" && target.type !== "checkbox") return;
+      activeTest.handleKey(event);
+    });
+
+    /* Ecrã 2 — Execução do teste */
+    function showTest(module) {
+      const state = states.get(module.id);
+      if (state.completedAt) return showReview(module);
+      stopClock();
+      state.started = true;
+      const total = module.questions.length;
+
+      const view = el("div", "test-view");
+      const sticky = appendTo(view, "header", "testbar");
+      const bar = appendTo(sticky, "div", "wrap test-wrap testbar-row");
+      const left = appendTo(bar, "div", "testbar-left");
+      left.append(button(isHub() ? "Índice" : "Início", showIndex, { variant: "ghost compact", iconName: "back" }));
+      const name = appendTo(left, "strong", "testbar-name");
+      name.title = module.title;
+      appendTo(name, "span", "full", module.title);
+      appendTo(name, "span", "short", module.kind === "final" ? "Teste final" : module.chapterRef);
+      const counter = appendTo(left, "span", "testbar-counter");
+      const right = appendTo(bar, "div", "testbar-right");
+      const timer = button("", toggleManualPause, { variant: "timer" });
+      const finishButton = button("Terminar", finish, { variant: "compact" });
+      right.append(timer, finishButton);
+      const track = appendTo(sticky, "div", "thin-progress");
+      track.setAttribute("role", "progressbar");
+      track.setAttribute("aria-label", "Perguntas respondidas");
+      track.setAttribute("aria-valuemin", "0");
+      track.setAttribute("aria-valuemax", String(total));
+      const fill = appendTo(track, "div", "thin-progress-fill");
+
+      const body = appendTo(view, "div", "wrap test-wrap test-body");
+      const nav = appendTo(body, "nav", total > 20 ? "qnav dense" : "qnav");
+      nav.setAttribute("aria-label", "Navegação por pergunta");
+      const navButtons = module.questions.map((question, index) => {
+        const item = button(String(question.id), () => goTo(index));
+        nav.append(item);
+        return item;
+      });
+
+      const card = appendTo(body, "section", "panel qcard");
+      card.setAttribute("aria-labelledby", "test-prompt");
+      const head = appendTo(card, "div", "qcard-head");
+      const content = appendTo(card, "div", "qcard-body");
+      const foot = appendTo(card, "div", "qcard-foot");
+      const previous = button("Anterior", () => goTo(state.index - 1), { iconName: "arrowLeft" });
+      const hint = appendTo(foot, "span", "kbd-hint");
+      const advance = button("Seguinte", () => {
+        if (state.index + 1 === total) finish();
+        else goTo(state.index + 1);
+      }, { variant: "primary" });
+      foot.prepend(previous);
+      foot.append(advance);
+      addStorageNotice(body);
+
+      let flagButton = null;
+
+      function isFlagged(question) {
+        return state.flagged.includes(question.id);
+      }
+
+      function missingQuestions() {
+        return module.questions.filter(question => !isAnswered(question, state.answers[question.id]));
+      }
+
+      function updateProgress() {
+        const missing = missingQuestions().length;
+        const count = total - missing;
+        counter.textContent = `${state.index + 1}/${total} · ${count} resp.`;
+        counter.setAttribute("aria-label", `Pergunta ${state.index + 1} de ${total}, ${count} respondidas`);
+        fill.style.width = `${100 * count / total}%`;
+        track.setAttribute("aria-valuenow", String(count));
+        navButtons.forEach((item, index) => {
+          const question = module.questions[index];
+          const filled = isAnswered(question, state.answers[question.id]);
+          const flagged = isFlagged(question);
+          item.dataset.answered = String(filled);
+          item.dataset.flagged = String(flagged);
+          item.setAttribute("aria-label",
+            `Pergunta ${question.id}, ${filled ? "respondida" : "por responder"}${flagged ? ", marcada para rever" : ""}`);
+          if (index === state.index) item.setAttribute("aria-current", "step");
+          else item.removeAttribute("aria-current");
+        });
+      }
+
+      function updateTimer() {
+        if (!activeClock) return;
+        const elapsed = Math.floor(elapsedMs() / 1000);
+        const remaining = module.timeLimitMinutes * 60 - elapsed;
+        const over = remaining < 0;
+        const paused = !activeClock.running;
+        const time = over ? `+${duration(-remaining)}` : duration(remaining);
+        timer.classList.toggle("is-over", over);
+        timer.classList.toggle("is-paused", paused);
+        timer.setAttribute("aria-pressed", String(activeClock.manualPaused));
+        const description = over
+          ? `Tempo recomendado esgotado há ${duration(-remaining)}. Podes continuar e terminar quando quiseres.`
+          : `Tempo restante: ${duration(remaining)}.`;
+        const action = activeClock.manualPaused ? "Cronómetro em pausa — clica para retomar." : "Clica para pausar o cronómetro.";
+        timer.title = `${description} ${action}`;
+        timer.setAttribute("aria-label", `${description} ${action}`);
+        const iconName = activeClock.manualPaused ? "play" : "pause";
+        if (timer.dataset.icon !== iconName || timer.dataset.time !== time) {
+          timer.dataset.icon = iconName;
+          timer.dataset.time = time;
+          setButtonContent(timer, time, iconName);
+        }
+      }
+
+      function renderHead(question) {
+        head.replaceChildren();
+        const type = appendTo(head, "div", "qcard-type");
+        appendTo(type, "span", "badge", question.typeLabel);
+        if (question.statements?.length) appendTo(type, "span", "type-hint", "Afirmações");
+        if (question.type === "multi") appendTo(type, "span", "type-hint", "Seleciona todas as corretas");
+        flagButton = button("", toggleFlag, { variant: "flag" });
+        head.append(flagButton);
+        updateFlagButton(question);
+      }
+
+      function updateFlagButton(question) {
+        const on = isFlagged(question);
+        flagButton.setAttribute("aria-pressed", String(on));
+        flagButton.title = on ? "Desmarcar (tecla F)" : "Marcar para rever (tecla F)";
+        flagButton.replaceChildren(icon("flag"), el("span", "flag-text", on ? "Marcada para rever" : "Marcar para rever"));
+      }
+
+      function renderHint(question) {
+        hint.replaceChildren();
+        hint.hidden = question.type === "short";
+        if (hint.hidden) return;
+        const keys = [...question.options].map(option => option.key).sort();
+        const first = keys[0];
+        const last = keys[keys.length - 1];
+        hint.title = `Atalhos: ${first}–${last} ou 1–${keys.length} escolhem a opção, ← → mudam de pergunta, F marca para rever.`;
+        appendTo(hint, "kbd", "", `${first}–${last}`);
+        hint.append("·");
+        appendTo(hint, "kbd", "", "←");
+        appendTo(hint, "kbd", "", "→");
+      }
+
+      function renderQuestion() {
+        const question = module.questions[state.index];
+        renderHead(question);
+        content.replaceChildren();
+        if (question.scenario) appendTo(content, "p", "scenario", question.scenario);
+        renderStatements(content, question.statements);
+        const prompt = appendTo(content, "h1", "prompt", question.prompt);
+        prompt.id = "test-prompt";
+        questionInput(content, question, state.answers[question.id], answer => {
+          state.answers[question.id] = answer;
+          checkpointClock();
+          updateProgress();
+        });
+        renderHint(question);
+        previous.disabled = state.index === 0;
+        const last = state.index + 1 === total;
+        setButtonContent(advance, last ? "Terminar teste" : "Seguinte", last ? "" : "arrowRight", true);
+        updateProgress();
+        navButtons[state.index]?.scrollIntoView({ inline: "nearest", block: "nearest" });
+        return prompt;
+      }
+
+      function goTo(index) {
+        if (index < 0 || index >= total) return;
+        state.index = index;
+        checkpointClock();
+        const prompt = renderQuestion();
+        if (card.getBoundingClientRect().top < 0) window.scrollTo(0, 0);
+        focusHeading(prompt, true);
+      }
+
+      function toggleFlag() {
+        const question = module.questions[state.index];
+        state.flagged = isFlagged(question)
+          ? state.flagged.filter(id => id !== question.id)
+          : [...state.flagged, question.id].sort((a, b) => a - b);
+        checkpointClock();
+        updateFlagButton(question);
+        updateProgress();
+      }
+
+      function selectOption(key) {
+        const inputs = [...content.querySelectorAll(".option input")];
+        let input = null;
+        if (/^[1-9]$/.test(key)) input = inputs[Number(key) - 1];
+        else if (/^[a-z]$/i.test(key)) input = inputs.find(item => item.value.toLowerCase() === key.toLowerCase());
+        if (!input) return false;
+        input.click();
+        return true;
+      }
+
+      function handleKey(event) {
+        const key = event.key;
+        if (key === "ArrowLeft") {
+          event.preventDefault();
+          goTo(state.index - 1);
+        } else if (key === "ArrowRight") {
+          event.preventDefault();
+          goTo(state.index + 1);
+        } else if (key === "f" || key === "F") {
+          event.preventDefault();
+          toggleFlag();
+        } else if (key.length === 1 && selectOption(key)) {
+          event.preventDefault();
+        }
+      }
+
+      function finish() {
+        const missing = missingQuestions();
+        const flagged = module.questions.filter(isFlagged);
+        if (!missing.length && !flagged.length) {
+          submit();
+          return;
+        }
+        const ids = list => list.map(question => question.id).join(", ");
+        finishSummary.replaceChildren();
+        if (missing.length) {
+          const item = appendTo(finishSummary, "li", "tone-warn");
+          item.append(icon("alert"));
+          const text = appendTo(item, "div", "", missing.length === 1
+            ? "Falta responder a 1 pergunta."
+            : `Faltam responder ${missing.length} perguntas.`);
+          appendTo(text, "small", "", `Pergunta${missing.length === 1 ? "" : "s"} ${ids(missing)}`);
+        }
+        if (flagged.length) {
+          const item = appendTo(finishSummary, "li", "tone-warn");
+          item.append(icon("flag"));
+          const text = appendTo(item, "div", "", flagged.length === 1
+            ? "Tens 1 pergunta marcada para rever."
+            : `Tens ${flagged.length} perguntas marcadas para rever.`);
+          appendTo(text, "small", "", `Pergunta${flagged.length === 1 ? "" : "s"} ${ids(flagged)}`);
+        }
+        const done = appendTo(finishSummary, "li", "tone-neutral");
+        done.append(icon("check"));
+        appendTo(done, "div", "numeric", `${total - missing.length} de ${total} perguntas respondidas.`);
+        finishDialog.querySelector("form").onsubmit = event => {
+          if (event.submitter?.value !== "finish") return;
+          event.preventDefault();
+          finishDialog.close();
+          submit();
+        };
+        finishDialog.showModal();
+      }
+
+      function submit() {
+        stopClock();
+        state.completedAt = new Date().toISOString();
+        save(module);
+        showReview(module);
+      }
+
+      renderQuestion();
+      openView(view);
+      activeClock = {
+        state,
+        module,
+        running: !document.hidden,
+        manualPaused: false,
+        startedAt: performance.now(),
+        onChange: updateTimer,
+        interval: setInterval(() => {
+          if (activeClock?.running) checkpointClock();
+          updateTimer();
+        }, 1000),
+      };
+      activeTest = { handleKey };
+      save(module);
+      updateTimer();
+    }
+
+    function questionInput(container, question, answer, onAnswer) {
+      if (question.type === "short") {
+        const wrapper = appendTo(container, "div");
+        const label = appendTo(wrapper, "label", "short-label", "Resposta objetiva em 2 a 3 linhas");
+        label.htmlFor = "short-answer";
+        label.style.display = "block";
+        label.style.marginBlockEnd = ".35rem";
+        const textarea = appendTo(wrapper, "textarea");
+        textarea.id = label.htmlFor;
+        textarea.maxLength = question.maxChars ?? 600;
+        textarea.value = answer ?? "";
+        textarea.setAttribute("aria-describedby", "short-counter");
+        const counter = appendTo(wrapper, "p", "counter");
+        counter.id = "short-counter";
+        const updateCount = () => {
+          counter.textContent = `${textarea.value.length} / ${textarea.maxLength} carateres`;
+        };
+        textarea.addEventListener("input", () => {
+          updateCount();
+          onAnswer(textarea.value);
+        });
+        updateCount();
+        return;
+      }
+
+      const multiple = question.type === "multi";
+      const list = appendTo(container, "div", question.type === "tf" ? "option-list option-list--tf" : "option-list");
+      list.setAttribute("role", multiple ? "group" : "radiogroup");
+      list.setAttribute("aria-labelledby", "test-prompt");
+      const options = [...question.options].sort((a, b) => a.key.localeCompare(b.key));
+      for (const option of options) {
+        const label = appendTo(list, "label", `option ${multiple ? "option--multi" : "option--single"}`);
+        const input = appendTo(label, "input");
+        input.type = multiple ? "checkbox" : "radio";
+        input.name = "answer";
+        input.value = option.key;
+        input.checked = multiple ? Boolean(answer?.includes(option.key)) : answer === option.key;
+        const mark = appendTo(label, "span", "option-mark");
+        mark.setAttribute("aria-hidden", "true");
+        if (multiple) mark.append(icon("check"));
+        appendTo(label, "span", "option-letter", option.key);
+        appendTo(label, "span", "option-text", option.text);
+        input.addEventListener("change", () => {
+          const selected = [...list.querySelectorAll("input:checked")].map(item => item.value);
+          onAnswer(multiple ? selected : selected[0]);
+        });
+      }
+    }
+
+    /* Ecrã 3 — Revisão */
+    function showReview(module) {
+      const state = states.get(module.id);
+      if (!state.completedAt) return enter(module);
+      stopClock();
+      const result = score(module);
+      const view = el("div", "wrap review-wrap page");
+      pageHeader(view, `${payload.courseCode} · ${payload.themeLabel} · ${module.chapterRef} · Revisão`, module.title, module.slidesRange);
+
+      const summary = appendTo(view, "section", "panel review-summary");
+      summary.setAttribute("aria-label", "Resumo do resultado");
+      const scoreRow = appendTo(summary, "div", "score-row");
+      const scoreBox = appendTo(scoreRow, "div", "score");
+      appendTo(scoreBox, "span", "score-label", "Pontuação nas objetivas");
+      appendTo(scoreBox, "span", "score-value", percent(...result.objective));
+      appendTo(scoreBox, "span", "score-sub", `${result.objective[0]}/${result.objective[1]} certas`);
+      const ratio = values => values.join("/");
+      const breakdownEntries = [];
+      if (result.mcq[1] > 0) breakdownEntries.push(["Escolha múltipla", ratio(result.mcq)]);
+      if (result.tf[1] > 0) breakdownEntries.push(["Verdadeiro/Falso", ratio(result.tf)]);
+      if (result.multi[1] > 0) breakdownEntries.push(["Múltipla seleção", ratio(result.multi), "tudo-ou-nada"]);
+      if (result.short[1] > 0) breakdownEntries.push(["Respostas curtas", ratio(result.short), "respondidas"]);
+      breakdownEntries.push(["Tempo gasto", elapsedLabel(module)], ["Conclusão", dateLabel(state)]);
+      scoreRow.append(statList(breakdownEntries, "breakdown"));
+
+      const actionsBox = appendTo(summary, "div", "review-actions no-print");
+      const actions = appendTo(actionsBox, "div", "actions");
+      const copyStatus = el("p", "copy-status");
+      copyStatus.setAttribute("role", "status");
+      if (result.short[1] > 0) {
+        actions.append(button("Copiar respostas curtas para IA",
+          () => copyReport(makeReport(module, true), copyStatus), { variant: "primary", iconName: "copy" }));
+      }
+      actions.append(
+        button("Copiar relatório (Markdown)", () => copyReport(makeReport(module, false), copyStatus),
+          { variant: result.short[1] === 0 ? "primary" : "", iconName: "copy" }),
+        button("Imprimir revisão", () => window.print(), { iconName: "print" }),
+        button("Refazer", () => confirmReset(module), { iconName: "redo" }),
+        button(isHub() ? "Voltar ao índice" : "Voltar ao início", showIndex, { variant: "ghost", iconName: "back" }));
+      actionsBox.append(copyStatus);
+      addStorageNotice(actionsBox);
+
+      const section = appendTo(view, "section", "section");
+      const head = appendTo(section, "div", "section-head");
+      const heading = appendTo(head, "h2", "", "Revisão por pergunta");
+      heading.id = "review-heading";
+      section.setAttribute("aria-labelledby", heading.id);
+      const filters = appendTo(head, "div", "filters no-print");
+      filters.setAttribute("role", "group");
+      filters.setAttribute("aria-label", "Filtrar perguntas");
+      const list = appendTo(section, "div", "review-list");
+      const empty = appendTo(section, "p", "filter-empty", "");
+      empty.hidden = true;
+
+      const items = module.questions.map(question => {
+        const answer = state.answers[question.id];
+        const node = reviewItem(question, answer);
+        list.append(node);
+        return {
+          node,
+          incorrect: question.type !== "short" && !isCorrect(question, answer),
+          short: question.type === "short",
+        };
+      });
+      const filterDefs = [
+        ["all", "Todas", () => true, ""],
+        ["incorrect", "Incorretas", item => item.incorrect, "Não há perguntas objetivas incorretas. Excelente trabalho!"],
+      ];
+      if (result.short[1] > 0) {
+        filterDefs.push(["short", "Respostas curtas", item => item.short, "Este teste não tem perguntas de resposta curta."]);
+      }
+      const filterButtons = filterDefs.map(([id, label, test, emptyText]) => {
+        const count = items.filter(test).length;
+        const item = button(`${label} (${count})`, () => applyFilter(id));
+        item.dataset.filter = id;
+        item.dataset.empty = emptyText;
+        filters.append(item);
+        return item;
+      });
+      function applyFilter(id) {
+        const [, , test] = filterDefs.find(([key]) => key === id);
+        let visible = 0;
+        for (const item of items) {
+          item.node.hidden = !test(item);
+          if (!item.node.hidden) visible++;
+        }
+        for (const item of filterButtons) item.setAttribute("aria-pressed", String(item.dataset.filter === id));
+        const current = filterButtons.find(item => item.dataset.filter === id);
+        empty.textContent = current.dataset.empty;
+        empty.hidden = visible > 0;
+      }
+      applyFilter("all");
+      openView(view);
+    }
+
+    function questionStatus(question, answer) {
+      if (!isAnswered(question, answer)) return ["Não respondida", ""];
+      if (question.type === "short") return ["Rubrica IA", ""];
+      return isCorrect(question, answer) ? ["Correta", "correct"] : ["Incorreta", "incorrect"];
+    }
+
+    function optionStatus(question, key, answer) {
+      if (isSingleChoice(question)) {
+        const tags = [];
+        if (key === answer) tags.push("A tua escolha");
+        if (key === question.correct) tags.push("Correta");
+        return tags;
+      }
+      const selected = Boolean(answer?.includes(key));
+      if (question.correct.includes(key)) return [selected ? "Acertada" : "Faltou marcar"];
+      return [selected ? "Marcada a mais" : "Corretamente omitida"];
+    }
+
+    function reviewItem(question, answer) {
+      const answered = isAnswered(question, answer);
+      const isShort = question.type === "short";
+      const right = !isShort && isCorrect(question, answer);
+      const tone = isShort ? "short" : right ? "correct" : "incorrect";
+      const item = el("article", `panel review-item ${tone}`);
+      const head = appendTo(item, "div", "review-head");
+      const typeText = question.statements?.length ? `${question.typeLabel} · Afirmações` : question.typeLabel;
+      appendTo(head, "span", "qlabel", `Pergunta ${question.id} · ${typeText}`);
+      let status;
+      if (isShort) status = answered ? pill("Para correção por IA", "accent") : pill("Não respondida", "warn");
+      else if (!answered) status = pill("Não respondida", "err");
+      else status = right ? pill("Correta", "ok") : pill("Incorreta", "err");
+      head.append(status);
+
+      if (question.scenario) appendTo(item, "p", "scenario", question.scenario);
+      renderStatements(item, question.statements);
+      appendTo(item, "h3", "prompt", question.prompt);
+
+      if (isShort) {
+        const comparison = appendTo(item, "div", "comparison");
+        const mine = appendTo(comparison, "div");
+        appendTo(mine, "h4", "", "A tua resposta");
+        appendTo(mine, "p", answered ? "prose" : "empty", answered ? answer : "Sem resposta.");
+        const model = appendTo(comparison, "div", "model");
+        appendTo(model, "h4", "", "Resposta-modelo");
+        appendTo(model, "p", "prose", question.modelAnswer);
+        const criteria = appendTo(item, "div");
+        appendTo(criteria, "h4", "block-label", "Critérios de correção");
+        const rubric = appendTo(criteria, "ul", "rubric");
+        for (const criterion of question.rubric) appendTo(rubric, "li", "prose", criterion);
+      } else {
+        const options = appendTo(item, "ul", "ropts");
+        const single = isSingleChoice(question);
+        for (const option of [...question.options].sort((a, b) => a.key.localeCompare(b.key))) {
+          const isRight = single ? option.key === question.correct : question.correct.includes(option.key);
+          const chosen = single ? option.key === answer : Boolean(answer?.includes(option.key));
+          const cls = isRight ? (chosen || single ? "ok" : "missed") : chosen ? "err" : "";
+          const line = appendTo(options, "li", `ropt ${cls}`);
+          const main = appendTo(line, "div", "ropt-main");
+          appendTo(main, "strong", "option-letter", option.key);
+          const summary = appendTo(main, "div");
+          appendTo(summary, "span", "ropt-text prose", option.text);
+          const tags = optionStatus(question, option.key, answer);
+          if (tags.length) {
+            const box = appendTo(summary, "span", "ropt-tags");
+            for (const tag of tags) box.append(pill(tag, tagTone(tag, isRight), "tag"));
+          }
+          appendTo(line, "p", "ropt-feedback", question.optionFeedback[option.key]);
+        }
+      }
+      const explain = appendTo(item, "div", "explain");
+      appendTo(explain, "p", "block-label", "Explicação");
+      appendTo(explain, "p", "prose", question.explanation);
+      const refs = appendTo(item, "p", "refs");
+      appendTo(refs, "span", "", "Referências");
+      for (const ref of question.refs) appendTo(refs, "span", "chip", ref);
+      return item;
+    }
+
+    function tagTone(tag, isRight) {
+      if (tag === "Correta" || tag === "Acertada") return "ok";
+      if (tag === "A tua escolha") return isRight ? "ok" : "err";
+      if (tag === "Faltou marcar") return "warn";
+      if (tag === "Marcada a mais") return "err";
+      return "neutral";
+    }
+
+    /* Exportação */
+    function markdownText(text) {
+      return text.replace(/[\\`*_\[\]#<>~|]/g, "\\$&");
+    }
+
+    function markdownBlock(label, text) {
+      return `**${label}**\n\n` + text.split(/\r?\n/).map(line => `> ${markdownText(line)}`).join("\n");
+    }
+
+    function makeReport(module, shortOnly) {
+      const state = states.get(module.id);
+      const result = score(module);
+      const parts = [
+        `# ${shortOnly ? "Correção de respostas curtas" : "Relatório do teste"} · ${markdownText(module.title)}`,
+        `${markdownText(payload.courseCode)} · ${markdownText(payload.themeLabel)} · ${markdownText(module.slidesRange)}`,
+      ];
+      if (result.short[1] > 0) {
+        parts.push("Age como corretor rigoroso de Gestão das Organizações (GO, ISCA-UA). Nas respostas curtas, avalia cada critério da rubrica, identifica lacunas ou erros conceptuais e propõe uma versão otimizada em 3 linhas. Usa a resposta-modelo e os critérios como referência e aceita formulações conceptualmente equivalentes.");
+      }
+      if (!shortOnly) {
+        const summaryBits = [`**Objetivas** ${result.objective.join(" / ")}`];
+        if (result.mcq[1] > 0) summaryBits.push(`**Escolha múltipla** ${result.mcq.join(" / ")}`);
+        if (result.tf[1] > 0) summaryBits.push(`**Verdadeiro/Falso** ${result.tf.join(" / ")}`);
+        if (result.multi[1] > 0) summaryBits.push(`**Múltipla seleção (tudo-ou-nada)** ${result.multi.join(" / ")}`);
+        const metaBits = [];
+        if (result.short[1] > 0) metaBits.push(`**Respostas curtas respondidas** ${result.short.join(" / ")}`);
+        metaBits.push(`**Tempo** ${elapsedLabel(module)}`, `**Conclusão** ${dateLabel(state)}`);
+        parts.push(summaryBits.join(" · ") + "\n\n" + metaBits.join(" · "));
+      }
+      for (const question of module.questions) {
+        if (shortOnly && question.type !== "short") continue;
+        const answer = state.answers[question.id];
+        const status = questionStatus(question, answer)[0];
+        parts.push(`## Pergunta ${question.id} · ${question.typeLabel} · ${status}`);
+        if (question.scenario) parts.push(markdownBlock("Contexto", question.scenario));
+        if (question.statements?.length) {
+          const stmts = question.statements.map((stmt, i) => `${ROMAN[i] ?? i + 1}. ${markdownText(stmt)}`);
+          parts.push("**Afirmações**\n\n" + stmts.join("\n"));
+        }
+        parts.push(markdownBlock("Enunciado", question.prompt));
+        if (question.type === "short") {
+          parts.push(markdownBlock("Resposta do estudante", isAnswered(question, answer) ? answer : "Sem resposta."));
+          parts.push(markdownBlock("Resposta-modelo", question.modelAnswer));
+          const criteria = question.rubric.map(criterion => `- ${markdownText(criterion.replace(/\s+/g, " "))}`);
+          parts.push("**Critérios da rubrica**\n\n" + criteria.join("\n"));
+        } else {
+          const choice = Array.isArray(answer) ? answer.join(", ") : answer;
+          const correct = Array.isArray(question.correct) ? question.correct.join(", ") : question.correct;
+          parts.push(`**Resposta do estudante** ${choice || "Sem resposta."} · **Correta** ${correct}`);
+          const options = [...question.options].sort((a, b) => a.key.localeCompare(b.key)).map(option => {
+            const tags = optionStatus(question, option.key, answer);
+            const label = tags.length ? ` (${tags.join(", ")})` : "";
+            const text = `${option.text}${label}. ${question.optionFeedback[option.key]}`.replace(/\s+/g, " ");
+            return `- **${option.key}** ${markdownText(text)}`;
+          });
+          parts.push(options.join("\n"));
+        }
+        parts.push(markdownBlock("Explicação", question.explanation),
+          `**Referências** ${question.refs.map(markdownText).join(" · ")}`);
+      }
+      return parts.join("\n\n") + "\n";
+    }
+
+    async function copyReport(text, status) {
+      status.replaceChildren();
+      try {
+        await navigator.clipboard.writeText(text);
+        status.append(icon("check"), "Copiado para a área de transferência.");
+      } catch {
+        if (!status.isConnected) return;
+        copyOutput.value = text;
+        if (!copyDialog.open) copyDialog.showModal();
+        copyOutput.focus();
+        copyOutput.select();
+      }
+    }
+
+    function confirmReset(module) {
+      resetDialog.querySelector("form").onsubmit = event => {
+        if (event.submitter?.value !== "reset") return;
+        event.preventDefault();
+        resetDialog.close();
+        states.set(module.id, emptyState());
+        save(module);
+        enter(module);
+      };
+      resetDialog.showModal();
+    }
+
+    if (payload) {
+      document.title = `${payload.themeLabel} · ${payload.themeTitle} · ${payload.courseCode}`;
+      showIndex({ focus: false });
+    } else {
+      const view = el("div", "wrap narrow page");
+      pageHeader(view, "Motor de testes", "Testes de consolidação", "Gera o HTML com build_quiz.py para carregar os módulos.");
+      app.append(view);
+    }
+  </script>
+</body>
+</html>
