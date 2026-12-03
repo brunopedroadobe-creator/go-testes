@@ -1,0 +1,1632 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#0f4c5c">
+  <title>Testes de consolidação</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --tint: #eef5f7;
+      --accent-soft: #e6f1f4;
+      --text: #16202a;
+      --text-2: #475569;
+      --text-3: #64748b;
+      --scenario: #334155;
+      --border: #d9e2ec;
+      --border-strong: #bcccdc;
+      --accent: #0f4c5c;
+      --accent-hover: #0b3a47;
+      --ok-bg: #edf7f1;
+      --ok-border: #9bd3b2;
+      --ok-text: #14532d;
+      --err-bg: #fdf2f2;
+      --err-border: #eeb4b4;
+      --err-text: #8b1e1e;
+      --warn-bg: #fff8e6;
+      --warn-border: #e6c677;
+      --warn-text: #854d0e;
+      --radius-sm: 8px;
+      --radius: 10px;
+      --radius-lg: 14px;
+      --shadow: 0 1px 2px rgb(15 35 50 / .04), 0 2px 6px rgb(15 35 50 / .04);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 400 1rem/1.5 var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, p, dl, dd, ul, ol { margin: 0; }
+    h1, h2, h3, h4 { font-weight: 650; letter-spacing: -.01em; }
+    h1 { font-size: clamp(1.6rem, 3.6vw, 2.15rem); line-height: 1.18; }
+    h2 { font-size: 1.12rem; line-height: 1.3; }
+    h3 { font-size: 1.02rem; line-height: 1.35; }
+    main { min-width: 0; overflow-wrap: anywhere; }
+    abbr[title] { text-decoration: none; cursor: help; }
+    .numeric, .num { font-variant-numeric: tabular-nums; }
+    .muted { color: var(--text-3); }
+    .prose { white-space: pre-wrap; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    .wrap { width: min(64rem, calc(100% - 2rem)); margin-inline: auto; }
+    .wrap.narrow { width: min(46rem, calc(100% - 2rem)); }
+    .wrap.review-wrap { width: min(52rem, calc(100% - 2rem)); }
+    .wrap.test-wrap { width: min(50rem, calc(100% - 2rem)); }
+    .page { padding-block: clamp(1.25rem, 4vw, 2.5rem) max(2.5rem, env(safe-area-inset-bottom)); }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: .74rem;
+      font-weight: 650;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+    .lede { color: var(--text-2); font-size: 1rem; margin-block-start: .35rem; }
+    .page-header h1 { margin-block-start: .3rem; }
+
+    .icon {
+      width: 1em;
+      height: 1em;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Botões */
+    button, textarea { font: inherit; color: inherit; }
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .4rem;
+      min-height: 2.375rem;
+      padding: .45rem .95rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      font-size: .9rem;
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color .12s, border-color .12s, color .12s;
+    }
+    button:hover { background: var(--surface-subtle); border-color: var(--accent); color: var(--accent); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
+    button.ghost { border-color: transparent; background: transparent; color: var(--text-2); }
+    button.ghost:hover { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+    button.compact { min-height: 2rem; padding: .3rem .7rem; font-size: .85rem; }
+    button:disabled, button:disabled:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border);
+      color: var(--text-3);
+      opacity: .7;
+      cursor: default;
+    }
+    button.primary:disabled { background: var(--border-strong); border-color: var(--border-strong); color: #fff; }
+    button:focus-visible, textarea:focus-visible, .option:has(input:focus-visible) {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    [tabindex="-1"]:focus:not(:focus-visible), h1[tabindex="-1"]:focus { outline: none; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    /* Pills e badges */
+    .pill, .badge, .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-2);
+      font-size: .76rem;
+      font-weight: 600;
+      line-height: 1.25;
+      padding: .18rem .6rem;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .badge { border-radius: 6px; background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+    .tone-accent { background: var(--accent-soft); border-color: #b9d6de; color: var(--accent); }
+    .tone-ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .tone-err { background: var(--err-bg); border-color: var(--err-border); color: var(--err-text); }
+    .tone-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .tone-neutral { background: var(--surface-subtle); border-color: var(--border); color: var(--text-2); }
+    .dot { width: .45rem; height: .45rem; border-radius: 50%; background: currentColor; flex: none; }
+
+    .notice {
+      margin-block-start: 1rem;
+      padding: .6rem .85rem;
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius-sm);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: .87rem;
+    }
+
+    /* Índice / hub */
+    .hub-header { margin-block-end: 1.25rem; }
+    .summary { padding: 1.1rem 1.25rem; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr); gap: 1rem 2rem; align-items: center; }
+    .summary-label { font-size: .8rem; font-weight: 600; color: var(--text-2); }
+    .summary-value { font-size: 1.05rem; font-weight: 650; margin-block: .1rem .5rem; }
+    .meter { height: 8px; border-radius: 999px; background: var(--accent-soft); overflow: hidden; }
+    .meter-fill { height: 100%; border-radius: inherit; background: var(--accent); transition: width .3s; }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+    .stats > div { padding-inline-start: .85rem; border-inline-start: 1px solid var(--border); }
+    .stats dt { font-size: .78rem; color: var(--text-3); }
+    .stats dd { font-size: 1.15rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .stats dd small { font-size: .78rem; font-weight: 500; color: var(--text-3); margin-inline-start: .3rem; }
+
+    .section { margin-block-start: 2rem; }
+    .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem 1rem; margin-block-end: .75rem; }
+    .section-head .legend { font-size: .78rem; color: var(--text-3); }
+    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+    .module-card { display: flex; flex-direction: column; gap: .5rem; padding: 1rem 1.1rem; transition: border-color .12s, box-shadow .12s; }
+    .module-card:hover { border-color: var(--border-strong); }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+    .module-card h3 { font-size: 1.02rem; }
+    .meta-line { display: flex; flex-wrap: wrap; gap: .15rem .5rem; color: var(--text-3); font-size: .83rem; font-variant-numeric: tabular-nums; }
+    .meta-line > span + span::before { content: "·"; margin-inline-end: .5rem; color: var(--border-strong); }
+    .module-desc { color: var(--text-2); font-size: .9rem; }
+    .card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-block-start: auto; padding-block-start: .6rem; border-top: 1px solid var(--border); }
+    .card-foot .note { font-size: .8rem; color: var(--text-3); font-variant-numeric: tabular-nums; }
+    .card-foot .actions { margin-inline-start: auto; }
+    .module-card--final { border-inline-start: 4px solid var(--accent); background: linear-gradient(90deg, #f6fafb, var(--surface) 55%); padding-inline-start: 1.25rem; }
+    .module-card--final h3 { font-size: 1.12rem; }
+
+    /* Introdução (módulo isolado) */
+    .intro-card { margin-block-start: 1.25rem; padding: 1.25rem; display: grid; gap: 1rem; }
+    .intro-card .stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+    .intro-card .stats dd { font-size: .98rem; }
+    .intro-card p { color: var(--text-2); font-size: .92rem; }
+
+    /* Execução do teste */
+    .testbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: rgb(255 255 255 / .96);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: saturate(1.4) blur(6px);
+    }
+    .testbar-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3.1rem; padding-block: .45rem; }
+    .testbar-left { display: flex; align-items: center; gap: .6rem; min-width: 0; flex: 1; }
+    .testbar-left button { padding-inline: .5rem .7rem; }
+    .testbar-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; font-weight: 650; }
+    .testbar-name .short { display: none; }
+    .testbar-counter { flex: none; color: var(--text-3); font-size: .82rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .testbar-right { display: flex; align-items: center; gap: .5rem; flex: none; }
+    button.timer {
+      min-height: 2rem;
+      padding: .25rem .65rem;
+      border-radius: 999px;
+      border-color: var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: .88rem;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      min-width: 5.4rem;
+    }
+    button.timer .icon { color: var(--text-3); font-size: .9em; }
+    button.timer:hover { border-color: var(--accent); color: var(--accent); background: var(--tint); }
+    button.timer.is-paused { border-style: dashed; color: var(--text-3); background: var(--surface); }
+    button.timer.is-over { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    button.timer.is-over .icon { color: var(--warn-text); }
+    .thin-progress { height: 3px; background: var(--accent-soft); }
+    .thin-progress-fill { height: 100%; background: var(--accent); transition: width .25s; }
+
+    .test-body { padding-block: .9rem max(2.25rem, env(safe-area-inset-bottom)); display: grid; gap: .75rem; }
+    .qnav { display: flex; flex-wrap: wrap; gap: .3rem; }
+    .qnav button {
+      position: relative;
+      width: 2.125rem;
+      min-height: 2rem;
+      height: 2rem;
+      padding: 0;
+      border-color: var(--border);
+      border-radius: 7px;
+      color: var(--text-2);
+      font-size: .82rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .qnav.dense { gap: .19rem; }
+    .qnav.dense button { width: 1.85rem; }
+    .qnav button[data-answered="true"] { background: var(--accent-soft); border-color: #b9d6de; color: var(--accent); }
+    .qnav button[aria-current="step"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .qnav button[data-flagged="true"]::after {
+      content: "";
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: .58rem;
+      height: .58rem;
+      border-radius: 50%;
+      background: #d99a0b;
+      box-shadow: 0 0 0 2px var(--bg);
+    }
+
+    .qcard { display: grid; }
+    .qcard-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .7rem 1.1rem .1rem; }
+    .qcard-type { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem .6rem; min-width: 0; }
+    .type-hint { font-size: .8rem; color: var(--text-3); }
+    button.flag { min-height: 1.85rem; padding: .2rem .6rem; border-color: transparent; background: transparent; color: var(--text-3); font-size: .8rem; font-weight: 600; }
+    button.flag:hover { background: var(--warn-bg); color: var(--warn-text); border-color: transparent; }
+    button.flag[aria-pressed="true"] { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    button.flag[aria-pressed="true"] .icon { fill: currentColor; }
+    .qcard-body { padding: .55rem 1.1rem 1rem; display: grid; gap: .7rem; }
+    .scenario { color: var(--scenario); font-size: .95rem; line-height: 1.55; white-space: pre-wrap; }
+    .statements {
+      list-style: none;
+      margin: 0;
+      padding: .75rem .95rem;
+      border: 1px solid var(--border);
+      border-inline-start: 3px solid var(--accent);
+      border-radius: var(--radius);
+      background: var(--surface-subtle);
+      display: grid;
+      gap: .55rem;
+    }
+    .statements li {
+      display: grid;
+      grid-template-columns: 1.85rem minmax(0, 1fr);
+      gap: .5rem;
+      align-items: baseline;
+      font-size: .95rem;
+      line-height: 1.48;
+      color: var(--text);
+    }
+    .stmt-num {
+      font-weight: 700;
+      font-size: .78rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 5px;
+      text-align: center;
+      padding: .1rem .2rem;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .03em;
+    }
+    .prompt { font-size: 1.08rem; font-weight: 650; line-height: 1.42; letter-spacing: 0; white-space: pre-wrap; }
+    .option-list { display: grid; gap: .45rem; margin-block-start: .1rem; }
+    .option-list--tf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+    .option-list--tf .option { align-items: center; padding-block: .78rem; }
+    .option {
+      position: relative;
+      display: grid;
+      grid-template-columns: auto auto minmax(0, 1fr);
+      align-items: start;
+      gap: .65rem;
+      padding: .62rem .9rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color .12s, background-color .12s;
+    }
+    .option:hover { border-color: var(--border-strong); background: var(--surface-subtle); }
+    .option:has(input:checked) { border-color: var(--accent); background: var(--tint); box-shadow: inset 0 0 0 1px var(--accent); }
+    .option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+    .option-mark {
+      display: grid;
+      place-items: center;
+      width: 1.1rem;
+      height: 1.1rem;
+      margin-block-start: .17rem;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: #fff;
+      transition: background-color .12s, border-color .12s;
+    }
+    .option--single .option-mark { border-radius: 50%; }
+    .option--multi .option-mark { border-radius: 4px; }
+    .option-mark .icon { width: .8rem; height: .8rem; stroke-width: 3; opacity: 0; }
+    .option:has(input:checked) .option-mark { border-color: var(--accent); background: var(--accent); }
+    .option--single:has(input:checked) .option-mark { box-shadow: inset 0 0 0 3px #fff; }
+    .option--multi:has(input:checked) .option-mark .icon { opacity: 1; }
+    .option-letter { min-width: 1rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.5; }
+    .option-text { font-size: .95rem; line-height: 1.5; white-space: pre-wrap; }
+
+    .short-label { font-size: .84rem; color: var(--text-2); font-weight: 600; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 6.5rem;
+      padding: .7rem .8rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+      font-size: .95rem;
+      line-height: 1.5;
+      resize: vertical;
+      transition: border-color .12s, box-shadow .12s;
+    }
+    textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgb(15 76 92 / .15); outline: none; }
+    textarea:focus-visible { outline: none; }
+    .counter { text-align: right; font-size: .78rem; color: var(--text-3); font-variant-numeric: tabular-nums; margin-block-start: .3rem; }
+
+    .qcard-foot { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .7rem 1.1rem; border-top: 1px solid var(--border); background: var(--surface-subtle); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+    .kbd-hint { color: var(--text-3); font-size: .76rem; display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; }
+    kbd {
+      display: inline-block;
+      min-width: 1.35rem;
+      padding: .05rem .35rem;
+      border: 1px solid var(--border);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      background: var(--surface);
+      color: var(--text-2);
+      font: 600 .72rem/1.4 var(--font);
+      text-align: center;
+    }
+
+    /* Diálogos */
+    dialog {
+      width: min(30rem, calc(100% - 2rem));
+      max-height: calc(100% - 2rem);
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 18px 50px rgb(15 35 50 / .18);
+    }
+    dialog::backdrop { background: rgb(22 32 42 / .4); }
+    .dialog-body { display: grid; gap: .85rem; padding: 1.35rem 1.4rem 1.2rem; }
+    .dialog-body p { color: var(--text-2); font-size: .92rem; }
+    .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin-block-start: .25rem; }
+    .finish-summary { list-style: none; padding: 0; display: grid; gap: .45rem; }
+    .finish-summary li { display: flex; gap: .55rem; align-items: flex-start; padding: .55rem .75rem; border: 1px solid; border-radius: var(--radius-sm); font-size: .9rem; }
+    .finish-summary li .icon { margin-block-start: .2rem; }
+    .finish-summary small { display: block; font-size: .8rem; opacity: .85; font-variant-numeric: tabular-nums; }
+    #copy-dialog { width: min(42rem, calc(100% - 2rem)); }
+    #copy-output { min-height: 14rem; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .82rem; }
+
+    /* Revisão */
+    .review-summary { margin-block-start: 1.25rem; padding: 1.2rem 1.3rem; display: grid; gap: 1.1rem; }
+    .score-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.1rem 1.75rem; align-items: center; }
+    .score { display: grid; gap: .1rem; padding-inline-end: 1.75rem; border-inline-end: 1px solid var(--border); }
+    .score-label { font-size: .78rem; color: var(--text-3); font-weight: 600; }
+    .score-value { font-size: 2.4rem; font-weight: 700; line-height: 1.05; color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+    .score-sub { font-size: .85rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+    .breakdown { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: .7rem 1rem; }
+    .breakdown dt { font-size: .76rem; color: var(--text-3); }
+    .breakdown dd { font-size: .95rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .breakdown dd small { display: block; font-size: .74rem; font-weight: 500; color: var(--text-3); }
+    .review-actions { padding-block-start: 1rem; border-top: 1px solid var(--border); display: grid; gap: .55rem; }
+    .copy-status { font-size: .85rem; color: var(--ok-text); display: inline-flex; align-items: center; gap: .35rem; }
+    .copy-status:empty { display: none; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .filters button { min-height: 2rem; padding: .25rem .75rem; border-radius: 999px; border-color: var(--border); font-size: .83rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+    .filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .filter-empty { padding: 1.5rem; text-align: center; color: var(--text-3); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); }
+    .review-list { display: grid; gap: .85rem; }
+    .review-item { padding: 1rem 1.2rem 1.1rem; display: grid; gap: .75rem; border-inline-start: 4px solid var(--border-strong); }
+    .review-item.correct { border-inline-start-color: #3f9b68; }
+    .review-item.incorrect { border-inline-start-color: #c95353; }
+    .review-item.short { border-inline-start-color: var(--accent); }
+    .review-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .75rem; }
+    .review-head .qlabel { font-size: .8rem; font-weight: 650; color: var(--text-2); font-variant-numeric: tabular-nums; }
+    .review-item .prompt { font-size: 1.02rem; }
+    .ropts { list-style: none; padding: 0; display: grid; gap: .4rem; }
+    .ropt { padding: .55rem .8rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    .ropt.ok { background: var(--ok-bg); border-color: var(--ok-border); }
+    .ropt.missed { background: var(--ok-bg); border-color: var(--ok-border); border-style: dashed; }
+    .ropt.err { background: var(--err-bg); border-color: var(--err-border); }
+    .ropt-main { display: grid; grid-template-columns: 1.35rem minmax(0, 1fr); gap: .5rem; }
+    .ropt-main .option-letter { color: var(--text-2); }
+    .ropt.ok .option-letter, .ropt.missed .option-letter { color: var(--ok-text); }
+    .ropt.err .option-letter { color: var(--err-text); }
+    .ropt-text { font-size: .93rem; }
+    .ropt-tags { display: inline-flex; flex-wrap: wrap; gap: .3rem; margin-inline-start: .4rem; vertical-align: .08em; }
+    .ropt-tags .tag { font-size: .7rem; padding: .08rem .48rem; }
+    .ropt-feedback { margin: .3rem 0 0 1.85rem; font-size: .85rem; color: var(--text-2); line-height: 1.5; white-space: pre-wrap; }
+    .comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+    .comparison > div { padding: .75rem .85rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-subtle); }
+    .comparison > div.model { background: var(--ok-bg); border-color: var(--ok-border); }
+    .comparison h4, .block-label { font-size: .74rem; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); margin-block-end: .3rem; }
+    .comparison p { font-size: .93rem; }
+    .comparison .empty { color: var(--text-3); font-style: italic; }
+    .rubric { padding-inline-start: 1.2rem; display: grid; gap: .25rem; font-size: .92rem; }
+    .rubric li::marker { color: var(--accent); }
+    .explain { padding: .75rem .9rem; border-radius: var(--radius); background: var(--tint); font-size: .93rem; }
+    .explain .block-label { color: var(--accent); }
+    .refs { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .4rem; font-size: .8rem; color: var(--text-3); }
+    .refs .chip { padding: .1rem .5rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-subtle); color: var(--text-2); }
+
+    @media (max-width: 44rem) {
+      .summary { grid-template-columns: 1fr; }
+      .score-row { grid-template-columns: 1fr; }
+      .score { padding: 0 0 .9rem; border: 0; border-bottom: 1px solid var(--border); }
+    }
+    @media (max-width: 40rem) {
+      .wrap, .wrap.narrow, .wrap.review-wrap, .wrap.test-wrap { width: min(100%, calc(100% - 1.25rem)); }
+      .cards, .comparison { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .stats > div:last-child { grid-column: 1 / -1; }
+      .testbar-name .full { display: none; }
+      .testbar-name .short { display: inline; }
+      .testbar-row { gap: .5rem; }
+      .testbar-left { gap: .4rem; }
+      .kbd-hint { display: none !important; }
+      .qnav {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 4px 2px 2px;
+        gap: .32rem;
+      }
+      .qnav::-webkit-scrollbar { display: none; }
+      .qnav button, .qnav.dense button { flex: none; width: 2.35rem; height: 2.25rem; min-height: 2.25rem; }
+      .qcard-head, .qcard-body, .qcard-foot { padding-inline: .85rem; }
+      .qcard-body { gap: .6rem; }
+      .prompt { font-size: 1.03rem; }
+      .option { min-height: 2.85rem; padding: .68rem .8rem; gap: .55rem; }
+      .statements { padding: .65rem .75rem; gap: .5rem; }
+      .statements li { grid-template-columns: 1.7rem minmax(0, 1fr); gap: .45rem; font-size: .92rem; }
+      .card-foot .actions { margin-inline-start: 0; }
+      .flag-text { display: none; }
+    }
+    @media (max-width: 26rem) {
+      .testbar-counter { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+    @media print {
+      @page { margin: 15mm; }
+      body { background: #fff; color: #000; font-size: 10pt; line-height: 1.4; }
+      .no-print, dialog, .testbar, .filters, .filter-empty, .notice { display: none !important; }
+      .wrap, .wrap.review-wrap { width: auto; max-width: none; }
+      .page { padding: 0; }
+      .panel { box-shadow: none; border-color: #999; border-radius: 4px; background: #fff; }
+      .eyebrow, .lede, .muted, .score-label, .breakdown dt, .review-head .qlabel, .block-label, .comparison h4, .refs, .ropt-feedback, .scenario { color: #333 !important; }
+      .score-value, .option-letter { color: #000 !important; }
+      .review-summary { margin-block-start: .6rem; padding: .6rem .8rem; }
+      .review-actions { display: none; }
+      .section { margin-block-start: .8rem; }
+      h1 { font-size: 18pt; }
+      .score-value { font-size: 20pt; }
+      .review-list { display: block; }
+      .review-item { display: block; margin-block-end: .55rem; padding: .5rem .7rem; border-inline-start-width: 3px; break-inside: avoid; }
+      .review-item > * + * { margin-block-start: .4rem; }
+      .review-item.correct { border-inline-start: 3px solid #000; }
+      .review-item.incorrect { border-inline-start: 3px dashed #000; }
+      .review-item.short { border-inline-start: 3px double #000; }
+      .review-head, .prompt, .scenario { break-after: avoid; }
+      .ropt, .comparison > div, .explain { break-inside: avoid; }
+      .ropt, .ropt.ok, .ropt.missed, .ropt.err, .comparison > div, .comparison > div.model, .explain, .refs .chip, .statements, .stmt-num { background: #fff !important; }
+      .statements { border-color: #999; border-inline-start: 2.5px solid #000; break-inside: avoid; }
+      .stmt-num { color: #000 !important; border: 1px solid #666; }
+      .ropt { border-color: #bbb; padding: .3rem .5rem; }
+      .ropt.ok, .ropt.missed { border: 1.5px solid #000; }
+      .ropt.err { border: 1.5px dashed #000; }
+      .pill, .tag, .badge { background: #fff !important; color: #000 !important; border-color: #666 !important; }
+      .comparison { gap: .4rem; }
+    }
+  </style>
+</head>
+<body>
+  <main id="app"></main>
+  <noscript>Ativa o JavaScript para abrir o teste.</noscript>
+
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <form class="dialog-body" method="dialog">
+      <h2 id="reset-title">Refazer este teste?</h2>
+      <p>As respostas, as marcações e o tempo guardados para este módulo serão apagados e o teste recomeça do início.</p>
+      <div class="dialog-actions">
+        <button value="cancel" autofocus>Cancelar</button>
+        <button value="reset" class="primary">Sim, refazer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="finish-dialog" aria-labelledby="finish-title" aria-describedby="finish-summary">
+    <form class="dialog-body" method="dialog">
+      <h2 id="finish-title">Terminar o teste?</h2>
+      <ul id="finish-summary" class="finish-summary"></ul>
+      <p>Ao terminar, vês a correção e as explicações. As respostas deixam de poder ser alteradas.</p>
+      <div class="dialog-actions">
+        <button value="continue" autofocus>Continuar teste</button>
+        <button value="finish" class="primary">Terminar e ver revisão</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="copy-dialog" aria-labelledby="copy-title">
+    <form class="dialog-body" method="dialog">
+      <h2 id="copy-title">Copiar Markdown</h2>
+      <p>O navegador não permitiu copiar automaticamente. Seleciona o texto e copia-o com o comando de copiar do teu dispositivo.</p>
+      <textarea id="copy-output" readonly aria-label="Relatório em Markdown"></textarea>
+      <div class="dialog-actions">
+        <button class="primary">Fechar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="application/json" id="quiz-payload">{"themeId":"go-tema-10","courseCode":"GO · ISCA-UA","themeLabel":"Tema 10","themeTitle":"Comunicação","subtitle":"Caderno de consolidação por capítulo e teste final integrador (T2)","storageKey":"go_t10_quiz_hub_v1","modules":[{"id":"10.1","kind":"mini","chapterRef":"Cap. 1","title":"Natureza, Funções, Processo e Formas de Comunicar","slidesRange":"Slides 4–10 e 22","timeLimitMinutes":10,"description":"Definições de comunicação, interpessoal e organizacional; eficácia versus concordância; impactos organizacionais; funções; sete elementos do processo e ruído; formas verbal e não-verbal.","questions":[{"id":1,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Numa clínica dentária, o diretor explica uma nova escala de turnos; a higienista compreende todos os detalhes, mas declara abertamente que discorda da alteração.","prompt":"À luz da teoria da gestão sobre comunicação eficaz, como deve ser classificada esta interação?","options":[{"key":"A","text":"Comunicação ineficaz, pois não obteve concordância plena da colaboradora."},{"key":"B","text":"Comunicação eficaz, pois o significado foi descodificado exatamente."},{"key":"C","text":"Comunicação inexistente, visto que faltou emissão formal por escrito."},{"key":"D","text":"Comunicação organizacional pura, por envolver mais de uma pessoa."}],"correct":"B","optionFeedback":{"A":"Incorreta. A gestão distingue claramente compreensão do significado de concordância com a mensagem.","B":"Correta. A comunicação é eficaz quando o recetor descodifica a mensagem exatamente com o mesmo sentido enviado pelo emissor.","C":"Incorreta. A comunicação eficaz não exige necessariamente suporte escrito, bastando transferência e compreensão.","D":"Incorreta. A comunicação entre duas ou mais pessoas define comunicação interpessoal, não o conjunto de redes da organização."},"explanation":"Segundo os Slides 4–5 e Robbins Cap. 14, a comunicação é a transferência de uma mensagem e a compreensão do seu significado, sendo eficaz quando o recetor descodifica exatamente o sentido enviado pelo emissor. Discordar de uma proposta plenamente entendida não significa falha de comunicação.","refs":["Slides 4–5","Robbins Cap. 14"]},{"id":2,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"O ruído integra oficialmente a lista dos sete elementos constitutivos do processo de comunicação descritos na disciplina.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"B","optionFeedback":{"A":"Incorreta. O ruído é uma perturbação transversal ao circuito, não integrando o elenco dos sete elementos.","B":"Correta. Os sete elementos são mensagem, emissor, codificação, canal, descodificação, recetor e feedback; o ruído atua sobre eles."},"explanation":"Nos Slides 8–9, o processo de comunicação compreende exatamente sete elementos: mensagem, emissor, codificação, canal, descodificação, recetor e feedback. O ruído consiste em quaisquer perturbações externas ou internas que podem interferir em qualquer fase do circuito.","refs":["Slides 8–9","Robbins Cap. 14"]},{"id":3,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"Qual das funções da comunicação nos slides parametriza o comportamento dos indivíduos através de vias formais e informais?","options":[{"key":"A","text":"Função de informação."},{"key":"B","text":"Função de expressão emotiva."},{"key":"C","text":"Função de controlo."},{"key":"D","text":"Função de motivação."}],"correct":"C","optionFeedback":{"A":"Incorreta. A função de informação fornece os dados constantes necessários para desempenhar funções e decidir.","B":"Incorreta. A expressão emotiva satisfaz necessidades relacionais e emocionais através da interação no grupo.","C":"Correta. A função de controlo parametriza o comportamento mediante normas formais e pressões informais sobre «como se faz aqui».","D":"Incorreta. A motivação atua pela divulgação de objetivos, acompanhamento, orientação e feedback de desempenho."},"explanation":"O Slide 7 define a função de controlo como a parametrização do comportamento dos indivíduos pela comunicação formal (regras e hierarquia) e informal (normas do grupo sobre «como se faz aqui»). Na 15.ª edição de Robbins surge também sob a designação de gestão.","refs":["Slide 7","Robbins Cap. 14"]},{"id":4,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre os conceitos iniciais e impactos organizacionais da comunicação:","statements":["A comunicação interpessoal ocorre entre duas ou mais pessoas, enquanto a organizacional abrange padrões, redes e sistemas da empresa.","A comunicação clara contribui para reduzir o esforço dispensado na resolução de conflitos causados por falta de diálogo.","Para comunicar com eficácia, basta ao gestor escolher o canal, dispensando a análise de barreiras e competências."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e II são verdadeiras."},{"key":"B","text":"Apenas I e III são verdadeiras."},{"key":"C","text":"Apenas II e III são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"A","optionFeedback":{"A":"Correta. As duas primeiras reproduzem os Slides 4 e 6; a terceira omite barreiras e competências exigidas no Slide 5.","B":"Incorreta. A afirmação II é verdadeira e a afirmação III contradiz o Slide 5.","C":"Incorreta. A afirmação I está correta e a afirmação III é falsa.","D":"Incorreta. O Slide 5 exige ter em conta elementos da comunicação, potenciais barreiras e competências comunicacionais."},"explanation":"Os Slides 4–6 distinguem comunicação interpessoal e organizacional, elencam a redução de conflitos por falta de diálogo entre os quatro ganhos organizacionais e sublinham que a eficácia exige dominar elementos, barreiras e competências comunicacionais.","refs":["Slides 4–6","Robbins Cap. 14"]},{"id":5,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Numa empresa de mobiliário, o chefe de oficina transmite verbalmente uma alteração técnica ao encarregado, que a passa ao chefe de equipa até chegar a cinco operários.","prompt":"Que limitação clássica da comunicação oral ameaça diretamente esta cadeia de transmissão?","options":[{"key":"A","text":"Impossibilidade de obter feedback imediato numa conversa presencial."},{"key":"B","text":"Ausência total de riqueza emocional e social na interação falada."},{"key":"C","text":"Obrigatoriedade de converter o discurso oral em símbolos escritos."},{"key":"D","text":"Distorção acumulada da mensagem à medida que atravessa vários interlocutores."}],"correct":"D","optionFeedback":{"A":"Incorreta. O feedback imediato é precisamente uma das principais vantagens da comunicação oral.","B":"Incorreta. A troca social, cultural e emocional é um trunfo da comunicação oral face à escrita.","C":"Incorreta. A comunicação oral não exige transcrição obrigatória em texto para ocorrer.","D":"Correta. Cada pessoa interpreta e recodifica o que ouviu, aumentando a distorção quanto maior for o número de elos."},"explanation":"Segundo Robbins Cap. 14 e o Slide 10, a comunicação oral destaca-se pela rapidez e feedback rápido, mas perde fiabilidade quando percorre uma cadeia de várias pessoas em série, pois cada intermediário reinterpreta e distorce a mensagem original.","refs":["Slide 10","Robbins Cap. 14"]},{"id":6,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Quando os sinais não-verbais de um gestor contradizem o conteúdo literal das suas palavras, o ouvinte tende a acreditar na mensagem não-verbal.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"A","optionFeedback":{"A":"Correta. A investigação mostra que as pistas não-verbais pesam mais do que as palavras quando existe contradição.","B":"Incorreta. Em caso de incongruência entre palavras e postura ou tom de voz, prevalecem os sinais não-verbais."},"explanation":"Na comunicação não-verbal (Slide 10 e Robbins Cap. 14), gestos, expressões faciais e entoação transmitem atitudes e emoções de forma poderosa. Sempre que há conflito entre o dito e o não dito, o recetor tende a confiar no sinal não-verbal.","refs":["Slide 10","Robbins Cap. 14"]},{"id":7,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre os elementos do processo de comunicação:","statements":["A codificação consiste na conversão de uma mensagem em símbolos pelo emissor.","A descodificação é realizada pelo remetente antes de enviar a mensagem pelo canal.","O feedback devolve informação ao emissor para verificar se o significado foi compreendido."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e II são verdadeiras."},{"key":"B","text":"Apenas II e III são verdadeiras."},{"key":"C","text":"Apenas I e III são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"C","optionFeedback":{"A":"Incorreta. A descodificação cabe ao recetor após a receção pelo canal, não ao remetente.","B":"Incorreta. A afirmação I é verdadeira e a afirmação II inverte os papéis de emissor e recetor.","C":"Correta. O emissor codifica em símbolos, o recetor descodifica e o feedback verifica a compreensão do significado.","D":"Incorreta. Quem retraduz os símbolos recebidos é o recetor, não o remetente."},"explanation":"Os Slides 8–9 estabelecem a sequência correta: o emissor codifica a mensagem em símbolos e envia-a por um canal; o recetor descodifica os símbolos recebidos e devolve feedback ao emissor para confirmar se a compreensão foi alcançada.","refs":["Slides 8–9","Robbins Cap. 14"]},{"id":8,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Num armazém logístico, luzes intermitentes vermelhas nas docas proíbem a entrada de empilhadores sem qualquer aviso falado ou escrito.","prompt":"Segundo a classificação das formas de comunicar no Slide 10, em que categoria se enquadra este sinal?","options":[{"key":"A","text":"Comunicação não-verbal através de símbolos."},{"key":"B","text":"Comunicação verbal escrita abreviada."},{"key":"C","text":"Comunicação não-verbal por entoação verbal."},{"key":"D","text":"Comunicação não-verbal por linguagem corporal."}],"correct":"A","optionFeedback":{"A":"Correta. O Slide 10 inclui expressamente os símbolos (como semáforos ou sinais luminosos) na comunicação não-verbal.","B":"Incorreta. Não há texto nem palavras escritas neste sinal visual convencionado.","C":"Incorreta. A entoação verbal diz respeito à ênfase dada a palavras faladas e ao tom de voz.","D":"Incorreta. A linguagem corporal refere-se a gestos, expressões faciais e movimentos do corpo humano."},"explanation":"O Slide 10 divide a comunicação não-verbal (transmitida sem palavras) em três formas específicas: linguagem corporal, entoação verbal e símbolos (dando como exemplos semáforos, bandeiras e símbolos académicos).","refs":["Slide 10"]},{"id":9,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre os impactos organizacionais da comunicação eficaz destacados no Slide 6, seleciona todas as afirmações corretas.","options":[{"key":"A","text":"Influencia direta e indiretamente a motivação e o empenho dos colaboradores."},{"key":"B","text":"Garante automaticamente a concordância unânime com todas as decisões da direção."},{"key":"C","text":"A melhoria do desempenho traduz-se em ganhos de produtividade da organização."},{"key":"D","text":"Dispensa a partilha de conhecimentos internos para proteger a hierarquia."},{"key":"E","text":"Facilita um clima organizacional adequado que incentiva o alcance dos objetivos."}],"correct":["A","C","E"],"optionFeedback":{"A":"Correta. O Slide 6 aponta a influência direta e indireta na motivação e no compromisso dos colaboradores.","B":"Incorreta. Comunicação eficaz gera compreensão mútua, não unanimidade nem concordância automática.","C":"Correta. O aumento do desempenho dos colaboradores gera diretamente maior produtividade organizacional.","D":"Incorreta. Pelo contrário, é a maior partilha de conhecimentos que cria um clima favorável à excelência.","E":"Correta. O clima organizacional adequado promovido pela partilha de conhecimentos facilita os objetivos."},"explanation":"O Slide 6 identifica quatro impactos da comunicação eficaz que tornam as organizações mais eficientes e eficazes: motivação e empenho, melhoria da produtividade via desempenho, clima organizacional adequado por maior partilha de conhecimentos e menor esforço na resolução de conflitos.","refs":["Slide 6"]},{"id":10,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre as funções da comunicação e as formas de comunicar (Slides 7 e 10; Robbins Cap. 14), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"A entoação verbal pertence à comunicação verbal escrita por depender da pontuação."},{"key":"B","text":"A função de motivação inclui divulgar objetivos e dar feedback positivo ou negativo sobre o desempenho."},{"key":"C","text":"Os quatro pilares funcionais dos slides excluem por completo a dimensão emocional nas empresas."},{"key":"D","text":"Na 15.ª edição de Robbins, a persuasão surge como quinta função complementar, podendo ser benéfica ou prejudicial."},{"key":"E","text":"A comunicação escrita assegura feedback mais imediato do que uma conversa presencial."}],"correct":["B","D"],"optionFeedback":{"A":"Incorreta. A entoação verbal (ênfase e tom de voz) é classificada no Slide 10 como comunicação não-verbal.","B":"Correta. Corresponde exatamente à definição da função de motivação no Slide 7.","C":"Incorreta. A expressão emotiva é precisamente uma das quatro funções explícitas no Slide 7.","D":"Correta. Robbins Cap. 14 acrescenta a persuasão como função adicional, sublinhando que pode servir fins éticos ou nocivos.","E":"Incorreta. A rapidez e o feedback imediato são vantagens da comunicação oral, não da escrita."},"explanation":"Os Slides 7 e 10 integram a motivação (objetivos, orientação e feedback) e a expressão emotiva nas quatro funções clássicas e colocam a entoação verbal no domínio não-verbal. Robbins Cap. 14 complementa este quadro acrescentando a persuasão como quinta função.","refs":["Slides 7 e 10","Robbins Cap. 14"]}]},{"id":"10.2","kind":"mini","chapterRef":"Cap. 2","title":"Barreiras à Comunicação e Como Ultrapassá-las","slidesRange":"Slides 11–12 e 23–24","timeLimitMinutes":10,"description":"Barreiras ao processo de comunicação (sobrecarga, filtragem, perceção seletiva, jargão, emoções, silêncio, cultura nacional, canal inadequado e tempo); estratégias de superação e escuta ativa.","questions":[{"id":1,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Antes de enviar o relatório mensal à administração, um diretor regional omite quebras de qualidade para não estragar a imagem da sua unidade.","prompt":"Que barreira à comunicação está diretamente ilustrada neste comportamento?","options":[{"key":"A","text":"Perceção seletiva."},{"key":"B","text":"Sobrecarga de informação."},{"key":"C","text":"Jargão técnico."},{"key":"D","text":"Filtragem."}],"correct":"D","optionFeedback":{"A":"Incorreta. A perceção seletiva ocorre quando o recetor distorce a descodificação segundo as suas expetativas.","B":"Incorreta. A sobrecarga acontece quando o volume de informação excede a capacidade de processamento.","C":"Incorreta. O jargão refere-se a terminologia técnica especializada restrita a um grupo.","D":"Correta. A filtragem é a manipulação deliberada da informação pelo emissor para a fazer parecer mais favorável ao recetor."},"explanation":"O Slide 11 define filtragem como a manipulação deliberada de informação para a fazer parecer mais favorável ao recetor. Ao contrário da perceção seletiva, que nasce no recetor, a filtragem é uma distorção intencional produzida pelo emissor e agrava-se em estruturas com muitos níveis verticais.","refs":["Slide 11","Robbins Cap. 14"]},{"id":2,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"A administração envia uma nota neutra sobre modernização informática; um empregado inseguro lê-a como prenúncio de despedimentos, enquanto outro a vê como oportunidade de formação.","prompt":"Qual barreira explica estas duas interpretações opostas da mesma mensagem?","options":[{"key":"A","text":"Filtragem hierárquica."},{"key":"B","text":"Perceção seletiva."},{"key":"C","text":"Silêncio organizacional."},{"key":"D","text":"Canal inadequado."}],"correct":"B","optionFeedback":{"A":"Incorreta. A nota enviada era neutra e não houve manipulação intencional do conteúdo pelo emissor.","B":"Correta. Cada recetor descodificou a mensagem seletivamente com base nos seus medos, interesses e expetativas.","C":"Incorreta. O silêncio consiste na retenção ou ausência de comunicação, não em leituras divergentes.","D":"Incorreta. O problema não reside no meio escolhido, mas no filtro mental de cada recetor."},"explanation":"Segundo o Slide 11, a perceção seletiva ocorre quando o recetor descodifica ou distorce as mensagens seletivamente com base nas suas necessidades, motivações, interesses e expetativas. A mesma comunicação objetiva gera assim significados distintos em pessoas diferentes.","refs":["Slide 11","Slide 23"]},{"id":3,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Quanto maior for o número de níveis verticais na estrutura de uma organização, maiores tendem a ser as oportunidades para ocorrer filtragem da informação.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"A","optionFeedback":{"A":"Correta. Cada degrau hierárquico adicional cria uma nova oportunidade de condensar ou maquilhar notícias antes de chegarem ao topo.","B":"Incorreta. A literatura de gestão associa estruturas verticais altas e culturas focadas na aparência a maior filtragem."},"explanation":"Robbins Cap. 14 sublinha que a intensidade da filtragem depende sobretudo do número de níveis verticais da organização e da cultura organizacional. Estruturas mais achatadas, arranjos colaborativos e comunicação direta tendem a reduzir este fenómeno.","refs":["Slide 11","Robbins Cap. 14"]},{"id":4,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre o silêncio, o jargão e a sobrecarga de informação:","statements":["O silêncio dos colaboradores é sempre sinal de concordância plena e nunca constitui barreira.","O jargão facilita a comunicação entre especialistas da mesma área, mas cria obstáculos perante quem está fora do grupo.","Sob sobrecarga de informação, as pessoas tendem a ignorar, saltar, esquecer ou adiar mensagens."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e II são verdadeiras."},{"key":"B","text":"Apenas II e III são verdadeiras."},{"key":"C","text":"Apenas I e III são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"B","optionFeedback":{"A":"Incorreta. A afirmação I é falsa porque o silêncio pode traduzir medo, desinteresse, sobrecarga ou perceção de pouco poder.","B":"Correta. O jargão acelera trocas entre pares mas bloqueia externos, e a sobrecarga gera omissão e esquecimento de dados.","C":"Incorreta. A afirmação I é falsa e a afirmação II é verdadeira.","D":"Incorreta. O silêncio é uma barreira explícita no Slide 11 e frequentemente constitui ele próprio uma mensagem."},"explanation":"O Slide 11 e Robbins Cap. 14 mostram que o silêncio é uma barreira frequente associada a desinteresse, medo ou perceção de pouco poder, que o jargão só funciona bem dentro do grupo especializado e que a sobrecarga excede a capacidade de processamento levando a ignorar ou esquecer informação.","refs":["Slide 11","Robbins Cap. 14"]},{"id":5,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"Porque é que a velocidade diferencial entre falar e compreender dificulta a escuta ativa no trabalho?","options":[{"key":"A","text":"O ouvinte processa até 400 palavras/minuto contra 125–200 faladas, gerando tempo ocioso."},{"key":"B","text":"O orador fala mais depressa do que o cérebro humano consegue processar, bloqueando o canal."},{"key":"C","text":"A escuta ativa exige memorizar exatamente todas as palavras sem formular quaisquer perguntas."},{"key":"D","text":"Ouvir e escutar são processos fisiológicos idênticos que consomem exatamente a mesma energia."}],"correct":"A","optionFeedback":{"A":"Correta. O excesso de capacidade de processamento convida a mente do ouvinte a divagar ou a preparar contra-argumentos.","B":"Incorreta. A relação é exatamente inversa: compreendemos muito mais depressa do que falamos.","C":"Incorreta. Fazer perguntas e parafrasear são precisamente técnicas recomendadas da escuta ativa.","D":"Incorreta. Ouvir é passivo; escutar ativamente exige esforço deliberado para captar significado pleno."},"explanation":"Segundo Robbins Cap. 14 e os Slides 12 e 24, enquanto uma pessoa fala a cerca de 125–200 palavras por minuto, um ouvinte médio processa até 400 palavras por minuto. Esse tempo cerebral livre explica porque a mente divaga sem disciplina de escuta ativa.","refs":["Slides 12 e 24","Robbins Cap. 14"]},{"id":6,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Perante uma conversa carregada de raiva ou frustração, a estratégia recomendada pela gestão consiste em responder imediatamente para descarregar a tensão.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"B","optionFeedback":{"A":"Incorreta. Responder sob emoções extremas distorce a interpretação e gera reações defensivas.","B":"Correta. A estratégia «limitar as emoções» recomenda fazer uma pausa e recuperar a calma antes de prosseguir a comunicação."},"explanation":"O Slide 12 e Robbins Cap. 14 indicam «limitar as emoções» como antídoto essencial: emoções extremas substituem o pensamento racional e desencadeiam respostas defensivas, pelo que o gestor deve pausar e acalmar-se antes de responder.","refs":["Slides 11–12","Robbins Cap. 14"]},{"id":7,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre barreiras culturais e contextuais (Slides 11 e 23):","statements":["Em certas culturas empresariais privilegia-se o consenso cara a cara antes do registo escrito, enquanto noutras predominam mensagens explícitas e formais.","O fator «tempo» pode gerar barreiras quando a pressão leva a usar um canal informal onde se exigia comunicação formal.","A escolha de um canal inadequado nunca afeta a eficácia se o texto estiver gramaticalmente correto."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e III são verdadeiras."},{"key":"B","text":"Apenas II e III são verdadeiras."},{"key":"C","text":"I, II e III são verdadeiras."},{"key":"D","text":"Apenas I e II são verdadeiras."}],"correct":"D","optionFeedback":{"A":"Incorreta. A afirmação II está certa e a afirmação III contraria o Slide 23.","B":"Incorreta. A afirmação I está certa e a afirmação III é falsa.","C":"Incorreta. O canal inadequado constitui barreira explícita no Slide 23 mesmo com boa redação.","D":"Correta. As diferenças de cultura nacional e o fator tempo sob pressão são barreiras explícitas nos Slides 11 e 23."},"explanation":"Os Slides 11 e 23 juntam a cultura nacional (estilos implícitos ou baseados em consenso presencial versus estilos explícitos e escritos) às barreiras práticas do canal inadequado e do tempo, quando a pressa ou o momento inoportuno ditam escolhas comunicacionais erradas.","refs":["Slides 11 e 23","Robbins Cap. 14"]},{"id":8,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Numa reunião tensa, a gestora mantém contacto visual, lê o tom do colega sem interromper e confirma: «Estás a dizer que o prazo duplicou a carga?»","prompt":"Que estratégia de superação de barreiras está a gestora a aplicar integralmente?","options":[{"key":"A","text":"Filtragem construtiva pelo emissor."},{"key":"B","text":"Simplificação exclusiva de jargão técnico."},{"key":"C","text":"Escuta ativa com paráfrase e pistas não-verbais."},{"key":"D","text":"Comunicação descendente estritamente unilateral."}],"correct":"C","optionFeedback":{"A":"Incorreta. A filtragem é uma barreira de manipulação de dados, não uma técnica de superação.","B":"Incorreta. A gestora não está apenas a traduzir termos técnicos, mas a escutar sem julgar e a confirmar sentido.","C":"Correta. Aplica os pilares da escuta ativa (contacto visual, leitura não-verbal, perguntas e paráfrase sem julgamento prematuro).","D":"Incorreta. Trata-se de um diálogo bidirecional com verificação ativa de compreensão."},"explanation":"Os Slides 12 e 24 definem escuta ativa como ouvir para captar um significado pleno sem julgamentos prematuros, integrando a mensagem verbal e a não-verbal. Contacto visual, perguntas e paráfrase confirmam a exatidão da descodificação.","refs":["Slides 12 e 24","Robbins Cap. 14"]},{"id":9,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Quais das seguintes ações correspondem a estratégias válidas para ultrapassar barreiras à comunicação segundo o Slide 12?","options":[{"key":"A","text":"Usar feedback verbal e observar o feedback não-verbal ou comportamental."},{"key":"B","text":"Aumentar o uso de jargão especializado para projetar autoridade perante públicos leigos."},{"key":"C","text":"Formular julgamentos rápidos enquanto o interlocutor ainda apresenta a ideia."},{"key":"D","text":"Simplificar a linguagem adaptando o vocabulário às características do público."},{"key":"E","text":"Observar pistas não-verbais como expressões faciais, tom de voz e emoções expressas."}],"correct":["A","D","E"],"optionFeedback":{"A":"Correta. O feedback verbal e comportamental permite confirmar se a mensagem foi realmente entendida.","B":"Incorreta. O Slide 12 recomenda exatamente o oposto: simplificar a linguagem para eliminar a barreira do jargão.","C":"Incorreta. A escuta ativa proíbe julgamentos prematuros ou interpretações apressadas.","D":"Correta. Adaptar e simplificar a linguagem ao recetor é um antídoto direto no Slide 12.","E":"Correta. Ler o «não dito» e alinhar as próprias ações com as palavras é essencial no Slide 12."},"explanation":"O Slide 12 apresenta cinco estratégias complementares para vencer barreiras: usar feedback, simplificar a linguagem, ouvir atentamente com escuta ativa, limitar as emoções e observar pistas não-verbais.","refs":["Slide 12","Robbins Cap. 14"]},{"id":10,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre as técnicas de escuta ativa e a gestão de um chefe pouco comunicativo (Robbins Cap. 14), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"Durante a escuta ativa, deve-se preparar o contra-argumento mentalmente enquanto o colega termina de falar."},{"key":"B","text":"Manter contacto visual e exibir acenos afirmativos são comportamentos típicos da escuta ativa."},{"key":"C","text":"Perante um chefe pouco comunicativo, convém verificar se o comportamento é geral e enviar breves relatórios escritos de estado."},{"key":"D","text":"O silêncio de um subordinado só ocorre por sobrecarga, nunca por perceção de maus-tratos ou baixo poder."},{"key":"E","text":"Fazer transições suaves entre os papéis de orador e ouvinte melhora a qualidade da escuta ativa."}],"correct":["B","C","E"],"optionFeedback":{"A":"Incorreta. Ensaiar a resposta enquanto o outro fala desvia a atenção e bloqueia a escuta ativa.","B":"Correta. Contacto visual e expressões faciais afirmativas sinalizam envolvimento e encorajam o emissor.","C":"Correta. Robbins sugere diagnosticar se o estilo é geral, expressar necessidades de forma clara e manter registos escritos de progresso.","D":"Incorreta. Colaboradores também se calam quando se sentem maltratados, vivem emoções negativas ou sentem pouco poder.","E":"Correta. Transições suaves evitam interrupções e resistem ao impulso de planear respostas prematuras."},"explanation":"Robbins Cap. 14 detalha cinco gestos de escuta ativa (contacto visual, acenos afirmativos, leitura não-verbal, perguntas/paráfrase e transições suaves) e recomenda lidar com chefes pouco comunicativos de forma proativa, empática e documentada.","refs":["Slides 11–12 e 24","Robbins Cap. 14"]}]},{"id":"10.3","kind":"mini","chapterRef":"Cap. 3","title":"Comunicação Organizacional: Fluxos, Redes e Rumores","slidesRange":"Slides 13–17 e 24","timeLimitMinutes":10,"description":"Comunicação formal versus informal; quatro sentidos do fluxo (descendente, ascendente, lateral e diagonal); redes formais (Cadeia, Roda e Todos os Canais); grapevine e conceção do espaço de trabalho.","questions":[{"id":1,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Numa seguradora, uma técnica de sinistros telefona diretamente ao diretor de sistemas informáticos para desbloquear uma apólice urgente sem passar pelos respetivos chefes.","prompt":"Qual sentido de fluxo da comunicação organizacional caracteriza esta interação?","options":[{"key":"A","text":"Comunicação lateral."},{"key":"B","text":"Comunicação ascendente."},{"key":"C","text":"Comunicação diagonal."},{"key":"D","text":"Comunicação descendente."}],"correct":"C","optionFeedback":{"A":"Incorreta. A comunicação lateral ocorre exclusivamente entre colaboradores do mesmo nível organizacional.","B":"Incorreta. A comunicação ascendente sobe na mesma linha hierárquica, sem cruzar áreas funcionais distintas.","C":"Correta. A comunicação diagonal atravessa simultaneamente áreas de trabalho diferentes e níveis hierárquicos distintos.","D":"Incorreta. A comunicação descendente flui do superior para os colaboradores subordinados."},"explanation":"O Slide 14 define a comunicação diagonal como aquela que atravessa simultaneamente diferentes áreas de trabalho e diferentes níveis organizacionais. É rápida e eficiente, mas comporta o risco de deixar os gestores intermédios fora do circuito informativo.","refs":["Slide 14","Robbins Cap. 14"]},{"id":2,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"De acordo com a teoria das redes de comunicação organizacional, a rede de Todos os Canais é sempre a opção superior em qualquer contexto empresarial.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"B","optionFeedback":{"A":"Incorreta. O Slide 15 afirma expressamente que não existe uma única rede melhor para todas as situações.","B":"Correta. A rede ideal depende do objetivo pretendido, como precisão, emergência de líder ou satisfação."},"explanation":"O Slide 15 sublinha um princípio contingencial claro: o tipo de rede depende do objetivo da equipa e não existe uma única rede ótima para todas as situações. Saber diagnosticar a rede adequada é uma competência comunicacional central.","refs":["Slide 15","Robbins Cap. 14"]},{"id":3,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Perante uma falha crítica numa central elétrica, a equipa precisa de rapidez máxima, elevada precisão nas ordens e um líder claramente identificável, mesmo sacrificando satisfação.","prompt":"Segundo o quadro comparativo do Slide 16, qual rede de comunicação corresponde exatamente a este perfil?","options":[{"key":"A","text":"Rede em Roda (Wheel)."},{"key":"B","text":"Rede em Cadeia (Chain)."},{"key":"C","text":"Rede de Todos os Canais (All Channel)."},{"key":"D","text":"Rede informal de rumores (Grapevine)."}],"correct":"A","optionFeedback":{"A":"Correta. A rede em Roda combina rapidez alta, precisão alta e emergência de líder alta, à custa de satisfação baixa.","B":"Incorreta. A Cadeia apresenta apenas rapidez e emergência de líder moderadas, com satisfação moderada.","C":"Incorreta. Todos os Canais tem precisão moderada, nenhuma emergência de líder e satisfação alta.","D":"Incorreta. O grapevine é uma rede informal de rumores e não garante elevada precisão nem comando central."},"explanation":"Na matriz das três redes formais (Slide 16 / Exhibit 14-2), a rede em Roda centraliza todos os fluxos num líder identificável, alcançando rapidez rápida, precisão alta e emergência do líder alta, mas gerando baixa satisfação dos colaboradores.","refs":["Slide 16","Robbins Cap. 14"]},{"id":4,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre comunicação formal e informal nas organizações (Slide 13):","statements":["A comunicação formal ocorre dentro do contexto institucional, sujeito a regras de trabalho prescritas.","A comunicação informal não é definida pela hierarquia estrutural e satisfaz necessidades de interação social.","A comunicação informal prejudica sempre o desempenho, pelo que os gestores devem tentar proibi-la totalmente."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e III são verdadeiras."},{"key":"B","text":"Apenas II e III são verdadeiras."},{"key":"C","text":"I, II e III são verdadeiras."},{"key":"D","text":"Apenas I e II são verdadeiras."}],"correct":"D","optionFeedback":{"A":"Incorreta. A afirmação II está correta e a afirmação III é falsa.","B":"Incorreta. A afirmação I está correta e a afirmação III ignora os benefícios de agilidade da via informal.","C":"Incorreta. A comunicação informal pode melhorar o desempenho ao criar canais alternativos mais rápidos e eficientes.","D":"Correta. As definições de formal e informal correspondem ao Slide 13, e a via informal cumpre dois propósitos úteis."},"explanation":"O Slide 13 e Robbins Cap. 14 distinguem a comunicação formal (regras prescritas) da informal (fora da hierarquia estrutural). Esta última cumpre dois papéis positivos: satisfaz a interação social e cria canais alternativos frequentemente mais rápidos e eficazes.","refs":["Slide 13","Jones & George (2011)","Robbins Cap. 14"]},{"id":5,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"Qual afirmação descreve com exatidão a rede em Cadeia (Chain) face aos quatro critérios do Slide 16?","options":[{"key":"A","text":"Rapidez rápida, precisão moderada, nenhuma emergência de líder e satisfação alta."},{"key":"B","text":"Rapidez moderada, precisão alta, emergência do líder moderada e satisfação moderada."},{"key":"C","text":"Rapidez rápida, precisão alta, emergência do líder alta e satisfação baixa."},{"key":"D","text":"Rapidez baixa, precisão baixa, emergência do líder alta e satisfação alta."}],"correct":"B","optionFeedback":{"A":"Incorreta. Esse perfil corresponde à rede de Todos os Canais.","B":"Correta. A Cadeia privilegia a precisão seguindo a linha formal de comando, ficando em nível moderado nos outros três critérios.","C":"Incorreta. Esse perfil corresponde à rede em Roda.","D":"Incorreta. Nenhuma das três redes do Slide 16 combina precisão baixa com satisfação alta."},"explanation":"No Slide 16 (Exhibit 14-2), a rede em Cadeia segue rigidamente a linha formal de comando e regista precisão alta, enquanto rapidez, emergência do líder e satisfação dos colaboradores ficam em nível moderado.","refs":["Slide 16","Robbins Cap. 14"]},{"id":6,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Estudos referidos nos slides indicam que 63% dos trabalhadores ouvem falar de assuntos organizacionais importantes primeiro através de rumores no grapevine.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"A","optionFeedback":{"A":"Correta. O Slide 17 destaca literalmente essa percentagem para evidenciar o alcance do grapevine.","B":"Incorreta. O valor de 63% está explicitamente documentado no Slide 17 e em Robbins Cap. 14."},"explanation":"O Slide 17 define o grapevine como a rede de comunicação organizacional informal e cita a investigação segundo a qual 63% dos colaboradores conhecem primeiro assuntos relevantes através de rumores. Robbins acrescenta que apenas cerca de 10% atuam como pontes ativas (liaisons).","refs":["Slide 17","Robbins Cap. 14"]},{"id":7,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre os sentidos do fluxo de comunicação organizacional (Slide 14):","statements":["Inquéritos de atitude, caixas de sugestões e relatórios de progresso para a chefia são exemplos de comunicação ascendente.","A comunicação lateral ocorre entre pares do mesmo nível, mas pode gerar conflitos se os gestores não forem mantidos informados.","A comunicação descendente tem como único propósito recolher reclamações operacionais da base para o topo."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e II são verdadeiras."},{"key":"B","text":"Apenas I e III são verdadeiras."},{"key":"C","text":"Apenas II e III são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"A","optionFeedback":{"A":"Correta. As duas primeiras refletem o Slide 14 e Robbins; recolher informação da base para o topo é comunicação ascendente.","B":"Incorreta. A afirmação II é verdadeira e a afirmação III descreve o fluxo ascendente, não o descendente.","C":"Incorreta. A afirmação I é verdadeira e a afirmação III inverte o sentido descendente.","D":"Incorreta. A comunicação descendente flui do superior para subordinados para informar, dirigir, coordenar e avaliar."},"explanation":"Segundo o Slide 14 e Robbins Cap. 14, a comunicação descendente serve para informar, dirigir, coordenar e avaliar subordinados, enquanto a ascendente leva progresso, sugestões e problemas até aos superiores. A comunicação lateral agiliza equipas horizontais, mas requer manter as chefias informadas.","refs":["Slide 14","Robbins Cap. 14"]},{"id":8,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Numa fábrica têxtil, corre o rumor falso de que a secção de acabamentos vai fechar; a administração teme perder produtividade, mas não sabe como reagir.","prompt":"Qual a abordagem mais eficaz face ao grapevine segundo os Slides e Robbins Cap. 14?","options":[{"key":"A","text":"Ignorar totalmente o rumor na empresa até desaparecer sozinho."},{"key":"B","text":"Proibir conversas informais nos intervalos para eliminar a rede."},{"key":"C","text":"Punir disciplinarmente todos os colaboradores que ouviram o boato."},{"key":"D","text":"Ler a ansiedade exposta e comunicar informação oficial atempada."}],"correct":"D","optionFeedback":{"A":"Incorreta. O Slide 17 alerta expressamente que o grapevine não deve ser descurado.","B":"Incorreta. A rede informal de rumores é praticamente impossível de eliminar por decreto.","C":"Incorreta. Punir quem ouve boatos aumenta a desconfiança e alimenta ainda mais o silêncio e a especulação.","D":"Correta. O grapevine revela medos reais e neutraliza-se melhor com comunicação oficial transparente, correta e atempada."},"explanation":"O Slide 17 destaca que o grapevine não deve ser descurado: embora possa difundir mensagens depressa, exige cautela na transmissão oficial correta e atempada para evitar rumores imprecisos. Além disso, funciona como mecanismo de feedback que expõe ansiedades da equipa.","refs":["Slide 17","Robbins Cap. 14"]},{"id":9,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre a rede de Todos os Canais (All Channel) e a conceção do local de trabalho (Slides 16 e 24), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"A rede de Todos os Canais promove forte emergência de um líder central."},{"key":"B","text":"A rede de Todos os Canais combina rapidez elevada com satisfação alta dos colaboradores."},{"key":"C","text":"Espaços físicos abertos eliminam por completo o ruído externo e protegem sempre conversas confidenciais."},{"key":"D","text":"O desenho físico do escritório condiciona os fluxos laterais, o contacto informal e a privacidade."},{"key":"E","text":"Na rede de Todos os Canais, a precisão é superior à da rede em Cadeia e à da rede em Roda."}],"correct":["B","D"],"optionFeedback":{"A":"Incorreta. Na rede de Todos os Canais, a emergência do líder é classificada como «Nenhuma» no Slide 16.","B":"Correta. O livre fluxo entre todos os membros gera rapidez alta e satisfação alta, sendo útil para equipas criativas.","C":"Incorreta. Espaços abertos estimulam o contacto lateral, mas aumentam o ruído e dificultam a confidencialidade.","D":"Correta. O Slide 24 destaca a conceção do local de trabalho como fator direto dos fluxos de comunicação organizacional.","E":"Incorreta. A precisão em Todos os Canais é moderada, inferior à precisão alta da Cadeia e da Roda."},"explanation":"A rede de Todos os Canais destaca-se pela rapidez e satisfação altas, mas apresenta precisão moderada e nenhuma emergência de líder (Slide 16). Já a conceção do local de trabalho (Slide 24) molda o equilíbrio entre colaboração aberta, ruído e privacidade.","refs":["Slides 16 e 24","Robbins Cap. 14"]},{"id":10,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre fluxos organizacionais, email e grapevine (Slides 14–17; Robbins Cap. 14), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"O email facilitou fortemente a comunicação diagonal, mas pode deixar gestores intermédios fora do circuito."},{"key":"B","text":"No grapevine, mais de 80% dos trabalhadores atuam regularmente como liaisons que reenviam boatos a vários colegas."},{"key":"C","text":"Metade dos trabalhadores inquiridos nos EUA utiliza o email como principal forma de comunicar com colegas."},{"key":"D","text":"Definir políticas claras de utilização das redes sociais ajuda a gerir a extensão do grapevine para fora da empresa."},{"key":"E","text":"A comunicação ascendente dispensa cultura de confiança, funcionando igualmente bem sob medo hierárquico."}],"correct":["A","C","D"],"optionFeedback":{"A":"Correta. A comunicação diagonal por email ganha velocidade, mas arrisca contornar chefias intermédias.","B":"Incorreta. Apenas cerca de 10% dos trabalhadores atuam como pontes (liaisons) ativas no grapevine.","C":"Correta. Robbins Cap. 14 reporta 50% a usar email como meio principal, contra apenas 20% cara a cara ou telefone.","D":"Correta. Como o grapevine migrou também para redes sociais, políticas claras e conhecidas são a resposta prudente.","E":"Incorreta. Sem confiança, os colaboradores recorrem à filtragem ou ao silêncio, bloqueando o fluxo ascendente."},"explanation":"Robbins Cap. 14 e os Slides 14–17 mostram como o email potenciou os fluxos diagonais (com o risco de excluir chefias intermédias), que apenas cerca de 10% funcionam como liaisons no grapevine e que políticas claras de redes sociais contêm conflitos externos.","refs":["Slides 14 e 17","Robbins Cap. 14"]}]},{"id":"10.4","kind":"mini","chapterRef":"Cap. 4","title":"Tecnologias da Informação, Direito a Desligar e Cibersegurança","slidesRange":"Slides 18–20 e 25","timeLimitMinutes":10,"description":"Ambiente de trabalho 24/7 e impactos na criatividade; Direito a desligar no Código do Trabalho português (Arts. 199.º-A, 169.º-A e 169.º-B); redes sociais internas, escolha dos media e cibersegurança.","questions":[{"id":1,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"Segundo o Slide 18 sobre o equilíbrio dos prós e contras das tecnologias da informação, que desvantagem específica advém de permanecer constantemente ligado?","options":[{"key":"A","text":"Tornar impossível a colaboração entre geografias distintas."},{"key":"B","text":"Impedir a criatividade dos colaboradores e gestores."},{"key":"C","text":"Reduzir o acesso a informação completa para decisões."},{"key":"D","text":"Eliminar a possibilidade de trabalhar em mobilidade."}],"correct":"B","optionFeedback":{"A":"Incorreta. As TI aumentam precisamente a colaboração sem limites geográficos ou de tempo.","B":"Correta. O Slide 18 assinala explicitamente que permanecer constantemente ligado tem desvantagens, como impedir a criatividade.","C":"Incorreta. As TI ampliam a disponibilidade e a completude da informação para decisão.","D":"Incorreta. A comunicação sem fios potencia justamente o trabalho a partir de qualquer local."},"explanation":"O Slide 18 reconhece que o ambiente 24/7 e a comunicação sem fios permitem trabalhar em qualquer local sem barreiras geográficas, mas adverte para a necessidade de equilibrar prós e contras porque permanecer permanentemente ligado prejudica o descanso e impede a criatividade.","refs":["Slide 18","Robbins Cap. 14"]},{"id":2,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Numa consultora em Lisboa, um diretor telefona repetidamente a um técnico durante as suas férias para tratar de tarefas rotineiras sem qualquer urgência excecional.","prompt":"À luz do Artigo 199.º-A do Código do Trabalho (Slide 19), como é enquadrada juridicamente esta conduta do empregador?","options":[{"key":"A","text":"Violação do dever de abstenção de contacto, constituindo contraordenação grave."},{"key":"B","text":"Prática lícita sempre que a empresa opere num ambiente digital 24/7."},{"key":"C","text":"Simples recomendação ética sem qualquer sanção prevista na lei."},{"key":"D","text":"Situação de força maior válida para qualquer tarefa administrativa."}],"correct":"A","optionFeedback":{"A":"Correta. Fora de situações de força maior, contactar o trabalhador no período de descanso viola o Art. 199.º-A e é contraordenação grave.","B":"Incorreta. A disponibilidade tecnológica 24/7 não afasta o dever legal de abstenção de contacto.","C":"Incorreta. O n.º 3 do Art. 199.º-A qualifica expressamente a violação como contraordenação grave.","D":"Incorreta. Tarefas rotineiras sem urgência excecional não configuram força maior."},"explanation":"O Artigo 199.º-A do Código do Trabalho (Slide 19) impõe ao empregador o dever de se abster de contactar o trabalhador no período de descanso, ressalvadas situações de força maior. A sua violação constitui contraordenação grave (n.º 3).","refs":["Slide 19","Código do Trabalho (Art. 199.º-A)"]},{"id":3,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Segundo o Artigo 199.º-A n.º 2 do Código do Trabalho, penalizar a progressão na carreira de um trabalhador por exercer o direito ao período de descanso constitui ação discriminatória.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"A","optionFeedback":{"A":"Correta. O n.º 2 do Art. 199.º-A qualifica expressamente esse tratamento menos favorável como ação discriminatória (art. 25.º).","B":"Incorreta. A lei protege o trabalhador contra retaliações em condições de trabalho e progressão na carreira."},"explanation":"Nos termos do Artigo 199.º-A n.º 2 do Código do Trabalho (Slide 19), constitui ação discriminatória para os efeitos do artigo 25.º qualquer tratamento menos favorável em condições de trabalho ou progressão na carreira por o trabalhador exercer o direito ao período de descanso.","refs":["Slide 19","Código do Trabalho (Art. 199.º-A)"]},{"id":4,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre teletrabalho e controlo à distância no Código do Trabalho (Slide 19):","statements":["O controlo da prestação de trabalho deve respeitar os princípios da proporcionalidade e da transparência (Art. 169.º-A n.º 5).","Em teletrabalho, é permitido impor conexão permanente por câmara e microfone durante toda a jornada.","O empregador deve informar o teletrabalhador sobre as características e o modo de utilização dos sistemas de acompanhamento à distância (Art. 169.º-B n.º 1)."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e II são verdadeiras."},{"key":"B","text":"Apenas II e III são verdadeiras."},{"key":"C","text":"Apenas I e III são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"C","optionFeedback":{"A":"Incorreta. A afirmação II é falsa porque o Art. 169.º-A n.º 5 proíbe expressamente impor conexão permanente por imagem ou som.","B":"Incorreta. A afirmação I está correta e a afirmação II viola diretamente o Art. 169.º-A n.º 5.","C":"Correta. As afirmações I e III reproduzem exatamente os Arts. 169.º-A n.º 5 e 169.º-B n.º 1 do Slide 19.","D":"Incorreta. Impor ligação permanente por imagem ou som durante a jornada é expressamente proibido."},"explanation":"O Slide 19 destaca dois limites essenciais do Código do Trabalho: o Art. 169.º-A n.º 5 exige proporcionalidade e transparência, proibindo conexão permanente por imagem ou som durante a jornada, e o Art. 169.º-B n.º 1 obriga a informar sobre os sistemas de acompanhamento à distância e a respeitar o descanso.","refs":["Slide 19","Código do Trabalho (Arts. 169.º-A e 169.º-B)"]},{"id":5,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Uma empresa de retalho cria na sua plataforma interna um canal dedicado exclusivamente à melhoria do atendimento pós-venda, separado dos emails gerais.","prompt":"De acordo com o Slide 20, qual vantagem estratégica resulta diretamente desta organização nas redes sociais internas?","options":[{"key":"A","text":"Substitui integralmente todas as medidas preventivas de cibersegurança e backups."},{"key":"B","text":"Impede os colaboradores de partilharem experiências ou sugestões operacionais diárias."},{"key":"C","text":"Obriga toda a comunicação interna a seguir estritamente a cadeia formal."},{"key":"D","text":"Compartimenta a conversa e estimula trocas criadoras de vantagens competitivas."}],"correct":"D","optionFeedback":{"A":"Incorreta. Canais digitais internos aumentam a necessidade de proteção de dados e cibersegurança.","B":"Incorreta. O objetivo é justamente abrir espaço para partilha de experiências e sugestões.","C":"Incorreta. Plataformas colaborativas promovem interação transversal, não rigidez hierárquica.","D":"Correta. Reproduz os dois benefícios destacados no Slide 20: compartimentar a conversa por tema e gerar vantagens competitivas."},"explanation":"Segundo o Slide 20, dedicar um canal de rede social interna a um tema específico ajuda a compartimentar a conversa (evitando que se perca no email) e permite iniciar discussões úteis de partilha de experiências e sugestões que geram vantagens competitivas.","refs":["Slide 20","Robbins Cap. 14"]},{"id":6,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Perante uma crise pública grave nas redes sociais, suspender totalmente a comunicação oficial da marca é a estratégia mais segura para estancar boatos e recuperar confiança.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"B","optionFeedback":{"A":"Incorreta. O silêncio cria um vácuo rapidamente preenchido por especulação, desinformação e frustração dos clientes.","B":"Correta. Em gestão de crises digitais, transparência ativa e divulgação regular superam o silêncio para reconstruir confiança."},"explanation":"A análise de gestão de crises em redes sociais (Robbins Cap. 14 e Slide 20) mostra que o silêncio institucional alimenta desinformação e revolta pública. A divulgação transparente, contínua e responsável de factos e medidas corretivas é decisiva para recuperar credibilidade.","refs":["Slide 20","Robbins Cap. 14"]},{"id":7,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre a cibersegurança nas organizações (Slide 20 e Robbins Cap. 14):","statements":["O risco de comprometer informação sensível aumentou hoje porque quase todas as transações organizacionais são digitais.","A cibersegurança é exclusiva do departamento informático, não exigindo cuidados aos restantes colaboradores.","Passwords seguras, backups regulares, cautela com emails suspeitos e antivírus/firewall atualizados integram as defesas essenciais."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e II são verdadeiras."},{"key":"B","text":"Apenas I e III são verdadeiras."},{"key":"C","text":"Apenas II e III são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"B","optionFeedback":{"A":"Incorreta. A afirmação II é falsa porque todos os utilizadores participam na proteção diária dos sistemas e dados.","B":"Correta. As afirmações I e III correspondem diretamente ao Slide 20 e às medidas preventivas de Robbins Cap. 14.","C":"Incorreta. A afirmação I é verdadeira e a afirmação II ignora o fator humano na segurança digital.","D":"Incorreta. Nenhum gestor ou colaborador pode delegar inteiramente hábitos básicos de cibersegurança aos informáticos."},"explanation":"O Slide 20 realça que a vulnerabilidade das redes e da informação privada cresceu porque quase todas as transações são digitais. Proteger sistemas exige disciplina diária de toda a organização em passwords, downloads/emails, backups, Wi-Fi e software de proteção.","refs":["Slide 20","Robbins Cap. 14"]},{"id":8,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Uma diretora de recursos humanos precisa de comunicar uma reestruturação salarial sensível e confidencial a um chefe de equipa que já demonstra forte ansiedade.","prompt":"Aplicando o princípio de escolher os media certos (Slide 25 e Robbins Cap. 14), qual opção é mais adequada?","options":[{"key":"A","text":"Enviar uma mensagem instantânea breve no final do dia laboral."},{"key":"B","text":"Publicar um aviso resumido num canal aberto da intranet interna."},{"key":"C","text":"Conduzir conversa presencial com pistas não-verbais e feedback imediato."},{"key":"D","text":"Encaminhar apenas um email automático sem possibilidade de resposta direta."}],"correct":"C","optionFeedback":{"A":"Incorreta. Mensagens curtas digitais são frias e desadequadas para temas sensíveis e emocionalmente carregados.","B":"Incorreta. Um canal aberto viola a confidencialidade e agrava a ansiedade do colaborador.","C":"Correta. Mensagens complexas, sensíveis, confidenciais ou que exijam confiança e feedback explícito pedem comunicação cara a cara.","D":"Incorreta. Um email unilateral elimina a interação pessoal e a verificação da compreensão."},"explanation":"O Slide 25 e Robbins Cap. 14 destacam a escolha dos media certos como competência crítica: embora os canais digitais ganhem em rapidez e registo, mensagens complexas, confidenciais, emocionalmente sensíveis ou destinadas a construir confiança exigem interação cara a cara.","refs":["Slide 25","Robbins Cap. 14"]},{"id":9,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre as questões das tecnologias da informação e o uso de redes sociais no trabalho (Slides 18 e 20; Robbins Cap. 14), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"Cerca de metade dos trabalhadores norte-americanos consulta emails de trabalho fora de horas ou ao fim de semana."},{"key":"B","text":"Quase 90% dos trabalhadores admitem consultar redes sociais no trabalho, o que pode gerar distrações."},{"key":"C","text":"A utilização profissional das redes sociais elimina por completo dilemas éticos entre vida privada e trabalho."},{"key":"D","text":"A falta de interação pessoal em meios digitais facilita sempre a resolução de temas emocionalmente delicados."},{"key":"E","text":"O trabalho sem fios permite maior flexibilidade geográfica, mas exige equilibrar ganhos com o risco de fadiga."}],"correct":["A","B","E"],"optionFeedback":{"A":"Correta. Robbins Cap. 14 indica que 49% dos trabalhadores nos EUA consultam emails fora do expediente ou ao fim de semana.","B":"Correta. Quase 90% consultam redes sociais no horário laboral e quase 1 em 5 fá-lo dez ou mais vezes por dia.","C":"Incorreta. Cerca de 46% dos colaboradores preocupam-se em ser julgados por colegas ou chefias pelo que publicam.","D":"Incorreta. A ausência de contacto cara a cara dificulta justamente o entendimento em temas sensíveis.","E":"Correta. Corresponde ao equilíbrio entre trabalhar em qualquer local e evitar o desgaste do ambiente 24/7 (Slide 18)."},"explanation":"Os Slides 18 e 20 e Robbins Cap. 14 expõem a dualidade das TI: a flexibilidade sem fios e os canais digitais convivem com disponibilidade 24/7 (49% fora de horas), distrações nas redes sociais (~90%), dilemas éticos (46%) e défice de interação pessoal.","refs":["Slides 18, 20 e 25","Robbins Cap. 14"]},{"id":10,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre o regime português do Direito a Desligar (Slide 19) e as práticas de cibersegurança (Slide 20), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"O Artigo 199.º-A proíbe qualquer contacto no período de descanso, não prevendo sequer a exceção de força maior."},{"key":"B","text":"Em teletrabalho, o empregador está dispensado de respeitar o dever de abstenção de contacto no descanso."},{"key":"C","text":"No Artigo 169.º-B n.º 1, o dever de abstenção de contacto no descanso aplica-se expressamente ao teletrabalho."},{"key":"D","text":"A simples existência de uma password curta garante risco nulo contra intrusões informáticas."},{"key":"E","text":"Proteger redes Wi-Fi, evitar downloads suspeitos e manter backups regulares reduzem a exposição a ataques digitais."}],"correct":["C","E"],"optionFeedback":{"A":"Incorreta. O Art. 199.º-A n.º 1 ressalva expressamente as situações de força maior.","B":"Incorreta. O Art. 169.º-B n.º 1 alínea b) reitera o dever de abstenção de contacto no teletrabalho.","C":"Correta. O Art. 169.º-B n.º 1 remete diretamente para o Art. 199.º-A nos deveres especiais do empregador em teletrabalho.","D":"Incorreta. O risco nunca desce a zero e passwords fracas aumentam a vulnerabilidade.","E":"Correta. São práticas concretas de cibersegurança complementadas por passwords fortes, antivírus, antispyware e firewall."},"explanation":"O Código do Trabalho (Slide 19) articula o Art. 199.º-A (com exceção de força maior) com o teletrabalho no Art. 169.º-B n.º 1. Já a cibersegurança (Slide 20) exige múltiplas camadas preventivas porque nenhuma medida isolada zera o risco digital.","refs":["Slides 19–20","Código do Trabalho (Arts. 199.º-A e 169.º-B)"]}]},{"id":"10.5","kind":"mini","chapterRef":"Cap. 5","title":"Competências do Comunicador Eficaz: Persuasão, Oralidade, Escrita e Leitura","slidesRange":"Slides 21 e 25","timeLimitMinutes":10,"description":"Importância das soft skills; competências de persuasão (quatro pilares), oralidade/expressão oral (quatro características e apresentações), escrita profissional (cinco regras), leitura e articulação com a escuta ativa.","questions":[{"id":1,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Uma engenheira quer convencer a administração a financiar painéis solares; abre com a poupança anual de custos, usa linguagem simples e destaca o impacto ambiental nos colaboradores.","prompt":"Que pilares das competências de persuasão (Slide 21 e Robbins Cap. 14) estão claramente mobilizados?","options":[{"key":"A","text":"Simplicidade, foco no decisor e apelo à razão e emoção."},{"key":"B","text":"Uso intensivo de jargão técnico, extensão máxima e foco na oradora."},{"key":"C","text":"Coerção hierárquica, filtragem de custos e eliminação de dados financeiros."},{"key":"D","text":"Comunicação estritamente escrita sem adaptação ao perfil da audiência."}],"correct":"A","optionFeedback":{"A":"Correta. Reúne simplicidade, foco no outro (o que interessa à administração) e apelo à «cabeça» (poupança) e ao «coração» (impacto humano/ambiental).","B":"Incorreta. A persuasão eficaz rejeita jargão desnecessário, rodeios extensos e foco no ego do emissor.","C":"Incorreta. Persuadir consiste em influenciar de forma ética e clara, não em coagir nem filtrar informação.","D":"Incorreta. Adaptar o argumento ao «quem, o quê e porquê» é o primeiro pilar da persuasão."},"explanation":"O Slide 21 define persuasão como características individuais aprendíveis que permitem influenciar outros a mudar mente ou comportamento. Robbins Cap. 14 estrutura-a em quatro pilares: clareza no «quem, o quê e porquê», simplicidade, foco no outro e apelo à cabeça e ao coração.","refs":["Slide 21","Robbins Cap. 14"]},{"id":2,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Segundo o Slide 21, as competências de persuasão constituem um dom inato impossível de desenvolver através de aprendizagem ou treino.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"B","optionFeedback":{"A":"Incorreta. O Slide 21 contradiz diretamente a ideia de que a persuasão é apenas um dom inato.","B":"Correta. O Slide 21 define literalmente as competências de persuasão como características individuais que podem ser aprendidas."},"explanation":"No Slide 21, as competências de persuasão são definidas como características individuais que podem ser aprendidas e que permitem a uma pessoa influenciar os outros para mudar a sua mente ou comportamento. Tal como a oralidade e a escrita, desenvolvem-se com prática deliberada.","refs":["Slide 21","Robbins Cap. 14"]},{"id":3,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"Qual das opções reúne exatamente as quatro características partilhadas pelos grandes oradores empresariais em Robbins Cap. 14?","options":[{"key":"A","text":"Erudição complexa, memorização literal, ritmo acelerado e distância emocional."},{"key":"B","text":"Autoridade formal, extensão longa, leitura integral dos slides e formalismo rígido."},{"key":"C","text":"Improvisação total, uso de jargão técnico, silêncio prolongado e humor constante."},{"key":"D","text":"Autenticidade, humildade, brevidade e compreensão clara do público."}],"correct":"D","optionFeedback":{"A":"Incorreta. Memorizar palavra por palavra e usar linguagem complexa prejudicam a naturalidade e a compreensão.","B":"Incorreta. Ler slides palavra por palavra e prolongar discursos contrariam as boas práticas de oralidade.","C":"Incorreta. Boas apresentações exigem preparação estruturada e linguagem acessível, não improvisação sem rumo.","D":"Correta. Autenticidade, humildade, brevidade e compreensão do público são as quatro qualidades destacadas em Robbins Cap. 14."},"explanation":"As competências de oralidade (Slide 21 e Robbins Cap. 14) visam comunicar ideias ao falar para que os outros compreendam. Os grandes oradores destacam-se por quatro traços: autenticidade, humildade, brevidade e compreensão clara da audiência.","refs":["Slides 21 e 25","Robbins Cap. 14"]},{"id":4,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre as competências de escrita profissional (Slide 21 e Robbins Cap. 14):","statements":["Escrever eficazmente implica adequar o texto às necessidades específicas do público.","Numa proposta comercial, convém reservar a conclusão e o benefício principal apenas para o último apêndice.","A escrita profissional exige cortar o supérfluo, evitar jargão desnecessário e manter registo sem siglas de chat."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e II são verdadeiras."},{"key":"B","text":"Apenas I e III são verdadeiras."},{"key":"C","text":"Apenas II e III são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"B","optionFeedback":{"A":"Incorreta. A afirmação II viola a regra de ir direto ao ponto colocando o benefício principal logo à frente.","B":"Correta. As afirmações I e III sintetizam o Slide 21 e as regras da escrita profissional clara e direta.","C":"Incorreta. A afirmação I é verdadeira e a afirmação II é falsa.","D":"Incorreta. Esconder a conclusão e o benefício num apêndice final compromete a eficácia da proposta."},"explanation":"As competências de escrita (Slide 21) exigem adequação ao público e seguem cinco regras práticas: pensar antes de escrever, ir direto ao ponto (colocando conclusão e valor logo à frente), cortar o supérfluo, evitar jargão/linguagem grandiosa e manter registo profissional.","refs":["Slide 21","Robbins Cap. 14"]},{"id":5,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Numa reunião comercial, um gestor projeta diapositivos saturados de texto miúdo, lê todas as frases em voz monótona e nunca olha para os clientes.","prompt":"Qual regra essencial das apresentações orais (Robbins Cap. 14) está a ser violada de forma mais flagrante?","options":[{"key":"A","text":"Os diapositivos devem conter o relatório inteiro para dispensar explicação falada."},{"key":"B","text":"O orador deve decorar cada frase para evitar pausas naturais."},{"key":"C","text":"Diapositivos simples devem complementar o orador, mantendo contacto visual."},{"key":"D","text":"Uma apresentação eficaz deve incluir pelo menos dez tópicos principais por secção."}],"correct":"C","optionFeedback":{"A":"Incorreta. Diapositivos sobrecarregados competem com a fala e distraem a audiência.","B":"Incorreta. Recomenda-se ensaiar com naturalidade, não decorar palavra por palavra.","C":"Correta. Diapositivos visuais limpos servem para complementar (nunca substituir) o orador, que deve manter contacto visual.","D":"Incorreta. A boa estrutura organiza-se numa abertura envolvente, três ou quatro pontos centrais claros e fecho memorável."},"explanation":"Nas boas práticas de oralidade (Slide 21 e Robbins Cap. 14), os diapositivos são apoios visuais simples que complementam a apresentação, nunca um guião de leitura. O orador deve estruturar três ou quatro ideias centrais, ensaiar sem decorar rigidamente e manter contacto visual.","refs":["Slides 21 e 25","Robbins Cap. 14"]},{"id":6,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"As competências de leitura no trabalho referem-se à compreensão rigorosa de frases escritas e parágrafos em documentos profissionais como emails, relatórios e normas.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"A","optionFeedback":{"A":"Correta. Reproduz literalmente a definição de competências de leitura do Slide 21.","B":"Incorreta. A leitura é uma das quatro competências centrais listadas no Slide 21, vital perante a avalanche diária de emails e documentos."},"explanation":"O Slide 21 define competências de leitura como a compreensão de frases escritas e parágrafos em documentos relacionados com o trabalho. Num contexto em que o trabalhador médio recebe cerca de 122 emails diários, ler com agilidade e precisão previne erros dispendiosos.","refs":["Slide 21","Robbins Cap. 14"]},{"id":7,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre as listas de competências nos Slides 21 e 25 e o impacto na carreira:","statements":["O Slide 21 apresenta quatro competências centrais: persuasão, oralidade, escrita e leitura.","O Slide 25 acrescenta a escuta ativa junto à persuasão, expressão oral e escrita como competências a desenvolver.","Apenas cerca de 20% dos trabalhadores que apresentam consideram as competências de apresentação importantes para a carreira."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e III são verdadeiras."},{"key":"B","text":"Apenas II e III são verdadeiras."},{"key":"C","text":"Apenas I e II são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"C","optionFeedback":{"A":"Incorreta. A afirmação II é verdadeira e a afirmação III inverte as percentagens (70% consideram-nas cruciais; ~20% evitam apresentar).","B":"Incorreta. A afirmação I está certa e a afirmação III troca 70% por 20%.","C":"Correta. Reproduz com rigor a articulação entre o Slide 21 e o Slide 25; os 20% referem-se a quem evita apresentações.","D":"Incorreta. São 70% (e não 20%) que apontam boas competências de apresentação como determinantes para o sucesso na carreira."},"explanation":"Integrando os Slides 21 e 25, o comunicador eficaz desenvolve cinco competências: escuta ativa, persuasão, oralidade, escrita e leitura. Nos dados de Robbins Cap. 14, 70% reconhecem o peso das apresentações na carreira, enquanto cerca de 20% as evitam por receio.","refs":["Slides 21 e 25","Robbins Cap. 14"]},{"id":8,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Uma supervisora de operações redige uma circular de uma única frase de doze linhas, repleta de expressões jurídicas ambíguas, sobre trocas de turnos.","prompt":"Que consequência previsível e que correção de escrita decorrem diretamente dos princípios do Tema 10?","options":[{"key":"A","text":"Aumenta o respeito hierárquico; basta enviar a mesma frase por mensagem de voz."},{"key":"B","text":"Gera dúvidas e silêncio incerto; deve reescrever em frases curtas e diretas."},{"key":"C","text":"Elimina o ruído de canal; deve apenas acrescentar mais notas técnicas em rodapé."},{"key":"D","text":"Resolve a sobrecarga de informação; deve substituir por abreviaturas de chat informal."}],"correct":"B","optionFeedback":{"A":"Incorreta. Frases labirínticas geram confusão e perda de tempo, mesmo quando lidas em voz alta.","B":"Correta. Textos confusos originam dúvidas em massa e silêncios arriscados, exigindo simplificação, corte do supérfluo e clareza.","C":"Incorreta. Mais notas técnicas apenas agravam a sobrecarga e o jargão.","D":"Incorreta. Siglas informais violam a regra do registo profissional na escrita organizacional."},"explanation":"Quando uma comunicação escrita ignora as regras de clareza, brevidade e corte do supérfluo (Slide 21 e casos práticos da UC), desperdiça tempo a esclarecer mal-entendidos e deixa parte dos leitores num silêncio incerto. A solução passa por frases curtas, diretas e adaptadas ao público.","refs":["Slides 12 e 21","Robbins Cap. 14"]},{"id":9,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Quais das seguintes práticas respeitam as regras da escrita profissional eficaz (Slide 21 e Robbins Cap. 14)?","options":[{"key":"A","text":"Definir claramente a mensagem central antes de começar a redigir o documento."},{"key":"B","text":"Empregar linguagem grandiosa e vocabulário hermético para impressionar o leitor."},{"key":"C","text":"Utilizar abreviaturas típicas de mensagens de telemóvel em relatórios formais para poupar espaço."},{"key":"D","text":"Apresentar logo no início o ponto principal ou benefício essencial para o destinatário."},{"key":"E","text":"Manter parágrafos redundantes para demonstrar o volume de trabalho realizado."}],"correct":["A","D"],"optionFeedback":{"A":"Correta. «Pensar antes de escrever» evita divagações e estrutura a ideia central.","B":"Incorreta. A escrita profissional rejeita linguagem grandiosa e jargão em favor da clareza.","C":"Incorreta. Relatórios e memorandos exigem registo profissional, sem siglas informais de chat.","D":"Correta. «Ir direto ao ponto» coloca a conclusão e o benefício principal logo à frente.","E":"Incorreta. A terceira regra manda precisamente cortar o supérfluo e eliminar repetições."},"explanation":"As cinco regras da escrita profissional (Slide 21 e Robbins Cap. 14) mandam pensar antes de escrever, ir direto ao ponto, cortar o supérfluo, evitar jargão ou linguagem grandiosa e manter registo profissional adequado ao público.","refs":["Slide 21","Robbins Cap. 14"]},{"id":10,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre o desenvolvimento de competências de oralidade, persuasão e leitura (Slides 21 e 25; Robbins Cap. 14), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"As competências técnicas dispensam totalmente as soft skills como comunicação e liderança na progressão de carreira."},{"key":"B","text":"Estruturar uma apresentação em abertura envolvente, três ou quatro pontos centrais e fecho claro facilita a retenção."},{"key":"C","text":"Receber em média cerca de 122 emails diários torna a velocidade e o rigor de leitura essenciais no trabalho."},{"key":"D","text":"Ensaiar uma apresentação, controlar a respiração e evitar vícios sonoros reforçam a credibilidade do orador."},{"key":"E","text":"A persuasão eficaz baseia-se exclusivamente em números frios, devendo evitar qualquer ligação emocional."}],"correct":["B","C","D"],"optionFeedback":{"A":"Incorreta. Inquéritos profissionais colocam soft skills (comunicação e liderança) como prioridade n.º 1.","B":"Correta. A organização clara em abertura, três ou quatro pontos centrais e fecho memorável é boa prática de oralidade.","C":"Correta. O elevado volume diário de emails e documentos torna a competência de leitura indispensável.","D":"Correta. Ensaio, controlo de nervos e eliminação de vícios sonoros integram o treino de expressão oral.","E":"Incorreta. Um dos quatro pilares da persuasão é combinar razão («cabeça») com impacto humano («coração»)."},"explanation":"Desenvolver o comunicador eficaz (Slides 21 e 25; Robbins Cap. 14) combina soft skills prioritárias: apresentações breves e ensaiadas com estrutura limpa, leitura rigorosa face ao volume diário de emails e persuasão que une lógica e empatia.","refs":["Slides 21 e 25","Robbins Cap. 14"]}]},{"id":"final","kind":"final","chapterRef":"Tema 10","title":"Teste Final Integrador — Comunicação","slidesRange":"Slides 4–25","timeLimitMinutes":30,"description":"Prova global integradora de todo o Tema 10: natureza e funções da comunicação, processo e formas, barreiras e escuta ativa, fluxos, redes e grapevine, TI 24/7, Direito a Desligar (CT), cibersegurança e competências comunicacionais.","questions":[{"id":1,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Num hospital privado, uma chefe de enfermagem envia um protocolo claro em inglês técnico a auxiliares que não dominam o idioma; todos recebem o ficheiro, mas ninguém o aplica corretamente.","prompt":"À luz da definição de comunicação nos Slides 4–5, porque não existiu comunicação eficaz?","options":[{"key":"A","text":"Houve entrega do documento, mas falhou a compreensão do significado."},{"key":"B","text":"Não houve comunicação porque os auxiliares não concordaram com a medida."},{"key":"C","text":"O protocolo escrito nunca pode fazer parte da comunicação interpessoal."},{"key":"D","text":"Faltou apenas aumentar o número de destinatários para tornar a rede eficaz."}],"correct":"A","optionFeedback":{"A":"Correta. A comunicação exige simultaneamente transferência da mensagem e compreensão exata do seu significado pelo recetor.","B":"Incorreta. Eficácia comunicacional define-se por compreensão do sentido, não por concordância.","C":"Incorreta. A comunicação escrita é uma das formas centrais da comunicação verbal entre pessoas.","D":"Incorreta. Enviar um texto incompreensível a mais pessoas apenas amplia a falha de descodificação."},"explanation":"Segundo os Slides 4–5, a comunicação compreende duas metades inseparáveis: a transferência da mensagem e a compreensão do seu significado. Sem descodificação com o mesmo sentido enviado pelo emissor, a simples entrega do documento não produz comunicação eficaz.","refs":["Slides 4–5","Robbins Cap. 14"]},{"id":2,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre funções, processo e formas de comunicação (Slides 7–10):","statements":["As quatro funções destacadas nos slides são controlo, motivação, expressão emotiva e informação.","O processo de comunicação envolve sete elementos: mensagem, emissor, codificação, canal, descodificação, recetor e feedback.","Símbolos como bandeiras e semáforos, bem como a entoação verbal, integram a comunicação não-verbal."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e II são verdadeiras."},{"key":"B","text":"Apenas I e III são verdadeiras."},{"key":"C","text":"Apenas II e III são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"D","optionFeedback":{"A":"Incorreta. A afirmação III também está correta, conforme o Slide 10.","B":"Incorreta. A afirmação II elenca exatamente os sete elementos do Slide 8.","C":"Incorreta. A afirmação I elenca exatamente as quatro funções do Slide 7.","D":"Correta. Todas as três afirmações reproduzem fielmente os Slides 7, 8 e 10."},"explanation":"Os Slides 7–10 fixam o núcleo conceptual do Capítulo 1: quatro funções organizacionais (controlo, motivação, expressão emotiva e informação), sete elementos no circuito comunicacional (ameaçados pelo ruído transversal) e três veículos não-verbais (linguagem corporal, entoação verbal e símbolos).","refs":["Slides 7–10","Robbins Cap. 14"]},{"id":3,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"No processo de comunicação, a etapa de descodificação consiste na conversão inicial do propósito do emissor em símbolos prontos para entrar no canal.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"B","optionFeedback":{"A":"Incorreta. Converter a mensagem em símbolos antes do canal é a codificação, feita pelo emissor.","B":"Correta. A descodificação ocorre do lado do recetor, que retraduz os símbolos recebidos para compreender o significado."},"explanation":"Os Slides 8–9 distinguem claramente codificação (conversão de uma mensagem em símbolos pelo emissor) de descodificação (retraduzir a mensagem recebida pelo recetor). Inverter estas duas etapas é um erro clássico de teste.","refs":["Slides 8–9","Robbins Cap. 14"]},{"id":4,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Numa construtora com seis níveis hierárquicos, o engenheiro de obra esconde atrasos graves no relatório semanal para não desagradar ao diretor-geral.","prompt":"Qual diagnóstico de barreira e fator estrutural agravante explica melhor este episódio?","options":[{"key":"A","text":"Perceção seletiva agravada por excesso de comunicação lateral."},{"key":"B","text":"Filtragem agravada por muitos níveis verticais e cultura punitiva."},{"key":"C","text":"Jargão técnico agravado pela escolha de comunicação oral direta."},{"key":"D","text":"Sobrecarga de informação causada por excesso de feedback constante."}],"correct":"B","optionFeedback":{"A":"Incorreta. A distorção foi deliberadamente criada pelo emissor, não pelo recetor.","B":"Correta. Manipular intencionalmente dados para agradar ao superior é filtragem, potenciada por muitos níveis verticais.","C":"Incorreta. Não há barreira de terminologia especializada, mas ocultação intencional de más notícias.","D":"Incorreta. O problema é a supressão deliberada de dados desfavoráveis, não excesso de volume."},"explanation":"A filtragem (Slide 11 e Robbins Cap. 14) é a manipulação deliberada de informação para a tornar mais favorável ao recetor. Quanto mais níveis verticais tem a organização e mais a cultura recompensa boas notícias artificiais, maior é o risco de filtragem.","refs":["Slide 11","Robbins Cap. 14"]},{"id":5,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"Qual afirmação distingue com rigor filtragem de perceção seletiva no estudo das barreiras à comunicação?","options":[{"key":"A","text":"Ambas resultam apenas de avarias físicas no canal de transmissão."},{"key":"B","text":"A filtragem ocorre no recetor e a perceção seletiva resulta de manipulação do emissor."},{"key":"C","text":"Filtragem é manipulação do emissor; perceção seletiva é descodificação enviesada do recetor."},{"key":"D","text":"A perceção seletiva só surge em equipas internacionais de culturas diferentes."}],"correct":"C","optionFeedback":{"A":"Incorreta. Avarias físicas no meio constituem ruído técnico, não filtragem nem perceção seletiva.","B":"Incorreta. Os papéis de emissor e recetor estão exatamente trocados.","C":"Correta. A filtragem parte de intenção manipuladora do emissor; a perceção seletiva nasce das necessidades e expetativas do recetor.","D":"Incorreta. A perceção seletiva atua em qualquer recetor, mesmo dentro da mesma cultura nacional."},"explanation":"O Slide 11 opõe com precisão as duas barreiras: na filtragem, o emissor altera deliberadamente o conteúdo para agradar ao destinatário; na perceção seletiva, o recetor interpreta e distorce a mensagem à luz das suas motivações, interesses e expetativas.","refs":["Slide 11","Robbins Cap. 14"]},{"id":6,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre barreiras humanas e escuta ativa (Slides 11–12 e 23–24):","statements":["A escuta ativa implica ouvir para um significado pleno sem julgamentos prematuros, captando pistas verbais e não-verbais.","O silêncio dos trabalhadores pode sinalizar medo, perceção de pouco poder, emoções negativas ou sobrecarga.","Sob fortes emoções negativas, os colaboradores tendem a manter pensamento puramente objetivo e livre de reações defensivas."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e II são verdadeiras."},{"key":"B","text":"Apenas I e III são verdadeiras."},{"key":"C","text":"Apenas II e III são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"A","optionFeedback":{"A":"Correta. As afirmações I e II refletem exatamente os Slides 11–12 e 24; emoções extremas substituem a racionalidade por reações defensivas.","B":"Incorreta. A afirmação II é verdadeira e a afirmação III contradiz os efeitos das emoções na comunicação.","C":"Incorreta. A afirmação I está certa e a afirmação III é falsa.","D":"Incorreta. Emoções intensas prejudicam a objetividade e desencadeiam sarcasmo, ataques verbais e defesas."},"explanation":"Os Slides 11–12 e 24 explicam que a escuta ativa exige suspender julgamentos e ler emoções contidas no não-verbal, que o silêncio funciona muitas vezes como sinal de medo ou sobrecarga e que emoções extremas substituem o raciocínio objetivo por comportamentos defensivos.","refs":["Slides 11–12 e 24","Robbins Cap. 14"]},{"id":7,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"A escolha de um canal inadequado e a pressão do tempo figuram entre as barreiras à comunicação acrescentadas nos slides de revisão do Tema 10.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"A","optionFeedback":{"A":"Correta. O Slide 23 junta explicitamente «canal utilizado não ser o adequado» e «tempo» às sete barreiras do Slide 11.","B":"Incorreta. Ambas as barreiras aparecem expressamente listadas no Slide 23 de revisão."},"explanation":"Além das sete barreiras do Slide 11, o Slide 23 destaca duas barreiras contextuais frequentes na prática gestora: utilizar um canal inadequado à natureza da mensagem e gerir mal o fator tempo (momento inoportuno ou pressa que induz escolhas erradas).","refs":["Slides 11 e 23"]},{"id":8,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Numa startup de design industrial, cinco especialistas precisam de gerar ideias originais em igualdade, priorizando rapidez e elevada satisfação da equipa sem líder central imposto.","prompt":"Segundo a matriz do Slide 16, qual rede formal de comunicação se ajusta melhor a este objetivo?","options":[{"key":"A","text":"Rede em Cadeia, por maximizar a satisfação e a rapidez."},{"key":"B","text":"Rede em Roda, por eliminar totalmente a figura de líder."},{"key":"C","text":"Rede em Cadeia, por oferecer a maior rapidez entre todas."},{"key":"D","text":"Todos os Canais, por unir rapidez, satisfação e sem líder."}],"correct":"D","optionFeedback":{"A":"Incorreta. Na rede em Cadeia a satisfação e a rapidez são apenas moderadas.","B":"Incorreta. A rede em Roda tem emergência de líder alta e satisfação baixa.","C":"Incorreta. A rede em Cadeia tem rapidez moderada, não rápida.","D":"Correta. Todos os Canais garante fluxo livre com rapidez alta, satisfação alta e nenhuma emergência de líder (com precisão moderada)."},"explanation":"No Slide 16 (Exhibit 14-2), a rede de Todos os Canais é a única que conjuga rapidez rápida e satisfação alta sem emergência de líder, sendo a mais adequada para colaboração criativa e resolução conjunta de problemas, apesar da precisão moderada.","refs":["Slides 15–16","Robbins Cap. 14"]},{"id":9,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"Qual comparação entre as três redes formais do Slide 16 está integralmente correta?","options":[{"key":"A","text":"Apenas a rede de Todos os Canais alcança precisão alta no Slide 16."},{"key":"B","text":"Cadeia e Roda têm precisão alta, mas a Roda perde em satisfação."},{"key":"C","text":"A rede em Roda e a rede em Cadeia têm exatamente a mesma satisfação dos colaboradores."},{"key":"D","text":"Nenhuma das três redes formais atinge rapidez elevada na matriz do Slide 16."}],"correct":"B","optionFeedback":{"A":"Incorreta. Todos os Canais tem precisão moderada; quem tem precisão alta são a Cadeia e a Roda.","B":"Correta. Cadeia (Moderada/Alta/Moderada/Moderada) versus Roda (Rápida/Alta/Alta/Baixa) nos quatro critérios do Slide 16.","C":"Incorreta. A satisfação é moderada na Cadeia e baixa na Roda.","D":"Incorreta. Tanto a Roda como Todos os Canais apresentam rapidez rápida."},"explanation":"A tabela do Slide 16 compara as três redes em Rapidez, Precisão, Emergência do líder e Satisfação: Cadeia (Moderada/Alta/Moderada/Moderada), Roda (Rápida/Alta/Alta/Baixa) e Todos os Canais (Rápida/Moderada/Nenhuma/Alta).","refs":["Slide 16","Robbins Cap. 14"]},{"id":10,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre sentidos de fluxo e rede informal (Slides 13–14 e 17):","statements":["A comunicação lateral ocorre entre colaboradores do mesmo nível, enquanto a diagonal cruza áreas de trabalho e níveis hierárquicos.","A comunicação informal pode melhorar o desempenho organizacional ao criar canais alternativos mais rápidos do que a via formal.","Como o grapevine é informal, os gestores conseguem erradicá-lo totalmente proibindo conversas fora de reuniões."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e III são verdadeiras."},{"key":"B","text":"Apenas II e III são verdadeiras."},{"key":"C","text":"Apenas I e II são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"C","optionFeedback":{"A":"Incorreta. A afirmação II é verdadeira e a afirmação III é falsa.","B":"Incorreta. A afirmação I está correta e a afirmação III contraria o estudo do grapevine.","C":"Correta. As afirmações I e II reproduzem os Slides 13–14 e Robbins; o grapevine existe em quase todas as empresas e não se elimina por decreto.","D":"Incorreta. Tentar erradicar o grapevine é inútil; o gestor deve compreendê-lo e combatê-lo com informação oficial atempada."},"explanation":"Os Slides 13–14 e 17 diferenciam fluxos laterais e diagonais, reconhecem a utilidade da comunicação informal na agilidade organizacional e sublinham que o grapevine deve ser gerido com transparência e rigor informativo, nunca ignorado nem ilusoriamente proibido.","refs":["Slides 13–14 e 17","Robbins Cap. 14"]},{"id":11,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Uma empresa portuguesa exige que uma analista em teletrabalho mantenha a câmara e o microfone ligados durante oito horas seguidas e envia-lhe tarefas não urgentes ao domingo.","prompt":"Que disposições do Código do Trabalho estudadas no Slide 19 estão a ser violadas simultaneamente?","options":[{"key":"A","text":"Art. 169.º-A n.º 5 (imagem/som) e Arts. 199.º-A e 169.º-B n.º 1 (descanso)."},{"key":"B","text":"Apenas o Art. 199.º-A, pois a ligação permanente por vídeo é lícita no teletrabalho."},{"key":"C","text":"Apenas o Art. 169.º-A n.º 5, pois o dever de abstenção não se aplica em teletrabalho."},{"key":"D","text":"Nenhuma disposição legal, desde que a empresa informe a trabalhadora previamente por email."}],"correct":"A","optionFeedback":{"A":"Correta. O caso viola quer a proibição de conexão permanente por imagem ou som (Art. 169.º-A n.º 5), quer o dever de abstenção de contacto no descanso em teletrabalho (Arts. 199.º-A e 169.º-B n.º 1).","B":"Incorreta. O Art. 169.º-A n.º 5 proíbe expressamente impor conexão permanente por imagem ou som durante a jornada.","C":"Incorreta. O Art. 169.º-B n.º 1 aplica expressamente o dever de abstenção do Art. 199.º-A ao teletrabalho.","D":"Incorreta. O dever de informar sobre sistemas de acompanhamento não legitima práticas proibidas pela lei."},"explanation":"O Slide 19 reúne os três pilares legais do Direito a Desligar em Portugal: o Art. 169.º-A n.º 5 proíbe conexão permanente por imagem ou som, o Art. 199.º-A impõe abstenção de contacto no descanso (contraordenação grave fora de força maior) e o Art. 169.º-B n.º 1 reforça estes deveres no teletrabalho.","refs":["Slide 19","Código do Trabalho (Arts. 199.º-A, 169.º-A e 169.º-B)"]},{"id":12,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"No Código do Trabalho português (Art. 169.º-A n.º 5), o controlo da prestação de trabalho em regime remoto permite impor conexão permanente de som, desde que a câmara permaneça desligada.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"B","optionFeedback":{"A":"Incorreta. A proibição legal abrange tanto a imagem como o som durante a jornada de trabalho.","B":"Correta. O Art. 169.º-A n.º 5 proíbe impor conexão permanente por meio de imagem ou som, respeitando proporcionalidade e transparência."},"explanation":"Nos termos literais do Artigo 169.º-A n.º 5 (Slide 19), o controlo da prestação deve respeitar proporcionalidade e transparência, sendo expressamente proibido impor conexão permanente durante a jornada de trabalho por meio de imagem ou som.","refs":["Slide 19","Código do Trabalho (Art. 169.º-A)"]},{"id":13,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Uma empresa industrial lança uma plataforma colaborativa para sugestões de produto, mas um colaborador descarrega anexos de remetentes desconhecidos numa rede Wi-Fi pública sem proteção.","prompt":"Que duas dimensões digitais dos Slides 18–20 estão em tensão direta nesta situação?","options":[{"key":"A","text":"Comunicação descendente formal versus rede em Cadeia."},{"key":"B","text":"Escuta ativa presencial versus entoação verbal."},{"key":"C","text":"Direito a desligar em férias versus perceção seletiva."},{"key":"D","text":"Vantagem competitiva dos canais colaborativos versus vulnerabilidade de cibersegurança."}],"correct":"D","optionFeedback":{"A":"Incorreta. O episódio foca colaboração digital aberta e exposição informática, não fluxos hierárquicos em Cadeia.","B":"Incorreta. Não está em causa comunicação oral presencial nem entoação.","C":"Incorreta. O risco descrito não respeita a contacto em período de descanso nem a perceção seletiva.","D":"Correta. O Slide 20 articula precisamente o potencial competitivo dos canais sociais internos com a necessidade urgente de medidas de cibersegurança."},"explanation":"O Slide 20 mostra os dois lados da digitalização da comunicação: por um lado, canais dedicados partilham sugestões que criam vantagens competitivas; por outro, quase todas as transações digitais aumentam a vulnerabilidade, exigindo rigor em Wi-Fi, downloads, passwords, backups e software de segurança.","refs":["Slide 20","Robbins Cap. 14"]},{"id":14,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre TI 24/7, escolha de media e cibersegurança (Slides 18, 20 e 25):","statements":["Permanecer constantemente ligado em ambiente 24/7 pode impedir a criatividade dos trabalhadores.","Mensagens complexas, confidenciais ou emocionalmente sensíveis devem ser tratadas preferencialmente por mensagens instantâneas curtas.","A maior vulnerabilidade atual a fugas de informação privada decorre de quase todas as transações organizacionais serem digitais."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e II são verdadeiras."},{"key":"B","text":"Apenas I e III são verdadeiras."},{"key":"C","text":"Apenas II e III são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"B","optionFeedback":{"A":"Incorreta. A afirmação II é falsa: temas complexos, confidenciais ou sensíveis pedem comunicação cara a cara.","B":"Correta. As afirmações I e III reproduzem fielmente os Slides 18 e 20.","C":"Incorreta. A afirmação I está correta e a afirmação II contraria a escolha dos media certos (Slide 25).","D":"Incorreta. Canais escritos breves são desadequados para temas sensíveis ou de construção de confiança."},"explanation":"Os Slides 18, 20 e 25 destacam três lições-chave da era digital: a hiperconectividade 24/7 prejudica a criatividade, a digitalização das transações amplia o risco de cibersegurança e escolher os media certos reserva o cara a cara para assuntos complexos, confidenciais ou sensíveis.","refs":["Slides 18, 20 e 25","Robbins Cap. 14"]},{"id":15,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Uma empresa de energias renováveis envia a potenciais clientes uma proposta de 90 páginas dominada por equações, relegando a poupança financeira para uma nota final ilegível.","prompt":"Que conjunto de competências comunicacionais do Slide 21 falhou de forma mais crítica?","options":[{"key":"A","text":"Apenas competências de oralidade e entoação verbal em apresentações."},{"key":"B","text":"Apenas competências de leitura rápida de emails internos."},{"key":"C","text":"Escrita e persuasão, sem foco no público nem simplicidade."},{"key":"D","text":"Apenas controlo hierárquico formal na rede em Roda."}],"correct":"C","optionFeedback":{"A":"Incorreta. O caso diz respeito a uma proposta escrita, não a um discurso falado.","B":"Incorreta. A falha está na produção do documento pelo emissor, não na capacidade de leitura.","C":"Correta. Violou o foco nas necessidades do cliente, a simplicidade e as regras de escrita de ir direto ao ponto e cortar o supérfluo.","D":"Incorreta. Não está em causa o desenho interno de uma rede formal em Roda."},"explanation":"As competências de escrita e persuasão (Slide 21 e Robbins Cap. 14) exigem adequar o texto às necessidades do público, colocar a conclusão e o benefício principal logo à frente, simplificar e cortar excessos técnicos que obscurecem o valor da proposta.","refs":["Slide 21","Robbins Cap. 14"]},{"id":16,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Um analista júnior precisa de apresentar em cinco minutos um plano trimestral à direção e quer evitar que a audiência se disperse.","prompt":"Qual combinação de práticas de oralidade (Slides 21 e 25; Robbins Cap. 14) maximiza a eficácia da apresentação?","options":[{"key":"A","text":"Decorar o texto integral e ler cada linha projetada nos diapositivos."},{"key":"B","text":"Multiplicar termos técnicos raros e evitar contacto visual para manter foco nas notas."},{"key":"C","text":"Improvisar sem estrutura definida para projetar maior espontaneidade à sala."},{"key":"D","text":"Focar três ou quatro pontos, usar slides simples e ensaiar brevemente."}],"correct":"D","optionFeedback":{"A":"Incorreta. Decorar palavra por palavra e ler slides compromete a naturalidade e o envolvimento.","B":"Incorreta. Jargão excessivo e ausência de contacto visual erguem barreiras à compreensão.","C":"Incorreta. Uma apresentação eficaz requer preparação e estrutura clara (abertura, pontos centrais e fecho).","D":"Correta. Integra os atributos dos grandes oradores (autenticidade, brevidade, compreensão do público) e as boas práticas de apresentação."},"explanation":"Segundo os Slides 21 e 25 e Robbins Cap. 14, comunicar oralmente para ser compreendido apoia-se em autenticidade, humildade, brevidade e conhecimento do público, estruturando a fala em três ou quatro pontos centrais com apoios visuais limpos e ensaio prévio.","refs":["Slides 21 e 25","Robbins Cap. 14"]},{"id":17,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considere as seguintes afirmações sobre as competências do comunicador eficaz (Slides 21 e 25):","statements":["As competências de leitura compreendem a interpretação rigorosa de frases e parágrafos em documentos de trabalho.","As competências de persuasão podem ser aprendidas para influenciar outros a mudar a sua mente ou comportamento.","A escuta ativa limita-se a ouvir passivamente as palavras, ignorando sinais não-verbais."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e II são verdadeiras."},{"key":"B","text":"Apenas I e III são verdadeiras."},{"key":"C","text":"Apenas II e III são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"A","optionFeedback":{"A":"Correta. As afirmações I e II reproduzem o Slide 21; a afirmação III contradiz os Slides 12 e 24 sobre escuta ativa.","B":"Incorreta. A afirmação II é verdadeira e a afirmação III reduz indevidamente a escuta ativa a audição passiva.","C":"Incorreta. A afirmação I é verdadeira e a afirmação III é falsa.","D":"Incorreta. A escuta ativa exige esforço deliberado para captar significado pleno, incluindo pistas não-verbais."},"explanation":"Articulando os Slides 12, 21, 24 e 25, a leitura rigorosa de documentos profissionais, a persuasão aprendível e a escuta ativa (que integra atenção verbal e não-verbal sem julgamentos prematuros) formam o núcleo do comunicador eficaz.","refs":["Slides 12, 21, 24 e 25","Robbins Cap. 14"]},{"id":18,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"A escrita profissional eficaz recomenda evitar abreviaturas informais de telemóvel e jargão desnecessário, privilegiando clareza e adequação ao público.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"A","optionFeedback":{"A":"Correta. Corresponde às regras de manter registo profissional, evitar jargão e adaptar o texto às necessidades do público.","B":"Incorreta. Siglas informais de chat e vocabulário hermético prejudicam a clareza e o rigor da comunicação escrita profissional."},"explanation":"O Slide 21 e Robbins Cap. 14 estabelecem que as competências de escrita implicam adequar o texto ao público, evitando jargão ou linguagem grandiosa e mantendo um registo profissional livre de abreviaturas informais de telemóvel.","refs":["Slide 21","Robbins Cap. 14"]},{"id":19,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre fundamentos da comunicação, ruído e barreiras humanas (Slides 4–12), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"O ruído pode interferir na transmissão, na receção ou no feedback em qualquer ponto do processo."},{"key":"B","text":"A função de controlo da comunicação opera exclusivamente através de normas escritas formais."},{"key":"C","text":"A sobrecarga de informação ocorre quando o volume recebido excede a capacidade humana de processamento."},{"key":"D","text":"Se palavras e gestos se contradisserem, o recetor tende a ignorar os gestos e acreditar nas palavras."},{"key":"E","text":"Usar feedback, simplificar a linguagem e limitar emoções integram as estratégias para ultrapassar barreiras."}],"correct":["A","C","E"],"optionFeedback":{"A":"Correta. O Slide 8–9 apresenta o ruído como perturbação transversal a todas as fases do circuito.","B":"Incorreta. O Slide 7 refere explicitamente que o controlo atua pela comunicação formal e também informal.","C":"Correta. Corresponde literalmente à definição de sobrecarga de informação no Slide 11.","D":"Incorreta. Quando há contradição entre verbal e não-verbal, o ouvinte tende a acreditar nos sinais não-verbais.","E":"Correta. São três das cinco estratégias apresentadas no Slide 12 (a par da escuta ativa e da observação de pistas não-verbais)."},"explanation":"O domínio dos Capítulos 1 e 2 exige distinguir o alcance transversal do ruído (Slides 8–9), o peso do controlo formal e informal (Slide 7), a predominância do não-verbal em contradições (Slide 10) e as barreiras e antídotos concretos dos Slides 11–12.","refs":["Slides 7–12","Robbins Cap. 14"]},{"id":20,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre fluxos organizacionais, redes formais e grapevine (Slides 13–17 e 24), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"A rede em Roda apresenta simultaneamente a maior precisão e a maior satisfação dos colaboradores."},{"key":"B","text":"A comunicação diagonal cruza áreas funcionais e níveis hierárquicos, ganhando rapidez mas arriscando contornar chefias intermédias."},{"key":"C","text":"Apenas cerca de 10% dos trabalhadores ouvem falar de assuntos relevantes primeiro pelo grapevine."},{"key":"D","text":"Não existe uma única rede formal ótima para todas as situações; a escolha depende do objetivo da equipa."},{"key":"E","text":"A conceção física do local de trabalho não tem qualquer influência sobre a comunicação lateral ou informal."}],"correct":["B","D"],"optionFeedback":{"A":"Incorreta. A rede em Roda tem precisão alta, mas regista satisfação baixa dos colaboradores.","B":"Correta. Define exatamente o sentido diagonal no Slide 14 e o seu principal risco operacional.","C":"Incorreta. Os números estão trocados: 63% ouvem primeiro pelo grapevine, enquanto cerca de 10% atuam como liaisons ativos.","D":"Correta. Reproduz o princípio contingencial central do Slide 15.","E":"Incorreta. O Slide 24 inclui expressamente a conceção do local de trabalho como fator dos fluxos organizacionais."},"explanation":"A comunicação organizacional (Slides 14–17 e 24) exige escolher a rede conforme o objetivo, ponderar os riscos dos atalhos diagonais, não confundir os 63% de alcance do grapevine com os 10% de liaisons e alinhar o espaço físico aos fluxos pretendidos.","refs":["Slides 14–17 e 24","Robbins Cap. 14"]},{"id":21,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre tecnologias da informação, Direito a Desligar (CT) e cibersegurança (Slides 18–20 e 25), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"No Art. 199.º-A do Código do Trabalho, contactar o trabalhador no período de descanso fora de força maior constitui contraordenação grave."},{"key":"B","text":"Dedicar um canal de rede social interna a um tema específico compartimenta a conversa e incentiva sugestões úteis."},{"key":"C","text":"No Art. 169.º-B n.º 1, o empregador não precisa de informar o teletrabalhador sobre os sistemas de acompanhamento à distância."},{"key":"D","text":"Medidas como passwords seguras, backups, proteção de Wi-Fi e antivírus/firewall são essenciais face à digitalização das transações."},{"key":"E","text":"O ambiente 24/7 aumenta sempre a criatividade por eliminar pausas entre tarefas."}],"correct":["A","B","D"],"optionFeedback":{"A":"Correta. Corresponde literalmente aos n.ºs 1 e 3 do Art. 199.º-A (Slide 19).","B":"Correta. Reflete os benefícios estratégicos dos canais temáticos destacados no Slide 20.","C":"Incorreta. A alínea a) do Art. 169.º-B n.º 1 obriga justamente a informar sobre características e modo de utilização desses sistemas.","D":"Correta. Sintetiza as medidas preventivas de cibersegurança do Slide 20 e de Robbins Cap. 14.","E":"Incorreta. O Slide 18 avisa exatamente o oposto: permanecer constantemente ligado pode impedir a criatividade."},"explanation":"Os Slides 18–20 integram gestão tecnológica e quadro legal português: equilibrar a flexibilidade sem fios sem sacrificar a criatividade, cumprir os Arts. 199.º-A, 169.º-A e 169.º-B do Código do Trabalho, compartimentar canais internos e blindar a cibersegurança.","refs":["Slides 18–20","Código do Trabalho (Arts. 199.º-A e 169.º-B)","Robbins Cap. 14"]},{"id":22,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre o conjunto das cinco competências do comunicador eficaz (Slides 12, 21 e 25; Robbins Cap. 14), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"Parafrasear e fazer perguntas são práticas desaconselhadas na escuta ativa por interromperem o silêncio."},{"key":"B","text":"A brevidade prejudica a oralidade porque o público prefere discursos o mais longos possível."},{"key":"C","text":"A persuasão eficaz combina clareza no quem/o quê/porquê, simplicidade, foco no outro e apelo à razão e emoção."},{"key":"D","text":"As competências de leitura perderam relevância com o crescimento do email e dos documentos digitais."},{"key":"E","text":"Comunicação e liderança destacam-se no topo das soft skills valorizadas para a progressão de carreira."}],"correct":["C","E"],"optionFeedback":{"A":"Incorreta. Perguntar e parafrasear são justamente uma das cinco técnicas centrais da escuta ativa.","B":"Incorreta. A brevidade é uma das quatro qualidades dos grandes oradores empresariais.","C":"Correta. Sintetiza exatamente os quatro pilares da persuasão em Robbins Cap. 14 e no Slide 21.","D":"Incorreta. O volume elevado de emails e documentos profissionais tornou a leitura rápida e rigorosa ainda mais crítica.","E":"Correta. Inquéritos profissionais citados em Robbins Cap. 14 colocam soft skills (comunicação e liderança) como prioridade n.º 1."},"explanation":"Tornar-se melhor comunicador (Slides 12, 21 e 25) requer integrar escuta ativa (com perguntas e paráfrase), persuasão estruturada em quatro pilares, oralidade breve e autêntica, escrita clara e leitura rigorosa — soft skills decisivas para a carreira.","refs":["Slides 12, 21 e 25","Robbins Cap. 14"]},{"id":23,"type":"short","typeLabel":"Resposta curta","scenario":"Numa clínica veterinária, o diretor irritado afixa um aviso técnico denso sobre higienização, entra de bata suja sem ouvir a equipa multicultural e estranha que ninguém cumpra a norma.","prompt":"Identifica três barreiras ou falhas de processo presentes neste caso (incluindo o papel do não-verbal) e propõe três ações corretivas baseadas nos Slides 10–12 e 21.","modelAnswer":"Há jargão/linguagem técnica perante equipa multicultural, emoções do diretor (irritação), canal inadequado (cartaz passivo), falta de feedback e contradição não-verbal (a bata suja anula o texto, pois o não-verbal prevalece). Correções: (1) limitar emoções e alinhar o não-verbal dando o exemplo pessoal; (2) simplificar a linguagem e escrever frases curtas sem jargão, acompanhadas de demonstração presencial; (3) pedir feedback e praticar escuta ativa (perguntas e paráfrase sem julgamentos) para confirmar compreensão.","rubric":["Identifica corretamente pelo menos três barreiras/falhas distintas (ex.: jargão/cultura/linguagem, emoções, canal inadequado, ausência de feedback) e destaca a contradição não-verbal (prevalência do não-verbal sobre o verbal).","Propõe ações corretivas coerentes com o Slide 12 (limitar emoções, simplificar linguagem, usar feedback, praticar escuta ativa e alinhar pistas não-verbais).","Integra com precisão uma prática de escrita ou oralidade clara (Slide 21) adequada ao público."],"maxChars":600,"explanation":"O caso cruza comunicação não-verbal (Slide 10), barreiras humanas e contextuais (Slides 11 e 23), estratégias de superação (Slide 12) e competências de escrita/oralidade (Slide 21): sem exemplo não-verbal coerente, linguagem simples e feedback ativo, a mensagem nunca sobrevive à descodificação.","refs":["Slides 10–12, 21 e 23","Robbins Cap. 14"]},{"id":24,"type":"short","typeLabel":"Resposta curta","scenario":"Numa tecnológica híbrida, circulam rumores de cortes salariais enquanto a chefia exige câmara ligada 8 horas, envia emails de trabalho à meia-noite de sábado e adia comunicados oficiais.","prompt":"Analisa os erros de gestão de comunicação organizacional e legal (grapevine, 24/7, Direito a Desligar e escolha de media) e propõe um plano corretivo com três medidas.","modelAnswer":"O silêncio alimenta rumores imprecisos no grapevine (63% ouvem primeiro por rumores) e o regime 24/7 gera fadiga e impede a criatividade. Viola o Código do Trabalho (Slide 19): câmara ligada 8 horas desrespeita o Art. 169.º-A n.º 5 (proibida conexão permanente por imagem/som) e emails ao sábado fora de força maior violam o dever de abstenção de contacto (Arts. 199.º-A e 169.º-B n.º 1, contraordenação grave). Plano: (1) esclarecer os cortes de forma oficial e síncrona/presencial (media certos); (2) cessar contactos no descanso e vigilância permanente; (3) criar canais internos dedicados.","rubric":["Analisa corretamente a gestão deficiente do grapevine (silêncio alimenta rumores imprecisos; necessidade de comunicação oficial atempada) e o impacto negativo do ambiente 24/7 (fadiga/criatividade).","Aplica com rigor o Código do Trabalho (Slide 19): proibição de conexão permanente por imagem/som (Art. 169.º-A n.º 5) e dever de abstenção de contacto no descanso/teletrabalho fora de força maior (Arts. 199.º-A e 169.º-B n.º 1, contraordenação grave).","Propõe um plano corretivo concreto integrando escolha adequada de media para tema sensível, cumprimento legal e canais internos estruturados."],"maxChars":600,"explanation":"Esta síntese articula a gestão construtiva do grapevine (Slide 17), o equilíbrio das TI 24/7 (Slide 18), o regime legal português do Direito a Desligar (Slide 19) e a escolha dos media certos para temas sensíveis (Slides 20 e 25).","refs":["Slides 17–20 e 25","Código do Trabalho (Arts. 199.º-A, 169.º-A e 169.º-B)","Robbins Cap. 14"]}]}]}</script>
+  <script>
+    "use strict";
+
+    const data = JSON.parse(document.getElementById("quiz-payload").textContent);
+    const payload = data && typeof data === "object" ? data : null;
+    const app = document.getElementById("app");
+    const resetDialog = document.getElementById("reset-dialog");
+    const finishDialog = document.getElementById("finish-dialog");
+    const finishSummary = document.getElementById("finish-summary");
+    const copyDialog = document.getElementById("copy-dialog");
+    const copyOutput = document.getElementById("copy-output");
+    const emptyState = () => ({ index: 0, answers: {}, started: false, elapsedMs: 0, completedAt: "", flagged: [] });
+    let activeClock = null;
+    let activeTest = null;
+    let storageUnavailable = false;
+
+    const ICONS = {
+      back: '<path d="M15 18l-6-6 6-6"/>',
+      flag: '<path d="M5 21V4"/><path d="M5 4.5c2.8-1.5 5.2 1.5 8 0s4.6-.9 6 0v8.6c-1.4-.9-3.2-1.5-6 0s-5.2-1.5-8 0"/>',
+      pause: '<path d="M9 6v12M15 6v12"/>',
+      play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+      check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+      alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>',
+      copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+      print: '<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/>',
+      redo: '<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/>',
+      grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+      arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+      arrowLeft: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    };
+    const TYPE_ABBR = {
+      mcq: ["EM", "escolha múltipla"],
+      tf: ["V/F", "verdadeiro/falso"],
+      multi: ["MS", "múltipla seleção"],
+      short: ["RC", "resposta curta"],
+    };
+    const ROMAN = ["I", "II", "III", "IV"];
+    const isSingleChoice = question => question.type === "mcq" || question.type === "tf";
+
+    function readStorage() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(payload.storageKey));
+        return Object.assign(Object.create(null), saved);
+      } catch {
+        return Object.create(null);
+      }
+    }
+
+    function restore(module, saved) {
+      const state = emptyState();
+      if (!saved || typeof saved !== "object") return state;
+      if (Number.isInteger(saved.index) && saved.index >= 0 && saved.index < module.questions.length) {
+        state.index = saved.index;
+      }
+      state.started = saved.started === true;
+      if (Number.isFinite(saved.elapsedMs) && saved.elapsedMs >= 0) state.elapsedMs = saved.elapsedMs;
+      if (typeof saved.completedAt === "string" && Number.isFinite(Date.parse(saved.completedAt))) {
+        state.completedAt = saved.completedAt;
+      }
+      for (const question of module.questions) {
+        const answer = saved.answers?.[question.id];
+        if (question.type === "short" && typeof answer === "string") {
+          state.answers[question.id] = answer.slice(0, question.maxChars ?? 600);
+        } else if (isSingleChoice(question) && question.options.some(option => option.key === answer)) {
+          state.answers[question.id] = answer;
+        } else if (question.type === "multi" && Array.isArray(answer)) {
+          state.answers[question.id] = question.options.map(option => option.key).filter(key => answer.includes(key));
+        }
+      }
+      if (Array.isArray(saved.flagged)) {
+        const ids = new Set(module.questions.map(question => question.id));
+        state.flagged = [...new Set(saved.flagged)].filter(id => ids.has(id)).sort((a, b) => a - b);
+      }
+      return state;
+    }
+
+    const saved = payload ? readStorage() : Object.create(null);
+    const states = new Map((payload?.modules ?? []).map(module => [module.id, restore(module, saved[module.id])]));
+
+    function save(module) {
+      try {
+        const latest = readStorage();
+        latest[module.id] = states.get(module.id);
+        localStorage.setItem(payload.storageKey, JSON.stringify(latest));
+      } catch {
+        storageUnavailable = true;
+        const notice = document.getElementById("storage-notice");
+        if (notice) notice.hidden = false;
+      }
+    }
+
+    /* Utilitários de DOM */
+    function el(tag, className = "", text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text !== undefined) element.textContent = text;
+      return element;
+    }
+
+    function appendTo(parent, tag, className, text) {
+      const element = el(tag, className, text);
+      parent.append(element);
+      return element;
+    }
+
+    function icon(name) {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("class", "icon");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("focusable", "false");
+      svg.innerHTML = ICONS[name];
+      return svg;
+    }
+
+    function button(label, action, { variant = "", iconName = "", iconAfter = false } = {}) {
+      const element = el("button", variant);
+      element.type = "button";
+      setButtonContent(element, label, iconName, iconAfter);
+      if (action) element.addEventListener("click", action);
+      return element;
+    }
+
+    function setButtonContent(element, label, iconName = "", iconAfter = false) {
+      const text = el("span", "", label);
+      if (!iconName) element.replaceChildren(text);
+      else if (iconAfter) element.replaceChildren(text, icon(iconName));
+      else element.replaceChildren(icon(iconName), text);
+    }
+
+    function pill(text, tone = "neutral", className = "pill") {
+      return el("span", `${className} tone-${tone}`, text);
+    }
+
+    function focusHeading(heading, preventScroll = false) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll });
+    }
+
+    function openView(view, { focus = true } = {}) {
+      app.replaceChildren(view);
+      window.scrollTo(0, 0);
+      const heading = view.querySelector("h1");
+      if (focus && heading) focusHeading(heading, true);
+    }
+
+    function pageHeader(parent, eyebrow, title, description = "") {
+      const header = appendTo(parent, "header", "page-header");
+      appendTo(header, "p", "eyebrow", eyebrow);
+      appendTo(header, "h1", "", title);
+      if (description) appendTo(header, "p", "lede", description);
+      return header;
+    }
+
+    function statList(entries, className = "stats") {
+      const list = el("dl", className);
+      for (const [label, value, note] of entries) {
+        const pair = appendTo(list, "div");
+        appendTo(pair, "dt", "", label);
+        const dd = appendTo(pair, "dd", "", String(value));
+        if (note) appendTo(dd, "small", "", note);
+      }
+      return list;
+    }
+
+    function addStorageNotice(view, visible = storageUnavailable) {
+      const notice = appendTo(view, "p", "notice no-print", "O navegador bloqueou a gravação local. Mantém este ficheiro aberto para conservar a sessão.");
+      notice.id = "storage-notice";
+      notice.setAttribute("role", "status");
+      notice.hidden = !visible;
+    }
+
+    /* Correção */
+    function isAnswered(question, answer) {
+      return question.type === "multi" ? Boolean(answer?.length) : Boolean(answer?.trim());
+    }
+
+    function isCorrect(question, answer) {
+      if (isSingleChoice(question)) return answer === question.correct;
+      if (question.type === "multi") {
+        const selected = new Set(answer);
+        return selected.size === question.correct.length && question.correct.every(key => selected.has(key));
+      }
+      return false;
+    }
+
+    function score(module) {
+      const { answers } = states.get(module.id);
+      const result = { mcq: [0, 0], tf: [0, 0], multi: [0, 0], short: [0, 0], objective: [0, 0] };
+      for (const question of module.questions) {
+        const answer = answers[question.id];
+        const tally = result[question.type];
+        tally[1]++;
+        if (question.type === "short") {
+          if (isAnswered(question, answer)) tally[0]++;
+        } else if (isCorrect(question, answer)) {
+          tally[0]++;
+        }
+      }
+      result.objective = [0, 1].map(index => result.mcq[index] + result.tf[index] + result.multi[index]);
+      return result;
+    }
+
+    function percent(correct, total) {
+      return total ? Math.round(100 * correct / total).toLocaleString("pt-PT") + "%" : "—";
+    }
+
+    function duration(seconds) {
+      return [Math.floor(seconds / 60), seconds % 60].map(value => String(value).padStart(2, "0")).join(":");
+    }
+
+    function elapsedLabel(module) {
+      const seconds = Math.floor(states.get(module.id).elapsedMs / 1000);
+      const extra = seconds - module.timeLimitMinutes * 60;
+      return extra > 0 ? `${duration(seconds)} (mais ${duration(extra)})` : duration(seconds);
+    }
+
+    function dateLabel(state) {
+      return new Date(state.completedAt).toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" });
+    }
+
+    function composition(module) {
+      const tally = { mcq: 0, tf: 0, multi: 0, short: 0 };
+      for (const question of module.questions) tally[question.type]++;
+      return [["mcq", "escolha múltipla"], ["tf", "verdadeiro/falso"], ["multi", "múltipla seleção"], ["short", "resposta curta"]]
+        .filter(([kind]) => tally[kind] > 0)
+        .map(([kind, label]) => `${tally[kind]} ${label}`).join(" · ");
+    }
+
+    function compositionShort(module) {
+      const tally = { mcq: 0, tf: 0, multi: 0, short: 0 };
+      for (const question of module.questions) tally[question.type]++;
+      const span = el("span");
+      const parts = Object.keys(TYPE_ABBR).filter(kind => tally[kind] > 0);
+      parts.forEach((kind, index) => {
+        if (index) span.append(" · ");
+        const abbr = appendTo(span, "abbr", "", `${tally[kind]} ${TYPE_ABBR[kind][0]}`);
+        abbr.title = `${tally[kind]} de ${TYPE_ABBR[kind][1]}`;
+      });
+      return span;
+    }
+
+    function renderStatements(parent, statements) {
+      if (!Array.isArray(statements) || !statements.length) return;
+      const list = appendTo(parent, "ol", "statements");
+      statements.forEach((text, index) => {
+        const li = appendTo(list, "li");
+        appendTo(li, "span", "stmt-num", `${ROMAN[index] ?? index + 1}.`);
+        appendTo(li, "span", "prose", text);
+      });
+    }
+
+    function answeredCount(module) {
+      const { answers } = states.get(module.id);
+      return module.questions.filter(question => isAnswered(question, answers[question.id])).length;
+    }
+
+    function isHub() {
+      return payload.modules.length > 1;
+    }
+
+    function enter(module) {
+      if (isHub()) showTest(module);
+      else showIntro(module);
+    }
+
+    /* Ecrã 1 — Índice */
+    function showIndex({ focus = true } = {}) {
+      stopClock();
+      if (!isHub()) {
+        showIntro(payload.modules[0], { focus });
+        return;
+      }
+
+      const view = el("div", "wrap page");
+      const header = pageHeader(view, `${payload.courseCode} · ${payload.themeLabel}`, payload.themeTitle, payload.subtitle);
+      header.classList.add("hub-header");
+      view.append(summaryCard());
+
+      const groups = [
+        ["mini", "Mini-testes por capítulo"],
+        ["final", "Teste Final Integrador"],
+      ];
+      for (const [kind, label] of groups) {
+        const modules = payload.modules.filter(module => module.kind === kind);
+        if (!modules.length) continue;
+        const section = appendTo(view, "section", "section");
+        const head = appendTo(section, "div", "section-head");
+        const heading = appendTo(head, "h2", "", label);
+        heading.id = `section-${kind}`;
+        section.setAttribute("aria-labelledby", heading.id);
+        if (kind === "mini") appendTo(head, "p", "legend", "EM escolha múltipla · V/F verdadeiro/falso · MS múltipla seleção · RC resposta curta");
+        const cards = appendTo(section, "div", kind === "mini" ? "cards" : "cards-final");
+        for (const module of modules) cards.append(moduleCard(module, kind === "final"));
+      }
+      addStorageNotice(view);
+      openView(view, { focus });
+    }
+
+    function summaryCard() {
+      const completed = payload.modules.filter(module => states.get(module.id).completedAt);
+      const [correct, total] = completed.reduce(([sumCorrect, sumTotal], module) => {
+        const [nextCorrect, nextTotal] = score(module).objective;
+        return [sumCorrect + nextCorrect, sumTotal + nextTotal];
+      }, [0, 0]);
+      const questionCount = payload.modules.reduce((count, module) => count + module.questions.length, 0);
+      const card = el("section", "panel summary");
+      card.setAttribute("aria-label", "Progresso global");
+      const left = appendTo(card, "div");
+      appendTo(left, "p", "summary-label", "Progresso global");
+      appendTo(left, "p", "summary-value numeric", `${completed.length} de ${payload.modules.length} módulos concluídos`);
+      const meter = appendTo(left, "div", "meter");
+      meter.setAttribute("role", "progressbar");
+      meter.setAttribute("aria-label", "Módulos concluídos");
+      meter.setAttribute("aria-valuemin", "0");
+      meter.setAttribute("aria-valuemax", String(payload.modules.length));
+      meter.setAttribute("aria-valuenow", String(completed.length));
+      appendTo(meter, "div", "meter-fill").style.width = `${100 * completed.length / payload.modules.length}%`;
+      card.append(statList([
+        ["Módulos concluídos", `${completed.length}/${payload.modules.length}`],
+        ["Total de perguntas", questionCount],
+        ["Precisão nas objetivas", percent(correct, total), total ? `${correct}/${total}` : ""],
+      ]));
+      return card;
+    }
+
+    function moduleCard(module, wide = false) {
+      const state = states.get(module.id);
+      const card = el("article", `panel module-card${wide ? " module-card--final" : ""}`);
+      const top = appendTo(card, "div", "card-top");
+      appendTo(top, "span", "badge", module.chapterRef);
+      if (state.completedAt) {
+        const [correct, total] = score(module).objective;
+        const status = pill(`Concluído · ${correct}/${total}`, "ok");
+        status.title = `${correct} de ${total} perguntas objetivas certas`;
+        status.prepend(icon("check"));
+        top.append(status);
+      } else if (state.started) {
+        const status = pill("Em curso", "accent");
+        status.prepend(el("span", "dot"));
+        top.append(status);
+      } else {
+        top.append(pill("Por iniciar", "neutral"));
+      }
+
+      appendTo(card, "h3", "", module.title);
+      const meta = appendTo(card, "p", "meta-line");
+      appendTo(meta, "span", "", module.slidesRange);
+      appendTo(meta, "span", "", `${module.questions.length} perguntas`);
+      appendTo(meta, "span", "", `${module.timeLimitMinutes} min`);
+      meta.append(compositionShort(module));
+      if (wide) appendTo(card, "p", "module-desc", module.description);
+      else card.title = module.description;
+
+      const foot = appendTo(card, "div", "card-foot");
+      const note = appendTo(foot, "span", "note");
+      const actions = appendTo(foot, "div", "actions");
+      if (state.completedAt) {
+        note.textContent = `Tempo ${elapsedLabel(module)}`;
+        actions.append(button("Refazer", () => confirmReset(module), { variant: "compact", iconName: "redo" }),
+          button("Ver revisão", () => showReview(module), { variant: "primary compact" }));
+      } else if (state.started) {
+        note.textContent = `${answeredCount(module)}/${module.questions.length} respondidas · ${duration(Math.floor(state.elapsedMs / 1000))}`;
+        actions.append(button("Retomar", () => showTest(module), { variant: "primary compact", iconName: "arrowRight", iconAfter: true }));
+      } else {
+        actions.append(button("Iniciar", () => showTest(module), { variant: "primary compact", iconName: "arrowRight", iconAfter: true }));
+      }
+      return card;
+    }
+
+    /* Introdução — só em ficheiros com um único módulo */
+    function showIntro(module, { focus = true } = {}) {
+      stopClock();
+      const state = states.get(module.id);
+      const view = el("div", "wrap narrow page");
+      if (isHub()) {
+        const back = button("Voltar ao índice", showIndex, { variant: "ghost compact", iconName: "back" });
+        back.style.marginBlockEnd = "1rem";
+        view.append(back);
+      }
+      pageHeader(view, `${payload.courseCode} · ${payload.themeLabel} · ${module.chapterRef}`, module.title, module.description);
+      const card = appendTo(view, "section", "panel intro-card");
+      card.append(statList([
+        ["Âmbito", module.slidesRange],
+        ["Composição", composition(module)],
+        ["Tempo recomendado", `${module.timeLimitMinutes} min`],
+      ]));
+      appendTo(card, "p", "", "As soluções e explicações ficam disponíveis depois de terminares. Podes voltar a perguntas anteriores, marcar perguntas para rever e continuar mesmo depois de acabar o tempo recomendado.");
+      const actions = appendTo(card, "div", "actions");
+      if (state.completedAt) {
+        actions.append(button("Ver revisão", () => showReview(module), { variant: "primary" }),
+          button("Refazer", () => confirmReset(module), { iconName: "redo" }));
+      } else {
+        actions.append(button(state.started ? "Retomar teste" : "Iniciar teste", () => showTest(module),
+          { variant: "primary", iconName: "arrowRight", iconAfter: true }));
+        if (state.started) appendTo(actions, "span", "muted numeric", `${answeredCount(module)}/${module.questions.length} respondidas`);
+      }
+      addStorageNotice(view);
+      openView(view, { focus });
+    }
+
+    /* Cronómetro */
+    function elapsedMs() {
+      const clock = activeClock;
+      return clock.state.elapsedMs + (clock.running ? performance.now() - clock.startedAt : 0);
+    }
+
+    function checkpointClock() {
+      if (!activeClock) return;
+      activeClock.state.elapsedMs = elapsedMs();
+      activeClock.startedAt = performance.now();
+      save(activeClock.module);
+    }
+
+    function setRunning(running) {
+      const clock = activeClock;
+      if (!clock) return;
+      if (clock.running !== running) {
+        checkpointClock();
+        clock.running = running;
+        clock.startedAt = performance.now();
+      }
+      clock.onChange?.();
+    }
+
+    function toggleManualPause() {
+      const clock = activeClock;
+      if (!clock) return;
+      clock.manualPaused = !clock.manualPaused;
+      setRunning(!clock.manualPaused && !document.hidden);
+    }
+
+    function stopClock() {
+      activeTest = null;
+      if (!activeClock) return;
+      clearInterval(activeClock.interval);
+      checkpointClock();
+      activeClock = null;
+    }
+
+    window.addEventListener("pagehide", checkpointClock);
+    document.addEventListener("visibilitychange", () => {
+      if (!activeClock) return;
+      if (document.hidden) setRunning(false);
+      else if (!activeClock.manualPaused) setRunning(true);
+    });
+
+    document.addEventListener("keydown", event => {
+      if (!activeTest || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (document.querySelector("dialog[open]")) return;
+      const target = event.target;
+      if (target instanceof HTMLTextAreaElement || target?.isContentEditable) return;
+      if (target instanceof HTMLInputElement && target.type !== "radio" && target.type !== "checkbox") return;
+      activeTest.handleKey(event);
+    });
+
+    /* Ecrã 2 — Execução do teste */
+    function showTest(module) {
+      const state = states.get(module.id);
+      if (state.completedAt) return showReview(module);
+      stopClock();
+      state.started = true;
+      const total = module.questions.length;
+
+      const view = el("div", "test-view");
+      const sticky = appendTo(view, "header", "testbar");
+      const bar = appendTo(sticky, "div", "wrap test-wrap testbar-row");
+      const left = appendTo(bar, "div", "testbar-left");
+      left.append(button(isHub() ? "Índice" : "Início", showIndex, { variant: "ghost compact", iconName: "back" }));
+      const name = appendTo(left, "strong", "testbar-name");
+      name.title = module.title;
+      appendTo(name, "span", "full", module.title);
+      appendTo(name, "span", "short", module.kind === "final" ? "Teste final" : module.chapterRef);
+      const counter = appendTo(left, "span", "testbar-counter");
+      const right = appendTo(bar, "div", "testbar-right");
+      const timer = button("", toggleManualPause, { variant: "timer" });
+      const finishButton = button("Terminar", finish, { variant: "compact" });
+      right.append(timer, finishButton);
+      const track = appendTo(sticky, "div", "thin-progress");
+      track.setAttribute("role", "progressbar");
+      track.setAttribute("aria-label", "Perguntas respondidas");
+      track.setAttribute("aria-valuemin", "0");
+      track.setAttribute("aria-valuemax", String(total));
+      const fill = appendTo(track, "div", "thin-progress-fill");
+
+      const body = appendTo(view, "div", "wrap test-wrap test-body");
+      const nav = appendTo(body, "nav", total > 20 ? "qnav dense" : "qnav");
+      nav.setAttribute("aria-label", "Navegação por pergunta");
+      const navButtons = module.questions.map((question, index) => {
+        const item = button(String(question.id), () => goTo(index));
+        nav.append(item);
+        return item;
+      });
+
+      const card = appendTo(body, "section", "panel qcard");
+      card.setAttribute("aria-labelledby", "test-prompt");
+      const head = appendTo(card, "div", "qcard-head");
+      const content = appendTo(card, "div", "qcard-body");
+      const foot = appendTo(card, "div", "qcard-foot");
+      const previous = button("Anterior", () => goTo(state.index - 1), { iconName: "arrowLeft" });
+      const hint = appendTo(foot, "span", "kbd-hint");
+      const advance = button("Seguinte", () => {
+        if (state.index + 1 === total) finish();
+        else goTo(state.index + 1);
+      }, { variant: "primary" });
+      foot.prepend(previous);
+      foot.append(advance);
+      addStorageNotice(body);
+
+      let flagButton = null;
+
+      function isFlagged(question) {
+        return state.flagged.includes(question.id);
+      }
+
+      function missingQuestions() {
+        return module.questions.filter(question => !isAnswered(question, state.answers[question.id]));
+      }
+
+      function updateProgress() {
+        const missing = missingQuestions().length;
+        const count = total - missing;
+        counter.textContent = `${state.index + 1}/${total} · ${count} resp.`;
+        counter.setAttribute("aria-label", `Pergunta ${state.index + 1} de ${total}, ${count} respondidas`);
+        fill.style.width = `${100 * count / total}%`;
+        track.setAttribute("aria-valuenow", String(count));
+        navButtons.forEach((item, index) => {
+          const question = module.questions[index];
+          const filled = isAnswered(question, state.answers[question.id]);
+          const flagged = isFlagged(question);
+          item.dataset.answered = String(filled);
+          item.dataset.flagged = String(flagged);
+          item.setAttribute("aria-label",
+            `Pergunta ${question.id}, ${filled ? "respondida" : "por responder"}${flagged ? ", marcada para rever" : ""}`);
+          if (index === state.index) item.setAttribute("aria-current", "step");
+          else item.removeAttribute("aria-current");
+        });
+      }
+
+      function updateTimer() {
+        if (!activeClock) return;
+        const elapsed = Math.floor(elapsedMs() / 1000);
+        const remaining = module.timeLimitMinutes * 60 - elapsed;
+        const over = remaining < 0;
+        const paused = !activeClock.running;
+        const time = over ? `+${duration(-remaining)}` : duration(remaining);
+        timer.classList.toggle("is-over", over);
+        timer.classList.toggle("is-paused", paused);
+        timer.setAttribute("aria-pressed", String(activeClock.manualPaused));
+        const description = over
+          ? `Tempo recomendado esgotado há ${duration(-remaining)}. Podes continuar e terminar quando quiseres.`
+          : `Tempo restante: ${duration(remaining)}.`;
+        const action = activeClock.manualPaused ? "Cronómetro em pausa — clica para retomar." : "Clica para pausar o cronómetro.";
+        timer.title = `${description} ${action}`;
+        timer.setAttribute("aria-label", `${description} ${action}`);
+        const iconName = activeClock.manualPaused ? "play" : "pause";
+        if (timer.dataset.icon !== iconName || timer.dataset.time !== time) {
+          timer.dataset.icon = iconName;
+          timer.dataset.time = time;
+          setButtonContent(timer, time, iconName);
+        }
+      }
+
+      function renderHead(question) {
+        head.replaceChildren();
+        const type = appendTo(head, "div", "qcard-type");
+        appendTo(type, "span", "badge", question.typeLabel);
+        if (question.statements?.length) appendTo(type, "span", "type-hint", "Afirmações");
+        if (question.type === "multi") appendTo(type, "span", "type-hint", "Seleciona todas as corretas");
+        flagButton = button("", toggleFlag, { variant: "flag" });
+        head.append(flagButton);
+        updateFlagButton(question);
+      }
+
+      function updateFlagButton(question) {
+        const on = isFlagged(question);
+        flagButton.setAttribute("aria-pressed", String(on));
+        flagButton.title = on ? "Desmarcar (tecla F)" : "Marcar para rever (tecla F)";
+        flagButton.replaceChildren(icon("flag"), el("span", "flag-text", on ? "Marcada para rever" : "Marcar para rever"));
+      }
+
+      function renderHint(question) {
+        hint.replaceChildren();
+        hint.hidden = question.type === "short";
+        if (hint.hidden) return;
+        const keys = [...question.options].map(option => option.key).sort();
+        const first = keys[0];
+        const last = keys[keys.length - 1];
+        hint.title = `Atalhos: ${first}–${last} ou 1–${keys.length} escolhem a opção, ← → mudam de pergunta, F marca para rever.`;
+        appendTo(hint, "kbd", "", `${first}–${last}`);
+        hint.append("·");
+        appendTo(hint, "kbd", "", "←");
+        appendTo(hint, "kbd", "", "→");
+      }
+
+      function renderQuestion() {
+        const question = module.questions[state.index];
+        renderHead(question);
+        content.replaceChildren();
+        if (question.scenario) appendTo(content, "p", "scenario", question.scenario);
+        renderStatements(content, question.statements);
+        const prompt = appendTo(content, "h1", "prompt", question.prompt);
+        prompt.id = "test-prompt";
+        questionInput(content, question, state.answers[question.id], answer => {
+          state.answers[question.id] = answer;
+          checkpointClock();
+          updateProgress();
+        });
+        renderHint(question);
+        previous.disabled = state.index === 0;
+        const last = state.index + 1 === total;
+        setButtonContent(advance, last ? "Terminar teste" : "Seguinte", last ? "" : "arrowRight", true);
+        updateProgress();
+        navButtons[state.index]?.scrollIntoView({ inline: "nearest", block: "nearest" });
+        return prompt;
+      }
+
+      function goTo(index) {
+        if (index < 0 || index >= total) return;
+        state.index = index;
+        checkpointClock();
+        const prompt = renderQuestion();
+        if (card.getBoundingClientRect().top < 0) window.scrollTo(0, 0);
+        focusHeading(prompt, true);
+      }
+
+      function toggleFlag() {
+        const question = module.questions[state.index];
+        state.flagged = isFlagged(question)
+          ? state.flagged.filter(id => id !== question.id)
+          : [...state.flagged, question.id].sort((a, b) => a - b);
+        checkpointClock();
+        updateFlagButton(question);
+        updateProgress();
+      }
+
+      function selectOption(key) {
+        const inputs = [...content.querySelectorAll(".option input")];
+        let input = null;
+        if (/^[1-9]$/.test(key)) input = inputs[Number(key) - 1];
+        else if (/^[a-z]$/i.test(key)) input = inputs.find(item => item.value.toLowerCase() === key.toLowerCase());
+        if (!input) return false;
+        input.click();
+        return true;
+      }
+
+      function handleKey(event) {
+        const key = event.key;
+        if (key === "ArrowLeft") {
+          event.preventDefault();
+          goTo(state.index - 1);
+        } else if (key === "ArrowRight") {
+          event.preventDefault();
+          goTo(state.index + 1);
+        } else if (key === "f" || key === "F") {
+          event.preventDefault();
+          toggleFlag();
+        } else if (key.length === 1 && selectOption(key)) {
+          event.preventDefault();
+        }
+      }
+
+      function finish() {
+        const missing = missingQuestions();
+        const flagged = module.questions.filter(isFlagged);
+        if (!missing.length && !flagged.length) {
+          submit();
+          return;
+        }
+        const ids = list => list.map(question => question.id).join(", ");
+        finishSummary.replaceChildren();
+        if (missing.length) {
+          const item = appendTo(finishSummary, "li", "tone-warn");
+          item.append(icon("alert"));
+          const text = appendTo(item, "div", "", missing.length === 1
+            ? "Falta responder a 1 pergunta."
+            : `Faltam responder ${missing.length} perguntas.`);
+          appendTo(text, "small", "", `Pergunta${missing.length === 1 ? "" : "s"} ${ids(missing)}`);
+        }
+        if (flagged.length) {
+          const item = appendTo(finishSummary, "li", "tone-warn");
+          item.append(icon("flag"));
+          const text = appendTo(item, "div", "", flagged.length === 1
+            ? "Tens 1 pergunta marcada para rever."
+            : `Tens ${flagged.length} perguntas marcadas para rever.`);
+          appendTo(text, "small", "", `Pergunta${flagged.length === 1 ? "" : "s"} ${ids(flagged)}`);
+        }
+        const done = appendTo(finishSummary, "li", "tone-neutral");
+        done.append(icon("check"));
+        appendTo(done, "div", "numeric", `${total - missing.length} de ${total} perguntas respondidas.`);
+        finishDialog.querySelector("form").onsubmit = event => {
+          if (event.submitter?.value !== "finish") return;
+          event.preventDefault();
+          finishDialog.close();
+          submit();
+        };
+        finishDialog.showModal();
+      }
+
+      function submit() {
+        stopClock();
+        state.completedAt = new Date().toISOString();
+        save(module);
+        showReview(module);
+      }
+
+      renderQuestion();
+      openView(view);
+      activeClock = {
+        state,
+        module,
+        running: !document.hidden,
+        manualPaused: false,
+        startedAt: performance.now(),
+        onChange: updateTimer,
+        interval: setInterval(() => {
+          if (activeClock?.running) checkpointClock();
+          updateTimer();
+        }, 1000),
+      };
+      activeTest = { handleKey };
+      save(module);
+      updateTimer();
+    }
+
+    function questionInput(container, question, answer, onAnswer) {
+      if (question.type === "short") {
+        const wrapper = appendTo(container, "div");
+        const label = appendTo(wrapper, "label", "short-label", "Resposta objetiva em 2 a 3 linhas");
+        label.htmlFor = "short-answer";
+        label.style.display = "block";
+        label.style.marginBlockEnd = ".35rem";
+        const textarea = appendTo(wrapper, "textarea");
+        textarea.id = label.htmlFor;
+        textarea.maxLength = question.maxChars ?? 600;
+        textarea.value = answer ?? "";
+        textarea.setAttribute("aria-describedby", "short-counter");
+        const counter = appendTo(wrapper, "p", "counter");
+        counter.id = "short-counter";
+        const updateCount = () => {
+          counter.textContent = `${textarea.value.length} / ${textarea.maxLength} carateres`;
+        };
+        textarea.addEventListener("input", () => {
+          updateCount();
+          onAnswer(textarea.value);
+        });
+        updateCount();
+        return;
+      }
+
+      const multiple = question.type === "multi";
+      const list = appendTo(container, "div", question.type === "tf" ? "option-list option-list--tf" : "option-list");
+      list.setAttribute("role", multiple ? "group" : "radiogroup");
+      list.setAttribute("aria-labelledby", "test-prompt");
+      const options = [...question.options].sort((a, b) => a.key.localeCompare(b.key));
+      for (const option of options) {
+        const label = appendTo(list, "label", `option ${multiple ? "option--multi" : "option--single"}`);
+        const input = appendTo(label, "input");
+        input.type = multiple ? "checkbox" : "radio";
+        input.name = "answer";
+        input.value = option.key;
+        input.checked = multiple ? Boolean(answer?.includes(option.key)) : answer === option.key;
+        const mark = appendTo(label, "span", "option-mark");
+        mark.setAttribute("aria-hidden", "true");
+        if (multiple) mark.append(icon("check"));
+        appendTo(label, "span", "option-letter", option.key);
+        appendTo(label, "span", "option-text", option.text);
+        input.addEventListener("change", () => {
+          const selected = [...list.querySelectorAll("input:checked")].map(item => item.value);
+          onAnswer(multiple ? selected : selected[0]);
+        });
+      }
+    }
+
+    /* Ecrã 3 — Revisão */
+    function showReview(module) {
+      const state = states.get(module.id);
+      if (!state.completedAt) return enter(module);
+      stopClock();
+      const result = score(module);
+      const view = el("div", "wrap review-wrap page");
+      pageHeader(view, `${payload.courseCode} · ${payload.themeLabel} · ${module.chapterRef} · Revisão`, module.title, module.slidesRange);
+
+      const summary = appendTo(view, "section", "panel review-summary");
+      summary.setAttribute("aria-label", "Resumo do resultado");
+      const scoreRow = appendTo(summary, "div", "score-row");
+      const scoreBox = appendTo(scoreRow, "div", "score");
+      appendTo(scoreBox, "span", "score-label", "Pontuação nas objetivas");
+      appendTo(scoreBox, "span", "score-value", percent(...result.objective));
+      appendTo(scoreBox, "span", "score-sub", `${result.objective[0]}/${result.objective[1]} certas`);
+      const ratio = values => values.join("/");
+      const breakdownEntries = [];
+      if (result.mcq[1] > 0) breakdownEntries.push(["Escolha múltipla", ratio(result.mcq)]);
+      if (result.tf[1] > 0) breakdownEntries.push(["Verdadeiro/Falso", ratio(result.tf)]);
+      if (result.multi[1] > 0) breakdownEntries.push(["Múltipla seleção", ratio(result.multi), "tudo-ou-nada"]);
+      if (result.short[1] > 0) breakdownEntries.push(["Respostas curtas", ratio(result.short), "respondidas"]);
+      breakdownEntries.push(["Tempo gasto", elapsedLabel(module)], ["Conclusão", dateLabel(state)]);
+      scoreRow.append(statList(breakdownEntries, "breakdown"));
+
+      const actionsBox = appendTo(summary, "div", "review-actions no-print");
+      const actions = appendTo(actionsBox, "div", "actions");
+      const copyStatus = el("p", "copy-status");
+      copyStatus.setAttribute("role", "status");
+      if (result.short[1] > 0) {
+        actions.append(button("Copiar respostas curtas para IA",
+          () => copyReport(makeReport(module, true), copyStatus), { variant: "primary", iconName: "copy" }));
+      }
+      actions.append(
+        button("Copiar relatório (Markdown)", () => copyReport(makeReport(module, false), copyStatus),
+          { variant: result.short[1] === 0 ? "primary" : "", iconName: "copy" }),
+        button("Imprimir revisão", () => window.print(), { iconName: "print" }),
+        button("Refazer", () => confirmReset(module), { iconName: "redo" }),
+        button(isHub() ? "Voltar ao índice" : "Voltar ao início", showIndex, { variant: "ghost", iconName: "back" }));
+      actionsBox.append(copyStatus);
+      addStorageNotice(actionsBox);
+
+      const section = appendTo(view, "section", "section");
+      const head = appendTo(section, "div", "section-head");
+      const heading = appendTo(head, "h2", "", "Revisão por pergunta");
+      heading.id = "review-heading";
+      section.setAttribute("aria-labelledby", heading.id);
+      const filters = appendTo(head, "div", "filters no-print");
+      filters.setAttribute("role", "group");
+      filters.setAttribute("aria-label", "Filtrar perguntas");
+      const list = appendTo(section, "div", "review-list");
+      const empty = appendTo(section, "p", "filter-empty", "");
+      empty.hidden = true;
+
+      const items = module.questions.map(question => {
+        const answer = state.answers[question.id];
+        const node = reviewItem(question, answer);
+        list.append(node);
+        return {
+          node,
+          incorrect: question.type !== "short" && !isCorrect(question, answer),
+          short: question.type === "short",
+        };
+      });
+      const filterDefs = [
+        ["all", "Todas", () => true, ""],
+        ["incorrect", "Incorretas", item => item.incorrect, "Não há perguntas objetivas incorretas. Excelente trabalho!"],
+      ];
+      if (result.short[1] > 0) {
+        filterDefs.push(["short", "Respostas curtas", item => item.short, "Este teste não tem perguntas de resposta curta."]);
+      }
+      const filterButtons = filterDefs.map(([id, label, test, emptyText]) => {
+        const count = items.filter(test).length;
+        const item = button(`${label} (${count})`, () => applyFilter(id));
+        item.dataset.filter = id;
+        item.dataset.empty = emptyText;
+        filters.append(item);
+        return item;
+      });
+      function applyFilter(id) {
+        const [, , test] = filterDefs.find(([key]) => key === id);
+        let visible = 0;
+        for (const item of items) {
+          item.node.hidden = !test(item);
+          if (!item.node.hidden) visible++;
+        }
+        for (const item of filterButtons) item.setAttribute("aria-pressed", String(item.dataset.filter === id));
+        const current = filterButtons.find(item => item.dataset.filter === id);
+        empty.textContent = current.dataset.empty;
+        empty.hidden = visible > 0;
+      }
+      applyFilter("all");
+      openView(view);
+    }
+
+    function questionStatus(question, answer) {
+      if (!isAnswered(question, answer)) return ["Não respondida", ""];
+      if (question.type === "short") return ["Rubrica IA", ""];
+      return isCorrect(question, answer) ? ["Correta", "correct"] : ["Incorreta", "incorrect"];
+    }
+
+    function optionStatus(question, key, answer) {
+      if (isSingleChoice(question)) {
+        const tags = [];
+        if (key === answer) tags.push("A tua escolha");
+        if (key === question.correct) tags.push("Correta");
+        return tags;
+      }
+      const selected = Boolean(answer?.includes(key));
+      if (question.correct.includes(key)) return [selected ? "Acertada" : "Faltou marcar"];
+      return [selected ? "Marcada a mais" : "Corretamente omitida"];
+    }
+
+    function reviewItem(question, answer) {
+      const answered = isAnswered(question, answer);
+      const isShort = question.type === "short";
+      const right = !isShort && isCorrect(question, answer);
+      const tone = isShort ? "short" : right ? "correct" : "incorrect";
+      const item = el("article", `panel review-item ${tone}`);
+      const head = appendTo(item, "div", "review-head");
+      const typeText = question.statements?.length ? `${question.typeLabel} · Afirmações` : question.typeLabel;
+      appendTo(head, "span", "qlabel", `Pergunta ${question.id} · ${typeText}`);
+      let status;
+      if (isShort) status = answered ? pill("Para correção por IA", "accent") : pill("Não respondida", "warn");
+      else if (!answered) status = pill("Não respondida", "err");
+      else status = right ? pill("Correta", "ok") : pill("Incorreta", "err");
+      head.append(status);
+
+      if (question.scenario) appendTo(item, "p", "scenario", question.scenario);
+      renderStatements(item, question.statements);
+      appendTo(item, "h3", "prompt", question.prompt);
+
+      if (isShort) {
+        const comparison = appendTo(item, "div", "comparison");
+        const mine = appendTo(comparison, "div");
+        appendTo(mine, "h4", "", "A tua resposta");
+        appendTo(mine, "p", answered ? "prose" : "empty", answered ? answer : "Sem resposta.");
+        const model = appendTo(comparison, "div", "model");
+        appendTo(model, "h4", "", "Resposta-modelo");
+        appendTo(model, "p", "prose", question.modelAnswer);
+        const criteria = appendTo(item, "div");
+        appendTo(criteria, "h4", "block-label", "Critérios de correção");
+        const rubric = appendTo(criteria, "ul", "rubric");
+        for (const criterion of question.rubric) appendTo(rubric, "li", "prose", criterion);
+      } else {
+        const options = appendTo(item, "ul", "ropts");
+        const single = isSingleChoice(question);
+        for (const option of [...question.options].sort((a, b) => a.key.localeCompare(b.key))) {
+          const isRight = single ? option.key === question.correct : question.correct.includes(option.key);
+          const chosen = single ? option.key === answer : Boolean(answer?.includes(option.key));
+          const cls = isRight ? (chosen || single ? "ok" : "missed") : chosen ? "err" : "";
+          const line = appendTo(options, "li", `ropt ${cls}`);
+          const main = appendTo(line, "div", "ropt-main");
+          appendTo(main, "strong", "option-letter", option.key);
+          const summary = appendTo(main, "div");
+          appendTo(summary, "span", "ropt-text prose", option.text);
+          const tags = optionStatus(question, option.key, answer);
+          if (tags.length) {
+            const box = appendTo(summary, "span", "ropt-tags");
+            for (const tag of tags) box.append(pill(tag, tagTone(tag, isRight), "tag"));
+          }
+          appendTo(line, "p", "ropt-feedback", question.optionFeedback[option.key]);
+        }
+      }
+      const explain = appendTo(item, "div", "explain");
+      appendTo(explain, "p", "block-label", "Explicação");
+      appendTo(explain, "p", "prose", question.explanation);
+      const refs = appendTo(item, "p", "refs");
+      appendTo(refs, "span", "", "Referências");
+      for (const ref of question.refs) appendTo(refs, "span", "chip", ref);
+      return item;
+    }
+
+    function tagTone(tag, isRight) {
+      if (tag === "Correta" || tag === "Acertada") return "ok";
+      if (tag === "A tua escolha") return isRight ? "ok" : "err";
+      if (tag === "Faltou marcar") return "warn";
+      if (tag === "Marcada a mais") return "err";
+      return "neutral";
+    }
+
+    /* Exportação */
+    function markdownText(text) {
+      return text.replace(/[\\`*_\[\]#<>~|]/g, "\\$&");
+    }
+
+    function markdownBlock(label, text) {
+      return `**${label}**\n\n` + text.split(/\r?\n/).map(line => `> ${markdownText(line)}`).join("\n");
+    }
+
+    function makeReport(module, shortOnly) {
+      const state = states.get(module.id);
+      const result = score(module);
+      const parts = [
+        `# ${shortOnly ? "Correção de respostas curtas" : "Relatório do teste"} · ${markdownText(module.title)}`,
+        `${markdownText(payload.courseCode)} · ${markdownText(payload.themeLabel)} · ${markdownText(module.slidesRange)}`,
+      ];
+      if (result.short[1] > 0) {
+        parts.push("Age como corretor rigoroso de Gestão das Organizações (GO, ISCA-UA). Nas respostas curtas, avalia cada critério da rubrica, identifica lacunas ou erros conceptuais e propõe uma versão otimizada em 3 linhas. Usa a resposta-modelo e os critérios como referência e aceita formulações conceptualmente equivalentes.");
+      }
+      if (!shortOnly) {
+        const summaryBits = [`**Objetivas** ${result.objective.join(" / ")}`];
+        if (result.mcq[1] > 0) summaryBits.push(`**Escolha múltipla** ${result.mcq.join(" / ")}`);
+        if (result.tf[1] > 0) summaryBits.push(`**Verdadeiro/Falso** ${result.tf.join(" / ")}`);
+        if (result.multi[1] > 0) summaryBits.push(`**Múltipla seleção (tudo-ou-nada)** ${result.multi.join(" / ")}`);
+        const metaBits = [];
+        if (result.short[1] > 0) metaBits.push(`**Respostas curtas respondidas** ${result.short.join(" / ")}`);
+        metaBits.push(`**Tempo** ${elapsedLabel(module)}`, `**Conclusão** ${dateLabel(state)}`);
+        parts.push(summaryBits.join(" · ") + "\n\n" + metaBits.join(" · "));
+      }
+      for (const question of module.questions) {
+        if (shortOnly && question.type !== "short") continue;
+        const answer = state.answers[question.id];
+        const status = questionStatus(question, answer)[0];
+        parts.push(`## Pergunta ${question.id} · ${question.typeLabel} · ${status}`);
+        if (question.scenario) parts.push(markdownBlock("Contexto", question.scenario));
+        if (question.statements?.length) {
+          const stmts = question.statements.map((stmt, i) => `${ROMAN[i] ?? i + 1}. ${markdownText(stmt)}`);
+          parts.push("**Afirmações**\n\n" + stmts.join("\n"));
+        }
+        parts.push(markdownBlock("Enunciado", question.prompt));
+        if (question.type === "short") {
+          parts.push(markdownBlock("Resposta do estudante", isAnswered(question, answer) ? answer : "Sem resposta."));
+          parts.push(markdownBlock("Resposta-modelo", question.modelAnswer));
+          const criteria = question.rubric.map(criterion => `- ${markdownText(criterion.replace(/\s+/g, " "))}`);
+          parts.push("**Critérios da rubrica**\n\n" + criteria.join("\n"));
+        } else {
+          const choice = Array.isArray(answer) ? answer.join(", ") : answer;
+          const correct = Array.isArray(question.correct) ? question.correct.join(", ") : question.correct;
+          parts.push(`**Resposta do estudante** ${choice || "Sem resposta."} · **Correta** ${correct}`);
+          const options = [...question.options].sort((a, b) => a.key.localeCompare(b.key)).map(option => {
+            const tags = optionStatus(question, option.key, answer);
+            const label = tags.length ? ` (${tags.join(", ")})` : "";
+            const text = `${option.text}${label}. ${question.optionFeedback[option.key]}`.replace(/\s+/g, " ");
+            return `- **${option.key}** ${markdownText(text)}`;
+          });
+          parts.push(options.join("\n"));
+        }
+        parts.push(markdownBlock("Explicação", question.explanation),
+          `**Referências** ${question.refs.map(markdownText).join(" · ")}`);
+      }
+      return parts.join("\n\n") + "\n";
+    }
+
+    async function copyReport(text, status) {
+      status.replaceChildren();
+      try {
+        await navigator.clipboard.writeText(text);
+        status.append(icon("check"), "Copiado para a área de transferência.");
+      } catch {
+        if (!status.isConnected) return;
+        copyOutput.value = text;
+        if (!copyDialog.open) copyDialog.showModal();
+        copyOutput.focus();
+        copyOutput.select();
+      }
+    }
+
+    function confirmReset(module) {
+      resetDialog.querySelector("form").onsubmit = event => {
+        if (event.submitter?.value !== "reset") return;
+        event.preventDefault();
+        resetDialog.close();
+        states.set(module.id, emptyState());
+        save(module);
+        enter(module);
+      };
+      resetDialog.showModal();
+    }
+
+    if (payload) {
+      document.title = `${payload.themeLabel} · ${payload.themeTitle} · ${payload.courseCode}`;
+      showIndex({ focus: false });
+    } else {
+      const view = el("div", "wrap narrow page");
+      pageHeader(view, "Motor de testes", "Testes de consolidação", "Gera o HTML com build_quiz.py para carregar os módulos.");
+      app.append(view);
+    }
+  </script>
+</body>
+</html>
