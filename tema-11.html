@@ -1,0 +1,1632 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#0f4c5c">
+  <title>Testes de consolidação</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --tint: #eef5f7;
+      --accent-soft: #e6f1f4;
+      --text: #16202a;
+      --text-2: #475569;
+      --text-3: #64748b;
+      --scenario: #334155;
+      --border: #d9e2ec;
+      --border-strong: #bcccdc;
+      --accent: #0f4c5c;
+      --accent-hover: #0b3a47;
+      --ok-bg: #edf7f1;
+      --ok-border: #9bd3b2;
+      --ok-text: #14532d;
+      --err-bg: #fdf2f2;
+      --err-border: #eeb4b4;
+      --err-text: #8b1e1e;
+      --warn-bg: #fff8e6;
+      --warn-border: #e6c677;
+      --warn-text: #854d0e;
+      --radius-sm: 8px;
+      --radius: 10px;
+      --radius-lg: 14px;
+      --shadow: 0 1px 2px rgb(15 35 50 / .04), 0 2px 6px rgb(15 35 50 / .04);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 400 1rem/1.5 var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, p, dl, dd, ul, ol { margin: 0; }
+    h1, h2, h3, h4 { font-weight: 650; letter-spacing: -.01em; }
+    h1 { font-size: clamp(1.6rem, 3.6vw, 2.15rem); line-height: 1.18; }
+    h2 { font-size: 1.12rem; line-height: 1.3; }
+    h3 { font-size: 1.02rem; line-height: 1.35; }
+    main { min-width: 0; overflow-wrap: anywhere; }
+    abbr[title] { text-decoration: none; cursor: help; }
+    .numeric, .num { font-variant-numeric: tabular-nums; }
+    .muted { color: var(--text-3); }
+    .prose { white-space: pre-wrap; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    .wrap { width: min(64rem, calc(100% - 2rem)); margin-inline: auto; }
+    .wrap.narrow { width: min(46rem, calc(100% - 2rem)); }
+    .wrap.review-wrap { width: min(52rem, calc(100% - 2rem)); }
+    .wrap.test-wrap { width: min(50rem, calc(100% - 2rem)); }
+    .page { padding-block: clamp(1.25rem, 4vw, 2.5rem) max(2.5rem, env(safe-area-inset-bottom)); }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: .74rem;
+      font-weight: 650;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+    .lede { color: var(--text-2); font-size: 1rem; margin-block-start: .35rem; }
+    .page-header h1 { margin-block-start: .3rem; }
+
+    .icon {
+      width: 1em;
+      height: 1em;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Botões */
+    button, textarea { font: inherit; color: inherit; }
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .4rem;
+      min-height: 2.375rem;
+      padding: .45rem .95rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      font-size: .9rem;
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color .12s, border-color .12s, color .12s;
+    }
+    button:hover { background: var(--surface-subtle); border-color: var(--accent); color: var(--accent); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
+    button.ghost { border-color: transparent; background: transparent; color: var(--text-2); }
+    button.ghost:hover { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+    button.compact { min-height: 2rem; padding: .3rem .7rem; font-size: .85rem; }
+    button:disabled, button:disabled:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border);
+      color: var(--text-3);
+      opacity: .7;
+      cursor: default;
+    }
+    button.primary:disabled { background: var(--border-strong); border-color: var(--border-strong); color: #fff; }
+    button:focus-visible, textarea:focus-visible, .option:has(input:focus-visible) {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    [tabindex="-1"]:focus:not(:focus-visible), h1[tabindex="-1"]:focus { outline: none; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    /* Pills e badges */
+    .pill, .badge, .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-2);
+      font-size: .76rem;
+      font-weight: 600;
+      line-height: 1.25;
+      padding: .18rem .6rem;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .badge { border-radius: 6px; background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+    .tone-accent { background: var(--accent-soft); border-color: #b9d6de; color: var(--accent); }
+    .tone-ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .tone-err { background: var(--err-bg); border-color: var(--err-border); color: var(--err-text); }
+    .tone-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .tone-neutral { background: var(--surface-subtle); border-color: var(--border); color: var(--text-2); }
+    .dot { width: .45rem; height: .45rem; border-radius: 50%; background: currentColor; flex: none; }
+
+    .notice {
+      margin-block-start: 1rem;
+      padding: .6rem .85rem;
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius-sm);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: .87rem;
+    }
+
+    /* Índice / hub */
+    .hub-header { margin-block-end: 1.25rem; }
+    .summary { padding: 1.1rem 1.25rem; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr); gap: 1rem 2rem; align-items: center; }
+    .summary-label { font-size: .8rem; font-weight: 600; color: var(--text-2); }
+    .summary-value { font-size: 1.05rem; font-weight: 650; margin-block: .1rem .5rem; }
+    .meter { height: 8px; border-radius: 999px; background: var(--accent-soft); overflow: hidden; }
+    .meter-fill { height: 100%; border-radius: inherit; background: var(--accent); transition: width .3s; }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+    .stats > div { padding-inline-start: .85rem; border-inline-start: 1px solid var(--border); }
+    .stats dt { font-size: .78rem; color: var(--text-3); }
+    .stats dd { font-size: 1.15rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .stats dd small { font-size: .78rem; font-weight: 500; color: var(--text-3); margin-inline-start: .3rem; }
+
+    .section { margin-block-start: 2rem; }
+    .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem 1rem; margin-block-end: .75rem; }
+    .section-head .legend { font-size: .78rem; color: var(--text-3); }
+    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+    .module-card { display: flex; flex-direction: column; gap: .5rem; padding: 1rem 1.1rem; transition: border-color .12s, box-shadow .12s; }
+    .module-card:hover { border-color: var(--border-strong); }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+    .module-card h3 { font-size: 1.02rem; }
+    .meta-line { display: flex; flex-wrap: wrap; gap: .15rem .5rem; color: var(--text-3); font-size: .83rem; font-variant-numeric: tabular-nums; }
+    .meta-line > span + span::before { content: "·"; margin-inline-end: .5rem; color: var(--border-strong); }
+    .module-desc { color: var(--text-2); font-size: .9rem; }
+    .card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-block-start: auto; padding-block-start: .6rem; border-top: 1px solid var(--border); }
+    .card-foot .note { font-size: .8rem; color: var(--text-3); font-variant-numeric: tabular-nums; }
+    .card-foot .actions { margin-inline-start: auto; }
+    .module-card--final { border-inline-start: 4px solid var(--accent); background: linear-gradient(90deg, #f6fafb, var(--surface) 55%); padding-inline-start: 1.25rem; }
+    .module-card--final h3 { font-size: 1.12rem; }
+
+    /* Introdução (módulo isolado) */
+    .intro-card { margin-block-start: 1.25rem; padding: 1.25rem; display: grid; gap: 1rem; }
+    .intro-card .stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+    .intro-card .stats dd { font-size: .98rem; }
+    .intro-card p { color: var(--text-2); font-size: .92rem; }
+
+    /* Execução do teste */
+    .testbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: rgb(255 255 255 / .96);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: saturate(1.4) blur(6px);
+    }
+    .testbar-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3.1rem; padding-block: .45rem; }
+    .testbar-left { display: flex; align-items: center; gap: .6rem; min-width: 0; flex: 1; }
+    .testbar-left button { padding-inline: .5rem .7rem; }
+    .testbar-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; font-weight: 650; }
+    .testbar-name .short { display: none; }
+    .testbar-counter { flex: none; color: var(--text-3); font-size: .82rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .testbar-right { display: flex; align-items: center; gap: .5rem; flex: none; }
+    button.timer {
+      min-height: 2rem;
+      padding: .25rem .65rem;
+      border-radius: 999px;
+      border-color: var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: .88rem;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      min-width: 5.4rem;
+    }
+    button.timer .icon { color: var(--text-3); font-size: .9em; }
+    button.timer:hover { border-color: var(--accent); color: var(--accent); background: var(--tint); }
+    button.timer.is-paused { border-style: dashed; color: var(--text-3); background: var(--surface); }
+    button.timer.is-over { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    button.timer.is-over .icon { color: var(--warn-text); }
+    .thin-progress { height: 3px; background: var(--accent-soft); }
+    .thin-progress-fill { height: 100%; background: var(--accent); transition: width .25s; }
+
+    .test-body { padding-block: .9rem max(2.25rem, env(safe-area-inset-bottom)); display: grid; gap: .75rem; }
+    .qnav { display: flex; flex-wrap: wrap; gap: .3rem; }
+    .qnav button {
+      position: relative;
+      width: 2.125rem;
+      min-height: 2rem;
+      height: 2rem;
+      padding: 0;
+      border-color: var(--border);
+      border-radius: 7px;
+      color: var(--text-2);
+      font-size: .82rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .qnav.dense { gap: .19rem; }
+    .qnav.dense button { width: 1.85rem; }
+    .qnav button[data-answered="true"] { background: var(--accent-soft); border-color: #b9d6de; color: var(--accent); }
+    .qnav button[aria-current="step"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .qnav button[data-flagged="true"]::after {
+      content: "";
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: .58rem;
+      height: .58rem;
+      border-radius: 50%;
+      background: #d99a0b;
+      box-shadow: 0 0 0 2px var(--bg);
+    }
+
+    .qcard { display: grid; }
+    .qcard-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .7rem 1.1rem .1rem; }
+    .qcard-type { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem .6rem; min-width: 0; }
+    .type-hint { font-size: .8rem; color: var(--text-3); }
+    button.flag { min-height: 1.85rem; padding: .2rem .6rem; border-color: transparent; background: transparent; color: var(--text-3); font-size: .8rem; font-weight: 600; }
+    button.flag:hover { background: var(--warn-bg); color: var(--warn-text); border-color: transparent; }
+    button.flag[aria-pressed="true"] { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    button.flag[aria-pressed="true"] .icon { fill: currentColor; }
+    .qcard-body { padding: .55rem 1.1rem 1rem; display: grid; gap: .7rem; }
+    .scenario { color: var(--scenario); font-size: .95rem; line-height: 1.55; white-space: pre-wrap; }
+    .statements {
+      list-style: none;
+      margin: 0;
+      padding: .75rem .95rem;
+      border: 1px solid var(--border);
+      border-inline-start: 3px solid var(--accent);
+      border-radius: var(--radius);
+      background: var(--surface-subtle);
+      display: grid;
+      gap: .55rem;
+    }
+    .statements li {
+      display: grid;
+      grid-template-columns: 1.85rem minmax(0, 1fr);
+      gap: .5rem;
+      align-items: baseline;
+      font-size: .95rem;
+      line-height: 1.48;
+      color: var(--text);
+    }
+    .stmt-num {
+      font-weight: 700;
+      font-size: .78rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 5px;
+      text-align: center;
+      padding: .1rem .2rem;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .03em;
+    }
+    .prompt { font-size: 1.08rem; font-weight: 650; line-height: 1.42; letter-spacing: 0; white-space: pre-wrap; }
+    .option-list { display: grid; gap: .45rem; margin-block-start: .1rem; }
+    .option-list--tf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+    .option-list--tf .option { align-items: center; padding-block: .78rem; }
+    .option {
+      position: relative;
+      display: grid;
+      grid-template-columns: auto auto minmax(0, 1fr);
+      align-items: start;
+      gap: .65rem;
+      padding: .62rem .9rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color .12s, background-color .12s;
+    }
+    .option:hover { border-color: var(--border-strong); background: var(--surface-subtle); }
+    .option:has(input:checked) { border-color: var(--accent); background: var(--tint); box-shadow: inset 0 0 0 1px var(--accent); }
+    .option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+    .option-mark {
+      display: grid;
+      place-items: center;
+      width: 1.1rem;
+      height: 1.1rem;
+      margin-block-start: .17rem;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: #fff;
+      transition: background-color .12s, border-color .12s;
+    }
+    .option--single .option-mark { border-radius: 50%; }
+    .option--multi .option-mark { border-radius: 4px; }
+    .option-mark .icon { width: .8rem; height: .8rem; stroke-width: 3; opacity: 0; }
+    .option:has(input:checked) .option-mark { border-color: var(--accent); background: var(--accent); }
+    .option--single:has(input:checked) .option-mark { box-shadow: inset 0 0 0 3px #fff; }
+    .option--multi:has(input:checked) .option-mark .icon { opacity: 1; }
+    .option-letter { min-width: 1rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.5; }
+    .option-text { font-size: .95rem; line-height: 1.5; white-space: pre-wrap; }
+
+    .short-label { font-size: .84rem; color: var(--text-2); font-weight: 600; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 6.5rem;
+      padding: .7rem .8rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+      font-size: .95rem;
+      line-height: 1.5;
+      resize: vertical;
+      transition: border-color .12s, box-shadow .12s;
+    }
+    textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgb(15 76 92 / .15); outline: none; }
+    textarea:focus-visible { outline: none; }
+    .counter { text-align: right; font-size: .78rem; color: var(--text-3); font-variant-numeric: tabular-nums; margin-block-start: .3rem; }
+
+    .qcard-foot { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .7rem 1.1rem; border-top: 1px solid var(--border); background: var(--surface-subtle); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+    .kbd-hint { color: var(--text-3); font-size: .76rem; display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; }
+    kbd {
+      display: inline-block;
+      min-width: 1.35rem;
+      padding: .05rem .35rem;
+      border: 1px solid var(--border);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      background: var(--surface);
+      color: var(--text-2);
+      font: 600 .72rem/1.4 var(--font);
+      text-align: center;
+    }
+
+    /* Diálogos */
+    dialog {
+      width: min(30rem, calc(100% - 2rem));
+      max-height: calc(100% - 2rem);
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 18px 50px rgb(15 35 50 / .18);
+    }
+    dialog::backdrop { background: rgb(22 32 42 / .4); }
+    .dialog-body { display: grid; gap: .85rem; padding: 1.35rem 1.4rem 1.2rem; }
+    .dialog-body p { color: var(--text-2); font-size: .92rem; }
+    .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin-block-start: .25rem; }
+    .finish-summary { list-style: none; padding: 0; display: grid; gap: .45rem; }
+    .finish-summary li { display: flex; gap: .55rem; align-items: flex-start; padding: .55rem .75rem; border: 1px solid; border-radius: var(--radius-sm); font-size: .9rem; }
+    .finish-summary li .icon { margin-block-start: .2rem; }
+    .finish-summary small { display: block; font-size: .8rem; opacity: .85; font-variant-numeric: tabular-nums; }
+    #copy-dialog { width: min(42rem, calc(100% - 2rem)); }
+    #copy-output { min-height: 14rem; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .82rem; }
+
+    /* Revisão */
+    .review-summary { margin-block-start: 1.25rem; padding: 1.2rem 1.3rem; display: grid; gap: 1.1rem; }
+    .score-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.1rem 1.75rem; align-items: center; }
+    .score { display: grid; gap: .1rem; padding-inline-end: 1.75rem; border-inline-end: 1px solid var(--border); }
+    .score-label { font-size: .78rem; color: var(--text-3); font-weight: 600; }
+    .score-value { font-size: 2.4rem; font-weight: 700; line-height: 1.05; color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+    .score-sub { font-size: .85rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+    .breakdown { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: .7rem 1rem; }
+    .breakdown dt { font-size: .76rem; color: var(--text-3); }
+    .breakdown dd { font-size: .95rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .breakdown dd small { display: block; font-size: .74rem; font-weight: 500; color: var(--text-3); }
+    .review-actions { padding-block-start: 1rem; border-top: 1px solid var(--border); display: grid; gap: .55rem; }
+    .copy-status { font-size: .85rem; color: var(--ok-text); display: inline-flex; align-items: center; gap: .35rem; }
+    .copy-status:empty { display: none; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .filters button { min-height: 2rem; padding: .25rem .75rem; border-radius: 999px; border-color: var(--border); font-size: .83rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+    .filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .filter-empty { padding: 1.5rem; text-align: center; color: var(--text-3); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); }
+    .review-list { display: grid; gap: .85rem; }
+    .review-item { padding: 1rem 1.2rem 1.1rem; display: grid; gap: .75rem; border-inline-start: 4px solid var(--border-strong); }
+    .review-item.correct { border-inline-start-color: #3f9b68; }
+    .review-item.incorrect { border-inline-start-color: #c95353; }
+    .review-item.short { border-inline-start-color: var(--accent); }
+    .review-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .75rem; }
+    .review-head .qlabel { font-size: .8rem; font-weight: 650; color: var(--text-2); font-variant-numeric: tabular-nums; }
+    .review-item .prompt { font-size: 1.02rem; }
+    .ropts { list-style: none; padding: 0; display: grid; gap: .4rem; }
+    .ropt { padding: .55rem .8rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    .ropt.ok { background: var(--ok-bg); border-color: var(--ok-border); }
+    .ropt.missed { background: var(--ok-bg); border-color: var(--ok-border); border-style: dashed; }
+    .ropt.err { background: var(--err-bg); border-color: var(--err-border); }
+    .ropt-main { display: grid; grid-template-columns: 1.35rem minmax(0, 1fr); gap: .5rem; }
+    .ropt-main .option-letter { color: var(--text-2); }
+    .ropt.ok .option-letter, .ropt.missed .option-letter { color: var(--ok-text); }
+    .ropt.err .option-letter { color: var(--err-text); }
+    .ropt-text { font-size: .93rem; }
+    .ropt-tags { display: inline-flex; flex-wrap: wrap; gap: .3rem; margin-inline-start: .4rem; vertical-align: .08em; }
+    .ropt-tags .tag { font-size: .7rem; padding: .08rem .48rem; }
+    .ropt-feedback { margin: .3rem 0 0 1.85rem; font-size: .85rem; color: var(--text-2); line-height: 1.5; white-space: pre-wrap; }
+    .comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+    .comparison > div { padding: .75rem .85rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-subtle); }
+    .comparison > div.model { background: var(--ok-bg); border-color: var(--ok-border); }
+    .comparison h4, .block-label { font-size: .74rem; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); margin-block-end: .3rem; }
+    .comparison p { font-size: .93rem; }
+    .comparison .empty { color: var(--text-3); font-style: italic; }
+    .rubric { padding-inline-start: 1.2rem; display: grid; gap: .25rem; font-size: .92rem; }
+    .rubric li::marker { color: var(--accent); }
+    .explain { padding: .75rem .9rem; border-radius: var(--radius); background: var(--tint); font-size: .93rem; }
+    .explain .block-label { color: var(--accent); }
+    .refs { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .4rem; font-size: .8rem; color: var(--text-3); }
+    .refs .chip { padding: .1rem .5rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-subtle); color: var(--text-2); }
+
+    @media (max-width: 44rem) {
+      .summary { grid-template-columns: 1fr; }
+      .score-row { grid-template-columns: 1fr; }
+      .score { padding: 0 0 .9rem; border: 0; border-bottom: 1px solid var(--border); }
+    }
+    @media (max-width: 40rem) {
+      .wrap, .wrap.narrow, .wrap.review-wrap, .wrap.test-wrap { width: min(100%, calc(100% - 1.25rem)); }
+      .cards, .comparison { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .stats > div:last-child { grid-column: 1 / -1; }
+      .testbar-name .full { display: none; }
+      .testbar-name .short { display: inline; }
+      .testbar-row { gap: .5rem; }
+      .testbar-left { gap: .4rem; }
+      .kbd-hint { display: none !important; }
+      .qnav {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 4px 2px 2px;
+        gap: .32rem;
+      }
+      .qnav::-webkit-scrollbar { display: none; }
+      .qnav button, .qnav.dense button { flex: none; width: 2.35rem; height: 2.25rem; min-height: 2.25rem; }
+      .qcard-head, .qcard-body, .qcard-foot { padding-inline: .85rem; }
+      .qcard-body { gap: .6rem; }
+      .prompt { font-size: 1.03rem; }
+      .option { min-height: 2.85rem; padding: .68rem .8rem; gap: .55rem; }
+      .statements { padding: .65rem .75rem; gap: .5rem; }
+      .statements li { grid-template-columns: 1.7rem minmax(0, 1fr); gap: .45rem; font-size: .92rem; }
+      .card-foot .actions { margin-inline-start: 0; }
+      .flag-text { display: none; }
+    }
+    @media (max-width: 26rem) {
+      .testbar-counter { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+    @media print {
+      @page { margin: 15mm; }
+      body { background: #fff; color: #000; font-size: 10pt; line-height: 1.4; }
+      .no-print, dialog, .testbar, .filters, .filter-empty, .notice { display: none !important; }
+      .wrap, .wrap.review-wrap { width: auto; max-width: none; }
+      .page { padding: 0; }
+      .panel { box-shadow: none; border-color: #999; border-radius: 4px; background: #fff; }
+      .eyebrow, .lede, .muted, .score-label, .breakdown dt, .review-head .qlabel, .block-label, .comparison h4, .refs, .ropt-feedback, .scenario { color: #333 !important; }
+      .score-value, .option-letter { color: #000 !important; }
+      .review-summary { margin-block-start: .6rem; padding: .6rem .8rem; }
+      .review-actions { display: none; }
+      .section { margin-block-start: .8rem; }
+      h1 { font-size: 18pt; }
+      .score-value { font-size: 20pt; }
+      .review-list { display: block; }
+      .review-item { display: block; margin-block-end: .55rem; padding: .5rem .7rem; border-inline-start-width: 3px; break-inside: avoid; }
+      .review-item > * + * { margin-block-start: .4rem; }
+      .review-item.correct { border-inline-start: 3px solid #000; }
+      .review-item.incorrect { border-inline-start: 3px dashed #000; }
+      .review-item.short { border-inline-start: 3px double #000; }
+      .review-head, .prompt, .scenario { break-after: avoid; }
+      .ropt, .comparison > div, .explain { break-inside: avoid; }
+      .ropt, .ropt.ok, .ropt.missed, .ropt.err, .comparison > div, .comparison > div.model, .explain, .refs .chip, .statements, .stmt-num { background: #fff !important; }
+      .statements { border-color: #999; border-inline-start: 2.5px solid #000; break-inside: avoid; }
+      .stmt-num { color: #000 !important; border: 1px solid #666; }
+      .ropt { border-color: #bbb; padding: .3rem .5rem; }
+      .ropt.ok, .ropt.missed { border: 1.5px solid #000; }
+      .ropt.err { border: 1.5px dashed #000; }
+      .pill, .tag, .badge { background: #fff !important; color: #000 !important; border-color: #666 !important; }
+      .comparison { gap: .4rem; }
+    }
+  </style>
+</head>
+<body>
+  <main id="app"></main>
+  <noscript>Ativa o JavaScript para abrir o teste.</noscript>
+
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <form class="dialog-body" method="dialog">
+      <h2 id="reset-title">Refazer este teste?</h2>
+      <p>As respostas, as marcações e o tempo guardados para este módulo serão apagados e o teste recomeça do início.</p>
+      <div class="dialog-actions">
+        <button value="cancel" autofocus>Cancelar</button>
+        <button value="reset" class="primary">Sim, refazer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="finish-dialog" aria-labelledby="finish-title" aria-describedby="finish-summary">
+    <form class="dialog-body" method="dialog">
+      <h2 id="finish-title">Terminar o teste?</h2>
+      <ul id="finish-summary" class="finish-summary"></ul>
+      <p>Ao terminar, vês a correção e as explicações. As respostas deixam de poder ser alteradas.</p>
+      <div class="dialog-actions">
+        <button value="continue" autofocus>Continuar teste</button>
+        <button value="finish" class="primary">Terminar e ver revisão</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="copy-dialog" aria-labelledby="copy-title">
+    <form class="dialog-body" method="dialog">
+      <h2 id="copy-title">Copiar Markdown</h2>
+      <p>O navegador não permitiu copiar automaticamente. Seleciona o texto e copia-o com o comando de copiar do teu dispositivo.</p>
+      <textarea id="copy-output" readonly aria-label="Relatório em Markdown"></textarea>
+      <div class="dialog-actions">
+        <button class="primary">Fechar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="application/json" id="quiz-payload">{"themeId":"go-tema-11","courseCode":"GO · ISCA-UA","themeLabel":"Tema 11","themeTitle":"Controlo","subtitle":"Caderno de consolidação por capítulo e teste final integrador (T2)","storageKey":"go_t11_quiz_hub_v1","modules":[{"id":"11.1","kind":"mini","chapterRef":"Cap. 1","title":"O elo final e o ciclo das três fases","slidesRange":"Slides 4–14","timeLimitMinutes":10,"description":"Definição de controlo e cadeia funcional da gestão; três razões da sua importância; fases de medir, comparar e agir; fontes de informação; tolerâncias; ação corretiva imediata vs. permanente e revisão de padrões.","questions":[{"id":1,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Uma empresa de catering define turnos e motiva a equipa, mas nunca estabelece metas mensais de desperdício alimentar nem padrões de custo por refeição.","prompt":"À luz da cadeia funcional da gestão (Slide 5), porque falha o controlo nesta empresa?","options":[{"key":"A","text":"O controlo substitui o planeamento e dispensa metas prévias."},{"key":"B","text":"Sem metas e padrões do planeamento, não existe referência para comparar."},{"key":"C","text":"O controlo precede o planeamento e depende apenas da motivação."},{"key":"D","text":"A função de organização elimina a necessidade de avaliar resultados."}],"correct":"B","optionFeedback":{"A":"Incorreta. O controlo não substitui o planeamento; fecha o ciclo iniciado por ele.","B":"Correta. O controlo é o elo final da cadeia funcional e compara o desempenho real com padrões nascidos no planeamento.","C":"Incorreta. O controlo surge no final da cadeia funcional, após planeamento, organização e direção.","D":"Incorreta. Estruturar tarefas e pessoas não garante por si só o cumprimento das metas."},"explanation":"O controlo é o elo final na cadeia funcional da gestão (Planeamento, Organização, Direção e Controlo) e pressupõe a existência prévia de padrões. Sem metas e objetivos estabelecidos no planeamento, não há base objetiva para medir e comparar resultados.","refs":["Slides 4–6","Robbins Cap. 18.1"]},{"id":2,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"A função de controlo obriga o gestor a intervir e corrigir todos os desvios detetados face ao padrão, por mais pequenos que sejam.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"B","optionFeedback":{"A":"Incorreta. Intervir em pequenas flutuações desperdiça recursos e desestabiliza processos sob controlo.","B":"Correta. O controlo visa corrigir apenas desvios significativos que ultrapassem os níveis de tolerância definidos."},"explanation":"O Slide 4 define controlo como monitorizar atividades para garantir o cumprimento do planeado, comparando e corrigindo quaisquer desvios significativos. Quando a variação permanece dentro da faixa aceitável (Slide 10), a decisão correta é não fazer nada.","refs":["Slides 4, 10 e 12","Robbins Cap. 18.2"]},{"id":3,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"Quais são as três razões que explicam a importância do controlo segundo os slides oficiais?","options":[{"key":"A","text":"Avaliar o cumprimento de metas, capacitar os funcionários e proteger a organização e os ativos."},{"key":"B","text":"Substituir a liderança formal, reduzir salários e eliminar reuniões periódicas."},{"key":"C","text":"Recrutar novos quadros, desenhar o organigrama e definir a missão empresarial."},{"key":"D","text":"Aumentar a burocracia interna, centralizar decisões e vigiar o tempo livre."}],"correct":"A","optionFeedback":{"A":"Correta. São literalmente os três pilares da importância do controlo destacados nos Slides 5 e 26.","B":"Incorreta. O controlo complementa a direção e potencia o desempenho; não serve para cortar salários nem substituir líderes.","C":"Incorreta. Recrutamento e organigrama pertencem à organização; definir a missão pertence ao planeamento.","D":"Incorreta. Controlo eficaz gera informação fiável para delegar, não burocracia excessiva."},"explanation":"Os Slides 5 e 26 resumem a importância do controlo em três pontos: é a única forma de saber se as metas estão a ser cumpridas (e porquê), capacita os funcionários através de feedback e informação, e protege a organização e os seus ativos.","refs":["Slides 5 e 26","Robbins Cap. 18.1"]},{"id":4,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considera as seguintes afirmações sobre as cinco fontes de informação usadas na fase de medição (Slide 8):","statements":["A observação pessoal oferece conhecimento direto e não filtrado, mas consome tempo e sofre de enviesamentos percetivos.","Os relatórios estatísticos captam com rigor todos os fatores qualitativos e emocionais das equipas.","Os relatórios escritos são mais abrangentes e fáceis de arquivar, mas mais lentos a preparar do que os orais."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e II são verdadeiras."},{"key":"B","text":"Apenas II e III são verdadeiras."},{"key":"C","text":"Apenas I e III são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"C","optionFeedback":{"A":"Incorreta. A afirmação II é falsa porque os relatórios estatísticos ignoram frequentemente fatores qualitativos relevantes.","B":"Incorreta. A afirmação I é verdadeira e a afirmação II é falsa.","C":"Correta. I e III sintetizam corretamente vantagens e limites da observação pessoal e dos relatórios escritos.","D":"Incorreta. Os relatórios estatísticos mostram bem tendências numéricas, mas têm cobertura limitada a poucos indicadores."},"explanation":"O Slide 8 e Robbins Cap. 18.2 identificam cinco fontes de informação: observação pessoal, relatórios estatísticos, relatórios orais, relatórios escritos e programas informáticos de automonitorização. Combinar várias fontes compensa os limites individuais de cada uma, como a cegueira qualitativa dos números isolados.","refs":["Slide 8","Robbins Cap. 18.2"]},{"id":5,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considera as seguintes afirmações sobre «o que medir» na fase 1 do controlo (Slides 8–9):","statements":["O que é medido é provavelmente mais crítico para o processo de controlo do que como é medido.","Tempo gasto, quantidade de produção, custos e comportamento desejado são exemplos literais do que medir.","Quando não existem indicadores puramente quantitativos, o gestor deve abdicar de qualquer padrão de controlo."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e III são verdadeiras."},{"key":"B","text":"Apenas II e III são verdadeiras."},{"key":"C","text":"I, II e III são verdadeiras."},{"key":"D","text":"Apenas I e II são verdadeiras."}],"correct":"D","optionFeedback":{"A":"Incorreta. A afirmação III é falsa: medidas subjetivas bem definidas são preferíveis a abdicar do controlo.","B":"Incorreta. A afirmação I é verdadeira e a afirmação III é falsa.","C":"Incorreta. A falta de métricas numéricas perfeitas não justifica eliminar padrões de controlo.","D":"Correta. I e II refletem literalmente os Slides 8 e 9; III contraria o princípio de usar medidas subjetivas quando necessário."},"explanation":"O Slide 8 destaca que selecionar critérios errados compromete todo o controlo e impede outputs úteis, enquanto o Slide 9 enumera quatro eixos do que medir (tempo, quantidade, custos e comportamento desejado). Na ausência de métricas numéricas exatas, medidas subjetivas continuam a ser preferíveis a nenhum padrão.","refs":["Slides 8–9","Robbins Cap. 18.2"]},{"id":6,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Uma linha de engarrafamento opera com padrão de 500 garrafas por hora e tolerância de −4%. Num turno normal, a produção medida foi de 485 garrafas por hora.","prompt":"Segundo a fase de comparação e o fluxograma de decisão (Slides 7, 10 e 12), o que deve fazer o gestor?","options":[{"key":"A","text":"Não fazer nada, pois 485 garrafas/hora está dentro do mínimo aceitável de 480."},{"key":"B","text":"Rever imediatamente o padrão para 450 garrafas/hora."},{"key":"C","text":"Parar a linha e substituir todos os operadores do turno."},{"key":"D","text":"Aplicar uma ação corretiva permanente porque houve desvio de 15 garrafas."}],"correct":"A","optionFeedback":{"A":"Correta. Uma tolerância de −4% sobre 500 corresponde a −20 garrafas, fixando o limite inferior aceitável em 480 garrafas/hora.","B":"Incorreta. Não há justificação para baixar o padrão quando o resultado está dentro da tolerância prevista.","C":"Incorreta. Intervenções drásticas perante variações aceitáveis violam o princípio do nível de tolerância.","D":"Incorreta. O desvio de −15 garrafas (−3%) é inferior ao desvio máximo tolerado de −20 garrafas (−4%)."},"explanation":"Aplicando a lógica dos níveis de tolerância (Slides 10–11), 4% de 500 garrafas equivale a 20 garrafas, pelo que o limite inferior aceitável é 480 garrafas/hora. Como 485 está dentro da faixa aceitável, o fluxograma de decisão (Slide 7) indica «Não fazer nada».","refs":["Slides 7, 10–12","Teixeira (2017)"]},{"id":7,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Na fase de comparação, desvios expressivos por excesso acima do limite superior aceitável podem igualmente exigir atenção e intervenção de gestão.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"A","optionFeedback":{"A":"Correta. Tanto a subvariação como a sobrevariação fora da faixa aceitável exigem análise, por exemplo para evitar ruturas de stock ou falhas de especificação.","B":"Incorreta. Desvios muito acima do padrão podem indicar metas mal calibradas, peças fora de medida ou risco de esgotar inventário."},"explanation":"O gráfico do Slide 10 define uma faixa de variação aceitável delimitada por limite inferior e limite superior. Desvios acima do limite superior podem rejeitar uma peça por excesso de diâmetro ou sinalizar picos de procura que provocam ruturas se não forem geridos.","refs":["Slides 10–11","Robbins Cap. 18.2"]},{"id":8,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Numa padaria industrial, os fornos saem da temperatura padrão todas as semanas; o chefe ajusta manualmente o termóstato em cada turno, mas nunca manda inspecionar o sensor avariado.","prompt":"Como se caracteriza a atuação deste chefe segundo o Slide 13?","options":[{"key":"A","text":"Ação corretiva permanente, pois repõe a temperatura em todos os turnos."},{"key":"B","text":"Revisão de padrões, pois aceita uma temperatura mais baixa."},{"key":"C","text":"Ação corretiva imediata repetida, sem ação corretiva permanente sobre a causa."},{"key":"D","text":"Opção de não fazer nada, dado que o problema é recorrente."}],"correct":"C","optionFeedback":{"A":"Incorreta. A ação corretiva permanente investiga como e porquê o desvio ocorreu para eliminar a sua fonte.","B":"Incorreta. O chefe não alterou o padrão de temperatura; apenas corrigiu o sintoma no momento.","C":"Correta. Ajustar o termóstato resolve o desvio na hora (ação imediata), mas deixa intacto o sensor defeituoso (causa raiz).","D":"Incorreta. O chefe intervém todas as semanas, embora de forma meramente paliativa."},"explanation":"O Slide 13 distingue ação corretiva imediata (repõe o desempenho de imediato) de ação corretiva permanente (examina como e por que razão o desempenho falhou antes de corrigir a fonte do desvio). Gestores eficazes atacam a causa raiz sempre que o benefício justifica o esforço.","refs":["Slide 13","Robbins Cap. 18.2"]},{"id":9,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre o fluxograma de decisão do controlo e a revisão de padrões (Slides 7, 12 e 14), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"Sempre que o desempenho fica abaixo da meta, a primeira medida obrigatória é baixar o padrão."},{"key":"B","text":"Se a variação não for aceitável e o padrão for considerado irreal, a ação adequada é rever o padrão."},{"key":"C","text":"A revisão de padrões só existe para reduzir metas demasiado exigentes, nunca para as elevar."},{"key":"D","text":"Baixar um padrão exige cautela, dada a tendência humana natural para culpar a meta pelo mau desempenho."},{"key":"E","text":"Quando o padrão está a ser atingido, o fluxograma exige identificar a causa da variação antes de continuar."}],"correct":["B","D"],"optionFeedback":{"A":"Incorreta. Primeiro verifica-se se o padrão é aceitável; sendo realista, corrige-se o desempenho, não a meta.","B":"Correta. No fluxograma do Slide 7, responder «Não» a «O padrão é aceitável?» conduz diretamente a «Rever o padrão».","C":"Incorreta. O Slide 14 refere explicitamente reajustar para cima quando o desempenho supera constantemente uma meta demasiado fácil.","D":"Correta. O Slide 14 alerta que há tendência natural para culpar a meta, exigindo análise rigorosa antes de a baixar.","E":"Incorreta. Se o padrão está a ser atingido, o fluxograma leva diretamente a «Não fazer nada»."},"explanation":"No fluxograma de decisão (Slides 7 e 12), só se revê o padrão quando o desvio fora de tolerância resulta de uma meta irreal. O Slide 14 sublinha tanto a necessidade de subir metas demasiado fáceis como a cautela redobrada antes de baixar metas exigentes.","refs":["Slides 7, 12 e 14","Robbins Cap. 18.2"]},{"id":10,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre os fundamentos da medição e da comparação no processo de controlo (Slides 4–11), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"Os três verbos centrais do controlo são monitorizar, comparar e aplicar medidas corretivas."},{"key":"B","text":"Os programas informáticos de automonitorização não constam entre as fontes de informação da fase de medição."},{"key":"C","text":"Mesmo quando uma atividade não permite medições objetivas exatas, medidas subjetivas são preferíveis a nenhum padrão."},{"key":"D","text":"Um desvio global positivo nas vendas totais garante que todas as linhas de produto estão dentro da tolerância."},{"key":"E","text":"Tempo gasto, quantidade produzida, custos e comportamento desejado são exemplos do que medir."}],"correct":["A","C","E"],"optionFeedback":{"A":"Correta. Reproduz literalmente a definição de controlo apresentada no Slide 4.","B":"Incorreta. Os programas informáticos de automonitorização são uma das cinco fontes listadas no Slide 8.","C":"Correta. Segundo Robbins Cap. 18.2, abdicar de padrões quando há subjetividade elimina a possibilidade de controlar.","D":"Incorreta. Médias e totais agregados podem mascarar desvios graves por defeito e por excesso em linhas específicas.","E":"Correta. Correspondem exatamente aos quatro exemplos do que medir enunciados no Slide 9."},"explanation":"O controlo articula monitorizar, comparar e corrigir desvios significativos (Slide 4), apoiando-se em cinco fontes de medição (Slide 8) e quatro grandes eixos do que medir (Slide 9). A análise rigorosa exige olhar além das médias globais e recorrer a medidas subjetivas quando não existem métricas quantitativas perfeitas.","refs":["Slides 4, 8–11","Robbins Cap. 18.2"]}]},{"id":"11.2","kind":"mini","chapterRef":"Cap. 2","title":"Medir a organização e conduzir as pessoas","slidesRange":"Slide 15 · Robbins Cap. 18.3","timeLimitMinutes":10,"description":"Desempenho organizacional: produtividade, eficácia e rankings da indústria; controlo do desempenho dos trabalhadores: feedback eficaz, problemas disciplinares, ação disciplinar progressiva e gestão de colaboradores desafiantes.","questions":[{"id":1,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"Quais são as três grandes medidas de desempenho organizacional apresentadas no Slide 15?","options":[{"key":"A","text":"Orçamentos, gráficos de Gantt e redes PERT."},{"key":"B","text":"Produtividade, eficácia e rankings da indústria."},{"key":"C","text":"Liquidez, alavancagem e cobertura de juros."},{"key":"D","text":"Observação pessoal, relatórios escritos e automonitorização."}],"correct":"B","optionFeedback":{"A":"Incorreta. Essas são técnicas para alocar recursos (Slide 18), não as três medidas globais de desempenho.","B":"Correta. O Slide 15 lista exatamente produtividade, eficácia e rankings da indústria como medidas do desempenho organizacional.","C":"Incorreta. Trata-se de rácios financeiros específicos de ferramentas de controlo (Slide 17 / Cap. 18.4).","D":"Incorreta. São fontes de informação usadas na fase de medição (Slide 8)."},"explanation":"O desempenho organizacional corresponde aos resultados acumulados de todas as atividades da empresa. O Slide 15 e Robbins Cap. 18.3 sintetizam a sua avaliação em três medidas principais: produtividade, eficácia organizacional e rankings da indústria e da empresa.","refs":["Slide 15","Robbins Cap. 18.3"]},{"id":2,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Uma fábrica de aparelhos de fax reduz os custos unitários para metade e atinge recordes de peças por hora, mas quase nenhum cliente compra o produto por estar obsoleto.","prompt":"Como se avalia o desempenho desta fábrica face às medidas do Cap. 2?","options":[{"key":"A","text":"Elevada eficácia organizacional e baixa produtividade técnica."},{"key":"B","text":"Elevada eficácia e elevada produtividade simultaneamente."},{"key":"C","text":"Baixa produtividade e ausência total de custos fixos."},{"key":"D","text":"Elevada produtividade/eficiência técnica, mas baixa eficácia organizacional."}],"correct":"D","optionFeedback":{"A":"Incorreta. A situação descreve o oposto: excelente rácio outputs/inputs, mas metas desajustadas do mercado.","B":"Incorreta. Cumprir uma meta irrelevante para o mercado não constitui elevada eficácia organizacional.","C":"Incorreta. Reduzir custos por unidade e acelerar a produção aumenta a produtividade técnica.","D":"Correta. A produtividade mede o rácio outputs/inputs, mas a eficácia avalia quão adequadas são as metas escolhidas e o seu cumprimento."},"explanation":"A produtividade mede a quantidade de bens ou serviços produzidos dividida pelos recursos consumidos (Outputs / Inputs), enquanto a eficácia organizacional avalia a adequação das metas escolhidas e o grau em que são atingidas. Produzir eficientemente algo sem procura traduz elevada eficiência com fraca eficácia.","refs":["Slide 15","Robbins Cap. 18.3"]},{"id":3,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Num mercado altamente competitivo, aumentar a produtividade reduzindo custos e recursos (inputs) costuma ser mais sustentável do que aumentar os preços de venda.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"A","optionFeedback":{"A":"Correta. Subir preços em mercados concorrenciais afasta clientes, pelo que melhorar a eficiência operacional e baixar inputs é a via mais duradoura.","B":"Incorreta. Embora aumentar preços suba teoricamente o numerador da receita, a pressão competitiva penaliza normalmente o volume de vendas."},"explanation":"Como a produtividade relaciona receita/outputs com custos/inputs, existem duas vias matemáticas para a elevar: aumentar o numerador (preços ou volume) ou reduzir o denominador (custos de aquisição e transformação). Sob forte concorrência, reduzir inputs através de eficiência operacional é geralmente mais sustentável.","refs":["Slide 15","Robbins Cap. 18.3"]},{"id":4,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considera as seguintes afirmações sobre medidas de desempenho organizacional e rankings da indústria:","statements":["A produtividade traduz-se no rácio entre bens ou serviços produzidos (outputs) e recursos necessários para os gerar (inputs).","Os rankings da indústria permitem comparar a posição relativa da empresa face a pares usando critérios definidos por entidades independentes.","Todos os rankings económicos utilizam exatamente o mesmo indicador financeiro único."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e II são verdadeiras."},{"key":"B","text":"Apenas I e III são verdadeiras."},{"key":"C","text":"Apenas II e III são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"A","optionFeedback":{"A":"Correta. I define produtividade e II caracteriza o valor comparativo dos rankings da indústria; III é falsa porque cada ranking usa critérios próprios.","B":"Incorreta. A afirmação II é verdadeira e a afirmação III é falsa.","C":"Incorreta. A afirmação I é verdadeira e a afirmação III é falsa.","D":"Incorreta. Rankings distintos avaliam dimensões diferentes, como receitas, satisfação de clientes, qualidade industrial ou ambiente de trabalho."},"explanation":"A produtividade mede Outputs / Inputs, enquanto os rankings publicados por entidades como Fortune, Forbes, IndustryWeek, INC. ou ACSI oferecem um espelho comparativo baseado em critérios específicos distintos (finanças, cultura laboral, fábricas ou satisfação de consumidores).","refs":["Slide 15","Robbins Cap. 18.3"]},{"id":5,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considera as seguintes afirmações sobre os princípios do feedback eficaz de desempenho (Robbins Cap. 18.3):","statements":["O feedback deve focar comportamentos específicos e mensuráveis, mantendo-se impessoal e descritivo.","Deve ser realista, incidindo sobre aspetos que o destinatário tem efetivamente capacidade de alterar.","Deve evitar que o colaborador reformule o que compreendeu, para não prolongar a reunião."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e III são verdadeiras."},{"key":"B","text":"Apenas II e III são verdadeiras."},{"key":"C","text":"Apenas I e II são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"C","optionFeedback":{"A":"Incorreta. A afirmação III é falsa porque pedir ao colaborador que reformule o que entendeu garante compreensão mútua.","B":"Incorreta. A afirmação I é verdadeira e a afirmação III é falsa.","C":"Correta. I e II refletem princípios nucleares do feedback eficaz; III contraria o princípio de garantir compreensão.","D":"Incorreta. Confirmar a compreensão através da reformulação do destinatário é um dos sete princípios essenciais."},"explanation":"Para corrigir desvios sem gerar ressentimento, o feedback de desempenho deve seguir sete princípios: focar comportamentos específicos, ser realista, manter-se impessoal, orientar-se para metas, ser atempado, garantir compreensão (pedindo reformulação) e alinhar linguagem verbal e não verbal.","refs":["Slide 15","Robbins Cap. 18.3"]},{"id":6,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Uma chefe de contabilidade nunca comenta erros durante o ano, mas na reunião anual diz a um técnico: «És preguiçoso e tens uma atitude deplorável».","prompt":"Que princípios fundamentais do feedback eficaz foram violados nesta abordagem?","options":[{"key":"A","text":"Apenas a falta de registo estatístico mensal."},{"key":"B","text":"Oportunidade (atempado), especificidade comportamental e caráter impessoal."},{"key":"C","text":"Excesso de reforço positivo e delegação prematura."},{"key":"D","text":"Apenas a ausência de aviso escrito final."}],"correct":"B","optionFeedback":{"A":"Incorreta. O problema central reside no modo tardio, vago e pessoal como o feedback foi entregue.","B":"Correta. Adiar um ano viola a oportunidade; usar rótulos como «preguiçoso» viola a especificidade e a impessoalidade.","C":"Incorreta. Não houve reforço positivo, mas sim um ataque pessoal tardio.","D":"Incorreta. A questão descreve uma conversa de feedback mal conduzida, não o penúltimo degrau disciplinar."},"explanation":"O feedback eficaz atua próximo do acontecimento e descreve comportamentos observáveis ligados à tarefa, nunca atacando o caráter com rótulos vagos. Despejar críticas acumuladas sob a forma de ataques pessoais desencadeia defensividade e compromete a melhoria do desempenho.","refs":["Slide 15","Robbins Cap. 18.3"]},{"id":7,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"O princípio da ação disciplinar progressiva recomenda aplicar logo a sanção mais severa na primeira falta leve para dissuadir reincidências.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"B","optionFeedback":{"A":"Incorreta. Sanções desproporcionadas na primeira falta leve contrariam a lógica progressiva e fragilizam a posição jurídica da empresa.","B":"Correta. A disciplina progressiva aplica a penalização mínima adequada à infração, escalando apenas em caso de reincidência ou gravidade extrema."},"explanation":"A ação disciplinar progressiva visa corrigir comportamentos com a penalização mínima proporcional à falta, seguindo cinco degraus documentados: aviso oral, aviso escrito inicial, aviso escrito final, revisão contratual/suspensão e despedimento. Essa proporcionalidade reforça a justiça organizacional e a defesa em litígios.","refs":["Robbins Cap. 18.3"]},{"id":8,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Um supervisor de logística lida com um colega cronicamente agressivo e defensivo que responde com ironia em todas as reuniões presenciais.","prompt":"Segundo as táticas para gerir colaboradores desafiantes (Cap. 18 / Dossier), qual medida é recomendada?","options":[{"key":"A","text":"Responder no mesmo tom agressivo para afirmar autoridade perante a equipa."},{"key":"B","text":"Ignorar permanentemente o comportamento e evitar qualquer contacto escrito."},{"key":"C","text":"Criticar continuamente o colega em público sem reconhecer qualquer progresso."},{"key":"D","text":"Controlar emoções, usar canais escritos quando útil, confrontar educadamente e aplicar reforço positivo."}],"correct":"D","optionFeedback":{"A":"Incorreta. Deixar as emoções mandar e querer «dar o troco» apenas agrava a escalada de conflito.","B":"Incorreta. Pelo contrário, limitar contacto presencial usando canais escritos e assinalar o limite de forma firme são táticas recomendadas.","C":"Incorreta. A crítica constante desgasta; o reforço positivo de comportamentos adequados é mais eficaz para reduzir os disfuncionais.","D":"Correta. Integra exatamente as quatro táticas recomendadas para gerir colaboradores desafiantes."},"explanation":"A gestão de colaboradores desafiantes assenta em quatro passos práticos: não deixar as emoções mandar, limitar o contacto recorrendo a canais escritos quando apropriado, praticar o confronto educado deixando claro o que é inaceitável e reforçar positivamente os comportamentos desejáveis.","refs":["Robbins Cap. 18 (Skills Exercise)","Dossier Casos Práticos p. 48"]},{"id":9,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre problemas disciplinares e ação disciplinar progressiva (Robbins Cap. 18.3), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"Assiduidade, comportamentos no trabalho, desonestidade e atividades externas constituem as quatro famílias de problemas disciplinares."},{"key":"B","text":"O primeiro degrau da ação disciplinar progressiva consiste na suspensão sem vencimento."},{"key":"C","text":"Documentar cada degrau disciplinar é irrelevante caso a decisão venha a ser contestada em tribunal."},{"key":"D","text":"Explicar o porquê da norma procura gerar compromisso e não mera obediência cega."},{"key":"E","text":"Violar um pacto de não concorrência trabalhando para um rival enquadra-se nos problemas de assiduidade."}],"correct":["A","D"],"optionFeedback":{"A":"Correta. São literalmente as quatro categorias de problemas disciplinares sistematizadas no Cap. 18.3.","B":"Incorreta. O primeiro degrau é o aviso oral; a suspensão/revisão contratual surge apenas no quarto degrau.","C":"Incorreta. Seguir a escada progressiva e documentar rigorosamente cada etapa é decisivo para sustentar decisões em tribunal.","D":"Correta. Contextualizar a razão da regra promove adesão e reduz resistência durante a conversa disciplinar.","E":"Incorreta. Trabalhar para concorrentes violando pactos pertence à categoria de atividades externas, não de assiduidade."},"explanation":"Os problemas disciplinares dividem-se em assiduidade, comportamentos no trabalho, desonestidade e atividades externas. A escada progressiva percorre aviso oral, aviso escrito inicial, aviso escrito final, revisão contratual/suspensão e despedimento, exigindo fundamentação e documentação rigorosa.","refs":["Robbins Cap. 18.3"]},{"id":10,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre o controlo do desempenho individual e a receção de feedback (Robbins Cap. 18.3), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"A maioria dos trabalhadores avalia o seu próprio desempenho abaixo da mediana do grupo."},{"key":"B","text":"Quando um colaborador considera uma avaliação injusta, deve primeiro escutar sem interromper e manter a calma."},{"key":"C","text":"Combinar feedback mais frequente ao longo do ano reduz surpresas desagradáveis na avaliação formal."},{"key":"D","text":"Se o colaborador escalar uma discordância aos Recursos Humanos, deve fazê-lo em segredo sem avisar a chefia."},{"key":"E","text":"Alinhar palavras com expressão facial e tom de voz faz parte dos princípios do feedback eficaz."}],"correct":["B","C","E"],"optionFeedback":{"A":"Incorreta. O enviesamento típico vai no sentido inverso: o trabalhador médio autoavalia-se por volta do percentil 75.","B":"Correta. Escutar com serenidade e pedir sugestões de melhoria é o primeiro passo recomendado perante feedback contestado.","C":"Correta. Acompanhar o desempenho continuamente evita o choque e a ansiedade causados por críticas acumuladas.","D":"Incorreta. Caso seja necessário recorrer aos Recursos Humanos, recomenda-se avisar previamente o superior direto.","E":"Correta. A coerência entre mensagem verbal e comunicação não verbal garante credibilidade ao feedback."},"explanation":"Controlar o desempenho dos trabalhadores exige feedback contínuo, coerente na linguagem verbal e não verbal, e preparado para lidar com o enviesamento positivo de autoavaliação. Quem recebe uma avaliação percecionada como injusta deve reagir com calma, factos, resposta escrita respeitosa e aviso prévio à chefia antes de escalar.","refs":["Robbins Cap. 18.3"]}]},{"id":"11.3","kind":"mini","chapterRef":"Cap. 3","title":"Tipos temporais e ferramentas de controlo","slidesRange":"Slides 16–17 e 27 · Robbins Cap. 18.4","timeLimitMinutes":10,"description":"Controlo de inputs (feedforward), controlo do processo/corrente (concurrent) e controlo de outputs (feedback); orçamentos e 8 rácios financeiros; controlo de informação, MIS e cibersegurança; Balanced Scorecard; benchmarking e média sociais.","questions":[{"id":1,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Antes de inaugurar uma unidade fabril de lacticínios, a direção certifica todos os fornecedores de leite e executa manutenção preventiva nas câmaras frigoríficas.","prompt":"Que tipo de controlo segundo o espaço temporal (Slide 16) está a ser aplicado?","options":[{"key":"A","text":"Controlo de outputs (feedback), pois avalia o leite já engarrafado."},{"key":"B","text":"Controlo do processo (corrente), pois intervém apenas durante o embalamento."},{"key":"C","text":"Controlo de inputs (feedforward), pois antecipa problemas antes da atividade."},{"key":"D","text":"Controlo disciplinar progressivo sobre os fornecedores."}],"correct":"C","optionFeedback":{"A":"Incorreta. O controlo de outputs ocorre apenas depois de a atividade terminar.","B":"Incorreta. O controlo do processo/corrente atua enquanto a operação está a decorrer.","C":"Correta. Certificar matérias-primas e preparar equipamentos antes do arranque antecipa desvios antes de ocorrerem.","D":"Incorreta. A ação disciplinar aplica-se a infrações de trabalhadores, não à prevenção prévia de inputs."},"explanation":"O controlo de inputs (feedforward control) ocorre antes da atividade para antecipar problemas atuando sobre recursos, formação e manutenção preventiva (Slide 16). É o tipo mais desejável porque evita desperdício, embora exija informação prévia precisa e atempada.","refs":["Slides 16 e 27","Robbins Cap. 18.4"]},{"id":2,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"Qual é a forma mais conhecida de controlo do processo (ou controlo corrente) no dia a dia das organizações?","options":[{"key":"A","text":"Auditoria financeira externa no fecho do exercício."},{"key":"B","text":"Supervisão direta durante a execução das tarefas."},{"key":"C","text":"Seleção de candidatos antes da contratação."},{"key":"D","text":"Inquérito anual de satisfação após o encerramento do projeto."}],"correct":"B","optionFeedback":{"A":"Incorreta. A auditoria no fim do exercício é um controlo de outputs (depois da atividade).","B":"Correta. A supervisão direta permite detetar e corrigir desvios no exato momento em que a atividade decorre.","C":"Incorreta. Selecionar candidatos antes de começarem a trabalhar corresponde a controlo de inputs.","D":"Incorreta. Medir resultados após o encerramento de um projeto é controlo de outputs."},"explanation":"O controlo do processo (designado «controlo corrente» no Slide 27 e concurrent control em Robbins) corrige problemas enquanto acontecem (Slide 16). A supervisão direta é a sua expressão mais comum, permitindo travar erros antes que se tornem dispendiosos.","refs":["Slides 16 e 27","Robbins Cap. 18.4"]},{"id":3,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Apesar de corrigir problemas apenas depois de acontecerem, o controlo de outputs fornece provas sobre a eficácia do planeamento e reforça a motivação das pessoas.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"A","optionFeedback":{"A":"Correta. São precisamente as duas grandes vantagens do controlo de outputs (feedback), que é também o mais popular.","B":"Incorreta. Embora não evite o dano já ocorrido, o feedback valida planos iniciais e informa os colaboradores sobre o seu desempenho."},"explanation":"O controlo de outputs (Slide 16 / Robbins Cap. 18.4) atua após a atividade e tem como limite evidente o facto de o desperdício já ter ocorrido. Ainda assim, é amplamente utilizado porque comprova se o planeamento foi eficaz e motiva os trabalhadores ao dar-lhes retorno sobre o seu trabalho.","refs":["Slides 16 e 27","Robbins Cap. 18.4"]},{"id":4,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considera as seguintes afirmações sobre os três tipos temporais de controlo (Slides 16 e 27):","statements":["O controlo de inputs é o mais desejável, mas depende de informação prévia precisa e atempada nem sempre disponível.","Os termos «controlo do processo» (Slide 16) e «controlo corrente» (Slide 27) referem-se ambos ao controlo durante a atividade.","O controlo de outputs impede sempre que qualquer defeito ou custo adicional chegue a ocorrer."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e III são verdadeiras."},{"key":"B","text":"Apenas II e III são verdadeiras."},{"key":"C","text":"I, II e III são verdadeiras."},{"key":"D","text":"Apenas I e II são verdadeiras."}],"correct":"D","optionFeedback":{"A":"Incorreta. A afirmação III é falsa porque no controlo de outputs o problema só é corrigido depois de acontecer.","B":"Incorreta. A afirmação I é verdadeira e a afirmação III é falsa.","C":"Incorreta. Impedir o defeito antes de acontecer é próprio do controlo de inputs, não do controlo de outputs.","D":"Correta. I e II refletem com rigor os Slides 16 e 27 e o Cap. 18.4 de Robbins."},"explanation":"Os slides oficiais dividem o controlo temporal em inputs (antes), processo/corrente (durante) e outputs (depois). Enquanto o controlo de inputs antecipa problemas mas exige informação prévia fiável, o controlo de outputs atua apenas após o desvio ter ocorrido.","refs":["Slides 16 e 27","Robbins Cap. 18.4"]},{"id":5,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Uma distribuidora farmacêutica apresenta 300 000 € de ativo corrente, 120 000 € de inventários e 150 000 € de passivo corrente.","prompt":"Qual é o valor do seu rácio de liquidez reduzida (acid test)?","options":[{"key":"A","text":"1,20x."},{"key":"B","text":"2,00x."},{"key":"C","text":"0,80x."},{"key":"D","text":"2,50x."}],"correct":"A","optionFeedback":{"A":"Correta. (300 000 − 120 000) / 150 000 = 180 000 / 150 000 = 1,20x.","B":"Incorreta. 2,00x corresponde à liquidez geral (300 000 / 150 000), sem descontar os inventários.","C":"Incorreta. 0,80x resulta de dividir apenas os inventários pelo passivo corrente.","D":"Incorreta. 2,50x resulta de dividir o ativo corrente pelos inventários, fórmula incorreta."},"explanation":"Nos rácios de liquidez (Exhibit 18-9 de Robbins), a liquidez geral divide o ativo corrente pelo passivo corrente (2,00x), enquanto a liquidez reduzida (acid test) exclui os inventários: (Ativo Corrente − Inventários) / Passivo Corrente = 180 000 / 150 000 = 1,20x.","refs":["Slide 17","Robbins Cap. 18.4 (Exhibit 18-9)"]},{"id":6,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"No âmbito do controlo de informação (Slide 17 / Cap. 18.4), o que distingue fundamentalmente «dados» de «informação» num MIS?","options":[{"key":"A","text":"Dados são sempre financeiros e informação é sempre qualitativa."},{"key":"B","text":"Dados existem apenas em papel e informação apenas em redes sociais."},{"key":"C","text":"Dados são factos brutos não analisados; informação são dados processados e analisados para decisão."},{"key":"D","text":"Não existe diferença técnica: um MIS limita-se a acumular dados brutos sem tratamento."}],"correct":"C","optionFeedback":{"A":"Incorreta. Tanto dados como informação podem abranger dimensões financeiras, operacionais ou de clientes.","B":"Incorreta. A diferença refere-se ao nível de processamento e análise, não ao suporte físico ou digital.","C":"Correta. Um Sistema de Informação de Gestão (MIS) transforma factos brutos (dados) em informação organizada e regular para apoiar gestores.","D":"Incorreta. Acumular factos brutos sem análise não ajuda a controlar; o valor do MIS está no processamento."},"explanation":"O controlo de informação tem dupla vertente: fornecer informação relevante através de um MIS (Management Information System) para controlar processos internos e proteger essa informação contra ciberataques. A distinção central separa dados (factos brutos) de informação (dados processados e analisados).","refs":["Slides 17 e 27","Robbins Cap. 18.4"]},{"id":7,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considera as seguintes afirmações sobre o Balanced Scorecard (Slide 17):","statements":["Avalia o desempenho organizacional em quatro perspetivas: financeira, cliente, processos internos e inovação/crescimento.","Existe para evitar a miopia de olhar apenas para indicadores financeiros de curto prazo.","Substitui por completo qualquer medição financeira, eliminando receitas e lucros da avaliação."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e III são verdadeiras."},{"key":"B","text":"Apenas I e II são verdadeiras."},{"key":"C","text":"Apenas II e III são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"B","optionFeedback":{"A":"Incorreta. A afirmação III é falsa porque a perspetiva financeira continua a ser um dos quatro pilares do Balanced Scorecard.","B":"Correta. I enumera as quatro perspetivas do Slide 17 e II explica o equilíbrio entre curto prazo financeiro e capacidades futuras.","C":"Incorreta. A afirmação I é verdadeira e a afirmação III é falsa.","D":"Incorreta. O Balanced Scorecard integra a perspetiva financeira com as três perspetivas não financeiras, em vez de a eliminar."},"explanation":"O Balanced Scorecard (Slide 17) combina quatro perspetivas interdependentes — financeira, cliente, processos internos e pessoas/inovação/crescimento — para impedir que ganhos financeiros imediatos destruam qualidade, satisfação do cliente ou capacidade futura.","refs":["Slides 17 e 27","Robbins Cap. 18.4"]},{"id":8,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"O benchmarking limita-se exclusivamente à comparação com concorrentes diretos do mesmo setor de atividade.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"B","optionFeedback":{"A":"Incorreta. Essa visão restringe artificialmente o alcance da ferramenta.","B":"Correta. O benchmarking procura melhores práticas tanto em concorrentes como em organizações de outros setores e até internamente entre unidades."},"explanation":"O benchmarking identifica padrões de excelência (benchmarks) e melhores práticas em concorrentes, organizações não concorrentes ou unidades internas da própria empresa (benchmarking interno), aplicando-se a todas as vertentes do desempenho (Slide 17).","refs":["Slides 17 e 27","Robbins Cap. 18.4"]},{"id":9,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre os quatro objetivos e fórmulas dos rácios financeiros (Slide 17 / Exhibit 18-9), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"O rácio de endividamento (Passivo Total / Ativo Total) mede a liquidez imediata de curto prazo."},{"key":"B","text":"A cobertura de juros divide os resultados antes de juros e impostos (RAJI) pelos gastos com juros."},{"key":"C","text":"A rotação de inventários pertence ao grupo de rentabilidade e divide o resultado líquido pelas vendas."},{"key":"D","text":"A liquidez geral mede a eficiência global dos ativos na geração de lucro líquido."},{"key":"E","text":"O retorno do investimento (ROI) divide o resultado líquido pelo ativo total e integra a rentabilidade."}],"correct":["B","E"],"optionFeedback":{"A":"Incorreta. O endividamento pertence ao objetivo de alavancagem, não de liquidez.","B":"Correta. Mede quantas vezes os lucros operacionais (RAJI/EBIT) cobrem os encargos com juros (alavancagem).","C":"Incorreta. A rotação de inventários (Vendas / Inventários) pertence aos rácios de atividade; Resultado Líquido / Vendas é a margem líquida.","D":"Incorreta. A liquidez geral avalia a capacidade de honrar obrigações de curto prazo (Ativo Corrente / Passivo Corrente).","E":"Correta. O ROI (Resultado Líquido / Ativo Total) e a margem líquida formam o par de rácios de rentabilidade."},"explanation":"Os oito rácios financeiros agrupam-se em quatro objetivos: liquidez (geral e reduzida), alavancagem (endividamento e cobertura de juros), atividade (rotação de inventários e do ativo total) e rentabilidade (margem líquida e ROI).","refs":["Slide 17","Robbins Cap. 18.4 (Exhibit 18-9)"]},{"id":10,"type":"multi","typeLabel":"Múltipla seleção","scenario":"Uma rede de ginásios ignora queixas recorrentes nas redes sociais, mas replica o método de receção da sua unidade mais bem avaliada por todos os clubes.","prompt":"À luz do Slide 17 e de Robbins Cap. 18.4–18.5, seleciona todas as afirmações corretas sobre este caso.","options":[{"key":"A","text":"Ignorar reclamações nas redes sociais aumenta o risco de exposição pública negativa da marca."},{"key":"B","text":"Replicar o melhor método de uma unidade própria para as restantes constitui benchmarking interno."},{"key":"C","text":"Os média sociais não são reconhecidos pelos slides como ferramenta relevante de controlo."},{"key":"D","text":"O benchmarking interno eficaz beneficia de mecanismos formais de partilha e de reconhecimento a quem difunde melhores práticas."},{"key":"E","text":"Proteger sistemas de informação com encriptação e backups dispensa qualquer preocupação com feedback de clientes."}],"correct":["A","B","D"],"optionFeedback":{"A":"Correta. Grande parte dos clientes usa as redes sociais para dar feedback e expõe publicamente marcas que ignoram queixas.","B":"Correta. Identificar e difundir melhores práticas já existentes dentro da própria organização define o benchmarking interno.","C":"Incorreta. O Slide 17 inclui explicitamente os Média Sociais (feedback na relação com o cliente) nas ferramentas de controlo.","D":"Correta. Recompensa, comunicação ampla e mecanismos formais de partilha integram os seis passos do benchmarking interno.","E":"Incorreta. A cibersegurança protege os dados internos, mas não substitui a escuta ativa do cliente."},"explanation":"O painel de controlo do Slide 17 integra ferramentas complementares: além de finanças, MIS e Balanced Scorecard, inclui o benchmarking (externo ou interno, apoiado em partilha e reconhecimento) e os média sociais para recolher feedback rápido na relação com o cliente.","refs":["Slide 17","Robbins Cap. 18.4–18.5"]}]},{"id":"11.4","kind":"mini","chapterRef":"Cap. 4","title":"Técnicas para alocar recursos","slidesRange":"Slides 18–23 · Robbins Cap. 18A","timeLimitMinutes":10,"description":"Definição e tipos de recursos; orçamentar (incremental vs. base zero e 7 regras); gráfico de Gantt e gráfico de carga; redes PERT (acontecimentos, atividades, folga, caminho crítico e tempo esperado); gestão de projetos; ponto crítico (breakeven) e projeção de cenários.","questions":[{"id":1,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"Segundo o Slide 18, que cinco tipos de ativos compõem os recursos de uma organização?","options":[{"key":"A","text":"Financeiros, físicos, humanos, intangíveis e estruturais/culturais."},{"key":"B","text":"Apenas dinheiro em caixa, máquinas industriais e inventários."},{"key":"C","text":"Orçamentos, gráficos de Gantt, redes PERT, ponto crítico e cenários."},{"key":"D","text":"Produtividade, eficácia, rankings, liquidez e alavancagem."}],"correct":"A","optionFeedback":{"A":"Correta. Corresponde literalmente aos cinco tipos de ativos enunciados no Slide 18.","B":"Incorreta. Omite recursos humanos, intangíveis e estruturais/culturais.","C":"Incorreta. Essas são as técnicas de alocação de recursos, não os tipos de ativos.","D":"Incorreta. Trata-se de medidas de desempenho e objetivos de rácios financeiros."},"explanation":"O Slide 18 define recursos como os ativos da organização — financeiros, físicos, humanos, intangíveis e estruturais/culturais — usados para desenvolver, fabricar e entregar produtos aos clientes. Para os alocar, o slide agrupa quatro blocos técnicos: orçamentar, planear/agendar/cronometrar, breakeven e projeção de cenários.","refs":["Slide 18","Robbins Cap. 18A.2"]},{"id":2,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Numa clínica privada, cada departamento gasta deliberadamente toda a verba sobrante em dezembro para não sofrer cortes no orçamento do ano seguinte.","prompt":"Que abordagem orçamental (Slide 19) tende a incentivar este desperdício e qual a alternativa que o combate de raiz?","options":[{"key":"A","text":"Orçamento base zero incentiva-o; o orçamento incremental elimina-o."},{"key":"B","text":"Orçamento de tesouraria incentiva-o; o gráfico de carga elimina-o."},{"key":"C","text":"Orçamento incremental incentiva-o; o orçamento base zero obriga a justificar cada verba a partir de zero."},{"key":"D","text":"Nenhuma abordagem orçamental analisa a base histórica de gastos."}],"correct":"C","optionFeedback":{"A":"Incorreta. Inverte exatamente as duas abordagens descritas no Slide 19.","B":"Incorreta. O gráfico de carga controla utilização de capacidade humana/departamental, não justificação de verbas.","C":"Correta. O incremental parte do orçamento atual e só justifica acréscimos; o base zero (ZBB) começa em zero e questiona toda a despesa.","D":"Incorreta. A distinção central entre incremental e base zero reside precisamente no uso ou rejeição da base histórica."},"explanation":"Segundo o Slide 19, o orçamento incremental parte do orçamento atual e exige justificação apenas para pedidos adicionais, podendo estimular gastos desnecessários para preservar a base. O orçamento base zero (ZBB) começa de zero em cada ciclo, exigindo justificação integral de todas as despesas.","refs":["Slide 19","Robbins Cap. 18A.2"]},{"id":3,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Uma das regras recomendadas para potenciar a orçamentação é garantir que os orçamentos determinam as metas da organização, e não o inverso.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"B","optionFeedback":{"A":"Incorreta. A regra oficial estabelece precisamente a direção oposta.","B":"Correta. O Slide 20 destaca literalmente que as metas devem direcionar os orçamentos, e nunca os orçamentos determinar as metas."},"explanation":"Entre as sete sugestões do Slide 20 para potenciar a orçamentação, sublinha-se que as metas devem direcionar os orçamentos e não o inverso, recordando que os orçamentos são meras ferramentas flexíveis ao serviço de uma gestão inteligente.","refs":["Slide 20","Robbins Cap. 18A.2"]},{"id":4,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considera as seguintes afirmações sobre o Gráfico de Gantt e a sua variação (Gráfico de Carga, Slides 21–22):","statements":["O Gráfico de Gantt coloca o tempo no eixo horizontal e as atividades no eixo vertical, comparando progresso real com o planeado.","O Gráfico de Carga (load chart) substitui as atividades no eixo vertical por departamentos ou recursos específicos para controlar capacidade.","Tanto o Gráfico de Gantt como o Gráfico de Carga são ideais para modelar centenas de dependências complexas entre tarefas."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e III são verdadeiras."},{"key":"B","text":"Apenas II e III são verdadeiras."},{"key":"C","text":"I, II e III são verdadeiras."},{"key":"D","text":"Apenas I e II são verdadeiras."}],"correct":"D","optionFeedback":{"A":"Incorreta. A afirmação III é falsa: projetos com muitas atividades interdependentes exigem Redes PERT.","B":"Incorreta. A afirmação I é verdadeira e a afirmação III é falsa.","C":"Incorreta. Gráficos de Gantt e de carga funcionam melhor quando há relativamente poucas atividades independentes.","D":"Correta. I e II distinguem com rigor o Gantt clássico (atividades) do gráfico de carga (utilização de recursos/capacidade)."},"explanation":"Os Slides 21–22 mostram que o Gráfico de Gantt acompanha a produção real face à planeada por atividade ao longo do tempo, enquanto o Gráfico de Carga lista recursos ou departamentos para visualizar capacidade disponível. Para grandes projetos com tarefas interdependentes recorre-se a Redes PERT.","refs":["Slides 21–22","Robbins Cap. 18A.2"]},{"id":5,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Na migração de um sistema informático, uma atividade apresenta tempo otimista de 3 semanas, tempo mais provável de 6 semanas e tempo pessimista de 15 semanas.","prompt":"Qual é o tempo esperado (t_e) desta atividade segundo a fórmula PERT?","options":[{"key":"A","text":"6,0 semanas."},{"key":"B","text":"7,0 semanas."},{"key":"C","text":"8,0 semanas."},{"key":"D","text":"9,5 semanas."}],"correct":"B","optionFeedback":{"A":"Incorreta. 6,0 semanas corresponde apenas ao tempo mais provável, ignorando os cenários otimista e pessimista.","B":"Correta. t_e = (3 + 4×6 + 15) / 6 = (3 + 24 + 15) / 6 = 42 / 6 = 7,0 semanas.","C":"Incorreta. 8,0 semanas resulta da média aritmética simples (3 + 6 + 15) / 3, sem ponderar por 4 o tempo mais provável.","D":"Incorreta. Não corresponde à fórmula ponderada PERT dividida por 6."},"explanation":"Na técnica PERT (Exhibit PC-6 de Robbins), o tempo esperado de uma atividade calcula-se pela média ponderada t_e = (t_o + 4 t_m + t_p) / 6. Com t_o = 3, t_m = 6 e t_p = 15, obtém-se (3 + 24 + 15) / 6 = 7,0 semanas.","refs":["Slide 23","Robbins Cap. 18A.2 (Exhibit PC-6)"]},{"id":6,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considera as seguintes afirmações sobre os quatro conceitos fundamentais de uma Rede PERT (Slide 23):","statements":["Os acontecimentos representam pontos finais de conclusão das principais atividades.","A folga indica o tempo máximo que uma atividade individual pode ser adiada sem atrasar o projeto inteiro.","O caminho crítico corresponde à sequência mais curta de atividades entre o início e o fim do projeto."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e II são verdadeiras."},{"key":"B","text":"Apenas I e III são verdadeiras."},{"key":"C","text":"Apenas II e III são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"A","optionFeedback":{"A":"Correta. I e II reproduzem o Slide 23; III é uma armadilha clássica, pois o caminho crítico é a sequência mais longa.","B":"Incorreta. A afirmação II é verdadeira e a afirmação III inverte a definição de caminho crítico.","C":"Incorreta. A afirmação I é verdadeira e a afirmação III é falsa.","D":"Incorreta. O caminho crítico é sempre o percurso mais longo (e com folga zero), pois determina a duração mínima total da obra."},"explanation":"O Slide 23 define quatro elementos da Rede PERT: acontecimentos (pontos finais de conclusão), atividades (tempo/recursos para progredir entre acontecimentos), folga (atraso admissível sem atrasar o projeto) e caminho crítico (a sequência mais longa de atividades, com folga zero).","refs":["Slide 23","Robbins Cap. 18A.2"]},{"id":7,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Uma oficina de estamparia suporta 36 000 € de custos fixos anuais, vende cada peça a 18 € e incorre em 6 € de custos variáveis unitários.","prompt":"Quantas peças tem de vender por ano para atingir o ponto crítico (breakeven)?","options":[{"key":"A","text":"2 000 peças."},{"key":"B","text":"6 000 peças."},{"key":"C","text":"3 000 peças."},{"key":"D","text":"1 500 peças."}],"correct":"C","optionFeedback":{"A":"Incorreta. 2 000 resulta de dividir 36 000 € pelo preço (18 €), ignorando os custos variáveis.","B":"Incorreta. 6 000 resulta de dividir 36 000 € pelo custo variável (6 €), em vez da margem de contribuição.","C":"Correta. BE = TFC / (P − VC) = 36 000 / (18 − 6) = 36 000 / 12 = 3 000 peças.","D":"Incorreta. 1 500 resulta de somar preço e custo variável (24 €) no denominador."},"explanation":"O ponto crítico (breakeven) iguala receita total a custo total através da fórmula BE = TFC / (P − VC). Com margem de contribuição unitária de 12 € (18 € − 6 €), são necessárias 36 000 / 12 = 3 000 peças (54 000 € de receita) para atingir o equilíbrio.","refs":["Slide 18","Robbins Cap. 18A.2"]},{"id":8,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Na gestão de projetos, o gestor de projeto lidera frequentemente pessoas vinculadas a departamentos permanentes, pelo que a sua influência assenta fortemente na comunicação e persuasão.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"A","optionFeedback":{"A":"Correta. Como os membros continuam ligados às chefias funcionais e divididos por vários projetos, a persuasão supera a mera autoridade formal.","B":"Incorreta. Um projeto é temporário e cruza frequentemente fronteiras departamentais, limitando a autoridade hierárquica exclusiva do gestor de projeto."},"explanation":"Um projeto é um conjunto único e temporário de atividades com início e fim definidos (Robbins Cap. 18A.2). Como os elementos da equipa respondem também aos seus departamentos de origem, o gestor de projeto apoia-se decisivamente na comunicação e persuasão.","refs":["Slide 18","Robbins Cap. 18A.2"]},{"id":9,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre orçamentos e as sugestões para potenciar a orçamentação (Slides 19–20), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"Os orçamentos expressam-se exclusivamente em valores monetários, nunca em horas de trabalho ou capacidade."},{"key":"B","text":"Os orçamentos devem ser rígidos e imutáveis durante todo o ano para evitar desvios."},{"key":"C","text":"Colaborar, comunicar e coordenar o orçamento por toda a organização potenciam o processo orçamental."},{"key":"D","text":"Basta inscrever metas ambiciosas numa folha de cálculo orçamental para garantir lucros elevados."},{"key":"E","text":"Os gestores devem lembrar-se de que os orçamentos são ferramentas e de que os lucros resultam de uma gestão inteligente."}],"correct":["C","E"],"optionFeedback":{"A":"Incorreta. Os orçamentos também podem alocar recursos em unidades não monetárias, como horas ou capacidade instalada.","B":"Incorreta. O Slide 20 recomenda explicitamente «Ser flexível» ao gerir orçamentos.","C":"Correta. Correspondem diretamente às sugestões do Slide 20 (colaborar e comunicar; coordenar em toda a organização).","D":"Incorreta. O Slide 20 recorda que os lucros resultam de uma gestão inteligente, não do papel orçamental.","E":"Correta. Reproduz duas das sete recomendações literais do Slide 20."},"explanation":"O orçamento é um plano numérico de alocação de recursos que pode ser monetário ou não monetário (Slide 19). O Slide 20 lista sete regras para o potenciar: colaborar e comunicar, ser flexível, deixar as metas guiar os orçamentos, coordenar globalmente, usar software adequado, tratar orçamentos como ferramentas e lembrar que os lucros vêm de gestão inteligente.","refs":["Slides 19–20","Robbins Cap. 18A.2"]},{"id":10,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre projeção de cenários, análise de ponto crítico e gestão de desvios em projetos (Slides 18 e 23 / Cap. 18A), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"A projeção de cenários oferece visões coerentes do que o futuro poderá ser, funcionando como planeamento de contingência."},{"key":"B","text":"Uma boa projeção de cenários consegue prever antecipadamente todas as aberrações aleatórias e crises inéditas."},{"key":"C","text":"Numa Rede PERT, transferir recursos de tarefas do caminho crítico para tarefas com folga acelera a conclusão total."},{"key":"D","text":"Perante choques totalmente inesperados, sistemas de alerta precoce e equipas treinadas de resposta rápida complementam os cenários."},{"key":"E","text":"Na análise breakeven, rendas e seguros são custos fixos, enquanto matérias-primas e mão de obra direta variam com o volume."}],"correct":["A","D","E"],"optionFeedback":{"A":"Correta. A projeção de cenários prepara planos contingentes do tipo «se acontecer X, executamos Y».","B":"Incorreta. Os cenários preparam riscos previsíveis, mas têm o limite de não conseguir antecipar eventos totalmente aleatórios.","C":"Incorreta. Para encurtar o projeto faz-se o inverso: transferem-se recursos de tarefas com folga para tarefas no caminho crítico.","D":"Correta. Sistemas de alerta precoce (early warning systems) e resposta rápida colmatam as limitações da projeção de cenários.","E":"Correta. Distingue corretamente custos fixos (independentes do volume) de custos variáveis (proporcionais à produção)."},"explanation":"A projeção de cenários antecipa futuros plausíveis em formato contingencial, mas precisa de sistemas de alerta precoce perante eventos totalmente aleatórios (Cap. 18A.3). No breakeven distinguem-se custos fixos e variáveis, e numa Rede PERT só acelerar atividades do caminho crítico reduz o prazo total.","refs":["Slides 18 e 23","Robbins Cap. 18A.2–18A.3"]}]},{"id":"11.5","kind":"mini","chapterRef":"Cap. 5","title":"Desafios atuais e futuros do controlo","slidesRange":"Slides 24–27 · Robbins Cap. 18.5","timeLimitMinutes":10,"description":"Diferenças transculturais em organizações globais (medição e ação corretiva); privacidade e utilização de tecnologia; más condutas (confidencialidade, tecnologia e roubo interno); violência no local de trabalho; interações com o cliente e governação corporativa.","questions":[{"id":1,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"Segundo o Slide 24, em que duas etapas ocorrem principalmente as diferenças nos sistemas de controlo das organizações globais?","options":[{"key":"A","text":"Na definição da missão e no desenho do organigrama."},{"key":"B","text":"Na comparação aritmética e no cálculo do ponto crítico."},{"key":"C","text":"No recrutamento inicial e na seleção de fornecedores locais."},{"key":"D","text":"Na medição e na ação corretiva."}],"correct":"D","optionFeedback":{"A":"Incorreta. Missão e organigrama pertencem ao planeamento e organização, não às etapas do controlo referidas no Slide 24.","B":"Incorreta. Comparar resultados com padrões segue a mesma lógica básica; o que muda sobretudo são a medição e a correção.","C":"Incorreta. Não correspondem às duas etapas do processo de controlo destacadas no Slide 24.","D":"Correta. O Slide 24 indica literalmente que as diferenças globais ocorrem principalmente nas etapas de medição e ação corretiva."},"explanation":"O Slide 24 e Robbins Cap. 18.5 destacam que, nas organizações globais, os métodos de controlo diferem sobretudo na medição (distância geográfica, formalização, tecnologia e comparabilidade) e na ação corretiva (restrições legais locais a despedimentos, encerramentos ou repatriação de lucros).","refs":["Slides 24 e 27","Robbins Cap. 18.5"]},{"id":2,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Um grupo industrial europeu compara diretamente o custo de mão de obra por unidade entre uma unidade manual no sudeste asiático e uma fábrica robotizada na Alemanha.","prompt":"Que obstáculo específico do controlo em organizações globais (Cap. 18.5) compromete esta análise?","options":[{"key":"A","text":"Ausência total de relatórios eletrónicos na fábrica alemã."},{"key":"B","text":"Falta de comparabilidade dos dados entre contextos produtivos e tecnológicos distintos."},{"key":"C","text":"Inexistência de custos fixos em fábricas altamente mecanizadas."},{"key":"D","text":"Proibição universal de comparar custos entre filiais do mesmo grupo."}],"correct":"B","optionFeedback":{"A":"Incorreta. O problema não é a falta de dados digitais, mas sim comparar métricas descontextualizadas.","B":"Correta. Comparar custos unitários diretos entre unidades intensivas em trabalho e unidades robotizadas induz em erro.","C":"Incorreta. Pelo contrário, fábricas mecanizadas suportam normalmente custos fixos elevados de equipamento.","D":"Incorreta. As multinacionais comparam unidades, mas devem ajustar os indicadores à realidade produtiva de cada país."},"explanation":"Além da distância geográfica, do nível tecnológico e das leis laborais locais, as organizações globais enfrentam o desafio da comparabilidade (Robbins Cap. 18.5): comparar custos de mão de obra entre fábricas com graus opostos de mecanização distorce o diagnóstico.","refs":["Slide 24","Robbins Cap. 18.5"]},{"id":3,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Em países tecnologicamente mais avançados, as organizações globais tendem a utilizar mais controlos indiretos e relatórios informáticos do que supervisão direta e centralização.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"A","optionFeedback":{"A":"Correta. O maior desenvolvimento tecnológico favorece relatórios automatizados e regras padronizadas; em países menos avançados predomina a supervisão direta.","B":"Incorreta. A relação descrita em Robbins Cap. 18.5 liga precisamente maior avanço tecnológico a controlos indiretos e padronizados."},"explanation":"Segundo Robbins Cap. 18.5, o nível tecnológico molda o estilo de controlo global: países mais avançados recorrem sobretudo a controlos indiretos (relatórios informáticos e regras padronizadas), enquanto países menos avançados dependem mais de supervisão direta e decisões centralizadas.","refs":["Slide 24","Robbins Cap. 18.5"]},{"id":4,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considera as seguintes afirmações sobre privacidade e monitorização tecnológica no local de trabalho (Slide 25 / Cap. 18.5):","statements":["As empresas justificam a monitorização eletrónica para travar perdas de produtividade, prevenir ambientes hostis e proteger segredos comerciais.","Em muitos ordenamentos jurídicos, os empregadores podem legalmente aceder a emails e navegação feitos em equipamentos da empresa.","A monitorização secreta e intrusiva aumenta consistentemente a confiança e reduz o stresse das equipas."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e III são verdadeiras."},{"key":"B","text":"Apenas II e III são verdadeiras."},{"key":"C","text":"Apenas I e II são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"C","optionFeedback":{"A":"Incorreta. A afirmação III é falsa: a hipervigilância secreta alimenta ansiedade, stresse e quebra de confiança.","B":"Incorreta. A afirmação I é verdadeira e a afirmação III é falsa.","C":"Correta. I e II refletem com precisão as razões legítimas e o enquadramento prático da monitorização laboral.","D":"Incorreta. Políticas secretas ou humilhantes destroem confiança e podem gerar litígios reputacionais e laborais."},"explanation":"A monitorização eletrónica apoia-se em três razões legítimas: produtividade, prevenção de assédio/litígios e proteção de confidencialidade (Cap. 18.5). Contudo, quando degenera em vigilância secreta ou desproporcionada, mina a confiança e provoca stresse.","refs":["Slides 25 e 27","Robbins Cap. 18.5"]},{"id":5,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Um diretor de operações instala software oculto de registo de teclas nos portáteis da equipa sem avisar ninguém, provocando indignação quando o sistema é descoberto.","prompt":"Que regra ética de boa gestão na monitorização tecnológica foi desrespeitada?","options":[{"key":"A","text":"Implementar políticas claras, comunicá-las antecipadamente aos trabalhadores e aplicá-las de forma proporcional."},{"key":"B","text":"Eliminar qualquer forma de controlo sobre computadores profissionais."},{"key":"C","text":"Restringir a vigilância apenas a trabalhadores sem contrato permanente."},{"key":"D","text":"Manter o software secreto mas informar apenas os acionistas no fim do ano."}],"correct":"A","optionFeedback":{"A":"Correta. A transparência prévia, regras claras e proporcionalidade equilibram proteção de ativos com respeito pela dignidade humana.","B":"Incorreta. A empresa tem razões legítimas para proteger segredos comerciais e produtividade, desde que aja com transparência.","C":"Incorreta. Políticas éticas de monitorização devem ser claras, justas e não discriminatórias.","D":"Incorreta. Ocultar a monitorização dos trabalhadores viola o princípio de informação antecipada."},"explanation":"Para evitar os danos da hipervigilância, a boa gestão exige políticas explícitas de utilização de tecnologia, comunicadas antecipadamente a todos os trabalhadores e aplicadas de forma proporcional e respeitosa.","refs":["Slides 25 e 27","Robbins Cap. 18.5"]},{"id":6,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"Na explicação do roubo interno por trabalhadores (Cap. 18.5), que fator destaca cada uma das três disciplinas: segurança industrial, criminologia e psicologia clínica?","options":[{"key":"A","text":"Salários elevados, falta de sindicatos e excesso de reuniões."},{"key":"B","text":"Oportunidade (controlos frouxos), pressões financeiras ou vícios, e racionalização mental."},{"key":"C","text":"Rácios de liquidez, caminhos críticos e orçamentos base zero."},{"key":"D","text":"Distância geográfica, legislação fiscal e redes sociais."}],"correct":"B","optionFeedback":{"A":"Incorreta. Nenhum desses elementos corresponde às três perspetivas disciplinares de Robbins Cap. 18.5.","B":"Correta. Segurança industrial aponta oportunidade; criminologistas apontam pressões financeiras/vícios; psicólogos clínicos apontam racionalização.","C":"Incorreta. São ferramentas de controlo financeiro e alocação de recursos, não causas comportamentais do roubo interno.","D":"Incorreta. Referem-se a desafios globais e comunicação com clientes, não às três explicações do roubo interno."},"explanation":"Robbins Cap. 18.5 explica o roubo interno através de três lentes complementares: a oportunidade criada por controlos frouxos (segurança industrial), pressões financeiras ou vícios pessoais (criminologistas) e mecanismos de racionalização moral como «a empresa nem nota» (psicólogos clínicos).","refs":["Slide 25","Robbins Cap. 18.5"]},{"id":7,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considera as seguintes afirmações sobre o combate ao roubo interno nos três tempos do controlo (Cap. 18.5):","statements":["Seleção rigorosa pré-contratação e políticas escritas explícitas constituem medidas de controlo de inputs.","Linhas confidenciais de denúncia, tratamento respeitoso e bom exemplo da liderança atuam como controlo do processo/corrente.","Informar a equipa quando ocorreu fraude (sem expor nomes) e redesenhar os controlos falhados correspondem a controlo de inputs."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e III são verdadeiras."},{"key":"B","text":"Apenas II e III são verdadeiras."},{"key":"C","text":"I, II e III são verdadeiras."},{"key":"D","text":"Apenas I e II são verdadeiras."}],"correct":"D","optionFeedback":{"A":"Incorreta. A afirmação III descreve medidas aplicadas depois da ocorrência do roubo, logo controlo de outputs.","B":"Incorreta. A afirmação I é verdadeira e a afirmação III troca outputs por inputs.","C":"Incorreta. Redesenhar controlos após uma fraude já detetada é controlo de outputs (feedback).","D":"Correta. I enquadra corretamente o controlo prévio (inputs) e II o controlo durante a operação (processo/corrente)."},"explanation":"A prevenção do roubo interno articula os três momentos temporais: inputs (seleção cuidadosa, políticas claras, formação e auditoria prévia), processo/corrente (respeito, bloqueios eletrónicos, linhas de denúncia e exemplo do topo) e outputs (comunicar a ocorrência sem expor nomes, investigar e redesenhar controlos).","refs":["Slides 16 e 25","Robbins Cap. 18.5"]},{"id":8,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"A grande maioria do roubo e fraude que atinge as organizações é praticada por assaltantes externos, representando os trabalhadores internos apenas uma pequena minoria.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"B","optionFeedback":{"A":"Incorreta. A evidência empírica contradiz diretamente essa perceção intuitiva.","B":"Correta. Até cerca de 85% de todo o roubo e fraude organizacional é cometido por trabalhadores internos."},"explanation":"Contrariando o senso comum, Robbins Cap. 18.5 revela que até 85% do roubo e fraude nas empresas tem origem interna, envolvendo desde pequenos desvios de material até esquemas complexos de reembolsos falsos ou despesas forjadas.","refs":["Slide 25","Robbins Cap. 18.5"]},{"id":9,"type":"multi","typeLabel":"Múltipla seleção","scenario":"O conselho de administração de uma sociedade cotada ignora alertas internos sobre contas manipuladas pelo diretor financeiro por manter laços de amizade com o CEO.","prompt":"À luz da governação corporativa (Robbins Cap. 18.5), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"A situação revela falência de governação corporativa, cujo objetivo é proteger os interesses dos proprietários e acionistas."},{"key":"B","text":"Um conselho de administração deve priorizar a lealdade pessoal ao CEO acima da responsabilização (accountability)."},{"key":"C","text":"A lei Sarbanes-Oxley (2002) reforçou a transparência contabilística e exigiu certificação pessoal das contas pelo CEO e CFO."},{"key":"D","text":"A governação corporativa aplica-se apenas a operadores de fábrica, excluindo a gestão de topo."},{"key":"E","text":"Os comités de auditoria foram abolidos após os grandes escândalos financeiros do início do século XXI."}],"correct":["A","C"],"optionFeedback":{"A":"Correta. A governação corporativa existe precisamente para assegurar que a sociedade protege os interesses dos seus proprietários.","B":"Incorreta. As reformas modernas exigem independência, integridade e accountability do conselho, rejeitando lealdade cega à gestão.","C":"Correta. A lei Sarbanes-Oxley (2002) endureceu deveres dos conselhos e obrigou CEO e CFO a certificar a veracidade financeira.","D":"Incorreta. A governação corporativa incide exatamente sobre o topo da organização (administração e executivos).","E":"Incorreta. Pelo contrário, os comités de auditoria e os gabinetes de compliance foram reforçados após esses escândalos."},"explanation":"A governação corporativa protege os interesses de proprietários e acionistas controlando o topo da organização através de três pilares: conselhos de administração independentes, reporte financeiro transparente com comité de auditoria (reforçado pela lei Sarbanes-Oxley de 2002) e gabinetes de compliance.","refs":["Robbins Cap. 18.5"]},{"id":10,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre as preocupações contemporâneas do controlo destacadas nos Slides 25 e 27 e em Robbins Cap. 18.5, seleciona todas as afirmações corretas.","options":[{"key":"A","text":"O Slide 25 indica apenas uma má conduta laboral: o atraso na entrada matinal."},{"key":"B","text":"Confidencialidade, utilização de tecnologia e roubo são as três más condutas explicitamente listadas no Slide 25."},{"key":"C","text":"As interações com os clientes e a violência no local de trabalho ficam fora dos desafios contemporâneos do Slide 27."},{"key":"D","text":"A conformidade corporativa (compliance) assegura o cumprimento de leis, normas setoriais, regras internas e princípios éticos."},{"key":"E","text":"Em organizações globais, a legislação local pode restringir ações corretivas como encerrar instalações ou despedir trabalhadores."}],"correct":["B","D","E"],"optionFeedback":{"A":"Incorreta. O Slide 25 destaca confidencialidade, utilização de tecnologia e roubo.","B":"Correta. Corresponde literalmente aos três itens apresentados no Slide 25.","C":"Incorreta. O Slide 27 enumera explicitamente diferenças transculturais, privacidade, má conduta, violência no local de trabalho e interações com o cliente.","D":"Correta. Define o papel do gabinete de compliance e do Compliance Officer nas organizações contemporâneas.","E":"Correta. Os limites legais locais explicam porque a ação corretiva varia fortemente entre países."},"explanation":"Os Slides 24–27 sintetizam cinco grandes desafios atuais do controlo: diferenças transculturais (medição e ação corretiva), privacidade no local de trabalho, más condutas (confidencialidade, tecnologia e roubo), violência laboral e interações com clientes, complementados pela governação corporativa e pelo compliance.","refs":["Slides 24–27","Robbins Cap. 18.5"]}]},{"id":"final","kind":"final","chapterRef":"Tema 11","title":"Teste Final Integrador — Controlo","slidesRange":"Slides 4–27","timeLimitMinutes":30,"description":"Prova global integradora de todo o Tema 11: natureza e ciclo do controlo, tolerâncias, ações corretivas, medidas de desempenho e feedback/disciplina, tipos temporais e ferramentas (rácios, MIS, BSC, benchmarking, média sociais), técnicas de alocação de recursos (orçamentos, Gantt, PERT, breakeven, cenários) e desafios contemporâneos.","questions":[{"id":1,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"A proprietária de uma rede de lavandarias recusa delegar a gestão diária aos chefes de loja por recear perder o controlo sobre a qualidade e a caixa.","prompt":"Segundo o Slide 5, como resolve um sistema de controlo eficaz este dilema?","options":[{"key":"A","text":"Fornece informação e feedback contínuo que capacita os funcionários e dá segurança para delegar."},{"key":"B","text":"Elimina a necessidade de definir padrões no planeamento antes de delegar."},{"key":"C","text":"Transfere toda a responsabilidade final da proprietária para os operadores de loja."},{"key":"D","text":"Substitui a delegação pela presença física permanente da proprietária em todas as lojas."}],"correct":"A","optionFeedback":{"A":"Correta. Uma das três razões da importância do controlo é a capacitação dos funcionários (empowerment), permitindo delegar com retorno fiável.","B":"Incorreta. O controlo pressupõe sempre padrões previamente estabelecidos no planeamento.","C":"Incorreta. Delegar autoridade nunca apaga a responsabilidade final do gestor.","D":"Incorreta. Pelo contrário, um bom sistema de controlo liberta o gestor da vigilância presencial constante."},"explanation":"O Slide 5 e Robbins Cap. 18.1 destacam que muitos gestores hesitam em delegar porque mantêm a responsabilidade final. Um sistema de controlo bem desenhado devolve informação e feedback contínuo, potenciando o desempenho e capacitando os colaboradores.","refs":["Slides 5 e 26","Robbins Cap. 18.1"]},{"id":2,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considera as seguintes afirmações sobre o fluxograma de decisão do processo de controlo (Slides 7, 12 e 14):","statements":["Se o padrão não está a ser atingido, o passo seguinte é verificar se a variação ainda é aceitável.","Quando uma variação inaceitável resulta de um padrão realista, identifica-se a causa e corrige-se o desempenho.","Quando uma equipa supera sistematicamente a meta sem esforço, o fluxograma impede qualquer revisão do padrão para cima."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e III são verdadeiras."},{"key":"B","text":"Apenas II e III são verdadeiras."},{"key":"C","text":"Apenas I e II são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"C","optionFeedback":{"A":"Incorreta. A afirmação III é falsa: o Slide 14 recomenda reajustar metas demasiado fáceis para cima.","B":"Incorreta. A afirmação I é verdadeira e a afirmação III é falsa.","C":"Correta. I e II reproduzem exatamente a lógica decisória do fluxograma dos Slides 7 e 12.","D":"Incorreta. A revisão de padrões abrange tanto metas irrealisticamente altas como metas demasiado fáceis."},"explanation":"No fluxograma do Slide 7, desvios fora da variação aceitável exigem avaliar se o padrão é aceitável: se for, investiga-se a causa e corrige-se o desempenho; se não for, revê-se o padrão — incluindo elevá-lo quando é sistematicamente ultrapassado por ser fácil demais (Slide 14).","refs":["Slides 7, 12 e 14","Robbins Cap. 18.2"]},{"id":3,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Na fase de medição do processo de controlo, a observação pessoal é a fonte de informação mais rápida e completamente isenta de enviesamentos percetivos.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"B","optionFeedback":{"A":"Incorreta. Apesar de oferecer conhecimento em primeira mão, a observação pessoal tem limites conhecidos de tempo e subjetividade.","B":"Correta. A observação pessoal consome muito tempo, sofre de enviesamentos percetivos e pode ser sentida como intrusiva."},"explanation":"Segundo o Slide 8 e Robbins Cap. 18.2, a observação pessoal proporciona informação direta e não filtrada, mas consome tempo, está sujeita a enviesamentos pessoais do observador e pode gerar desconforto nos trabalhadores.","refs":["Slide 8","Robbins Cap. 18.2"]},{"id":4,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Uma serralharia fabrica parafusos com padrão de 4,00 cm de comprimento e nível de tolerância de ±0,08 cm. Um lote medido apresenta 4,11 cm.","prompt":"Que conclusão resulta da fase de comparação (Slides 10–11)?","options":[{"key":"A","text":"O lote é aceitável porque qualquer desvio positivo acima do padrão é benéfico."},{"key":"B","text":"O intervalo aceitável situa-se entre 3,84 cm e 4,16 cm, dispensando ação."},{"key":"C","text":"Não é possível comparar porque os níveis de tolerância só se aplicam a percentagens."},{"key":"D","text":"O lote ultrapassou o limite superior aceitável de 4,08 cm e exige intervenção."}],"correct":"D","optionFeedback":{"A":"Incorreta. Em especificações dimensionais, exceder o limite superior torna o produto defeituoso tal como ficar abaixo do mínimo.","B":"Incorreta. Somar e subtrair 0,08 cm a 4,00 cm define a faixa de 3,92 cm a 4,08 cm.","C":"Incorreta. O Slide 11 mostra tolerâncias em centímetros, minutos, faltas por trimestre e percentagens.","D":"Correta. Como 4,11 cm excede o limite superior de 4,08 cm (4,00 + 0,08), a variação não é aceitável."},"explanation":"A fase de comparação calcula desvios face ao padrão e verifica se os limites superior e inferior aceitáveis foram ultrapassados (Slides 10–11). Com padrão 4,00 cm e tolerância ±0,08 cm, a faixa aceitável vai de 3,92 cm a 4,08 cm, pelo que 4,11 cm exige ação corretiva.","refs":["Slides 10–11","Teixeira (2017)"]},{"id":5,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"O que distingue essencialmente a ação corretiva permanente da ação corretiva imediata (Slide 13)?","options":[{"key":"A","text":"A ação corretiva permanente altera sempre o padrão sem investigar o desempenho."},{"key":"B","text":"A ação corretiva permanente examina como e porquê o desvio ocorreu antes de eliminar a sua fonte."},{"key":"C","text":"A ação corretiva imediata é aplicada exclusivamente pela administração de topo."},{"key":"D","text":"A ação corretiva permanente consiste em não fazer nada durante vários meses."}],"correct":"B","optionFeedback":{"A":"Incorreta. Alterar o padrão é a terceira opção de agir (Slide 14), não ação corretiva permanente sobre o desempenho.","B":"Correta. Reproduz o Slide 13: a ação permanente diagnostica a causa raiz do desvio, enquanto a imediata repõe o desempenho na hora.","C":"Incorreta. Chefias operacionais aplicam frequentemente ações corretivas imediatas para retomar a atividade.","D":"Incorreta. «Não fazer nada» é uma opção separada reservada a variações dentro da tolerância."},"explanation":"O Slide 13 contrasta a ação corretiva imediata (corrige o problema no momento para repor o desempenho) com a ação corretiva permanente (basic corrective action em Robbins), que analisa como e por que razão ocorreu o desvio para corrigir definitivamente a sua fonte.","refs":["Slide 13","Robbins Cap. 18.2"]},{"id":6,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considera as seguintes afirmações sobre as medidas de desempenho organizacional (Slide 15 / Cap. 18.3):","statements":["A produtividade mede o rácio entre bens ou serviços produzidos e os inputs necessários para os gerar.","A eficácia organizacional avalia quão adequadas são as metas escolhidas e em que medida estão a ser cumpridas.","Os rankings da indústria substituem por completo a necessidade de medir produtividade ou eficácia interna."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e II são verdadeiras."},{"key":"B","text":"Apenas I e III são verdadeiras."},{"key":"C","text":"Apenas II e III são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"A","optionFeedback":{"A":"Correta. I e II definem com exatidão produtividade e eficácia; os rankings complementam, mas nunca substituem, essas medidas internas.","B":"Incorreta. A afirmação II é verdadeira e a afirmação III é falsa.","C":"Incorreta. A afirmação I é verdadeira e a afirmação III é falsa.","D":"Incorreta. As três medidas do Slide 15 funcionam em conjunto para captar dimensões distintas do desempenho."},"explanation":"O desempenho organizacional é avaliado de forma complementar por produtividade (Outputs / Inputs), eficácia organizacional (adequação e cumprimento das metas) e rankings da indústria (comparação externa face a pares).","refs":["Slide 15","Robbins Cap. 18.3"]},{"id":7,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Um jovem técnico de manutenção atrasa-se pela primeira vez num procedimento de segurança. O chefe reúne em privado, explica o porquê da norma e regista um aviso oral.","prompt":"Que princípio do controlo de desempenho dos trabalhadores (Cap. 18.3) está a ser seguido corretamente?","options":[{"key":"A","text":"Ação disciplinar máxima imediata para eliminar riscos futuros."},{"key":"B","text":"Feedback diferido para a avaliação anual sem intervenção no momento."},{"key":"C","text":"Ação disciplinar progressiva orientada para o compromisso e proporcionalidade da sanção."},{"key":"D","text":"Revisão do padrão de segurança para acomodar o atraso."}],"correct":"C","optionFeedback":{"A":"Incorreta. A sanção máxima numa primeira falta leve viola o princípio da proporcionalidade.","B":"Incorreta. O chefe atuou de forma atempada, não adiando a conversa para o fim do ano.","C":"Correta. Iniciar pelo aviso oral, explicar o porquê da regra e documentar aplica rigorosamente a ação disciplinar progressiva.","D":"Incorreta. A norma de segurança foi mantida e explicada, não reduzida."},"explanation":"A ação disciplinar progressiva procura aplicar a penalização mínima adequada (começando pelo aviso oral e subindo até despedimento apenas perante reincidência ou gravidade extrema) enquanto explica o racional da norma para gerar compromisso.","refs":["Robbins Cap. 18.3"]},{"id":8,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Na gestão de colaboradores desafiantes, controlar as próprias emoções, praticar o confronto educado e aplicar reforço positivo são táticas recomendadas para travar a escalada de conflito.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"A","optionFeedback":{"A":"Correta. Juntamente com limitar contactos presenciais usando canais escritos quando adequado, formam os quatro passos do exercício de competências.","B":"Incorreta. Reagir com raiva escala o conflito; racionalidade, limites firmes e reforço positivo constituem a resposta recomendada."},"explanation":"O caso oficial de gestão de colaboradores desafiantes (Robbins Cap. 18 / Dossier p. 48) recomenda quatro táticas: não deixar as emoções mandar, limitar contacto usando canais escritos quando apropriado, praticar confronto educado e usar reforço positivo.","refs":["Robbins Cap. 18 (Skills Exercise)","Dossier Casos Práticos p. 48"]},{"id":9,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"Qual correspondência entre momento temporal, designação nos slides e função do controlo está totalmente correta (Slides 16 e 27)?","options":[{"key":"A","text":"Antes → Controlo de outputs → corrige problemas depois de acontecerem."},{"key":"B","text":"Durante → Controlo de inputs → antecipa problemas antes do arranque."},{"key":"C","text":"Depois → Controlo corrente → corrige problemas no instante em que ocorrem."},{"key":"D","text":"Antes → Controlo de inputs (antecipa); Durante → Controlo do processo/corrente (corrige enquanto ocorre); Depois → Controlo de outputs (corrige após ocorrer)."}],"correct":"D","optionFeedback":{"A":"Incorreta. O controlo de outputs ocorre depois da atividade, não antes.","B":"Incorreta. O controlo de inputs ocorre antes da atividade, não durante.","C":"Incorreta. O controlo corrente (ou do processo) ocorre durante a atividade, não depois.","D":"Correta. Articula com rigor absoluto o Slide 16 («Controlo do Processo») e o Slide 27 («Controlo corrente»)."},"explanation":"Segundo o espaço temporal (Slides 16 e 27), o controlo divide-se em controlo de inputs (antes — feedforward, antecipa problemas), controlo do processo ou corrente (durante — concurrent, corrige enquanto acontece) e controlo de outputs (depois — feedback, corrige após ocorrer).","refs":["Slides 16 e 27","Robbins Cap. 18.4"]},{"id":10,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Uma transportadora regista 800 000 € de vendas anuais, 48 000 € de resultado líquido e 400 000 € de ativo total.","prompt":"Quais são os valores da margem líquida e do retorno do investimento (ROI)?","options":[{"key":"A","text":"Margem líquida de 12,0% e ROI de 6,0%."},{"key":"B","text":"Margem líquida de 6,0% e ROI de 12,0%."},{"key":"C","text":"Margem líquida de 50,0% e ROI de 2,0x."},{"key":"D","text":"Margem líquida de 6,0% e ROI de 20,0%."}],"correct":"B","optionFeedback":{"A":"Incorreta. Troca os denominadores: 12% é o ROI (sobre o ativo total) e 6% é a margem líquida (sobre as vendas).","B":"Correta. Margem líquida = 48 000 / 800 000 = 6,0%; ROI = 48 000 / 400 000 = 12,0%.","C":"Incorreta. 2,0x corresponde à rotação do ativo total (800 000 / 400 000), não ao ROI.","D":"Incorreta. O ROI é 48 000 / 400 000 = 12,0%, não 20,0%."},"explanation":"Os dois rácios de rentabilidade (Exhibit 18-9 de Robbins) dividem ambos o resultado líquido: a margem líquida pelas vendas (48 000 / 800 000 = 6,0%) e o ROI pelo ativo total (48 000 / 400 000 = 12,0%).","refs":["Slide 17","Robbins Cap. 18.4 (Exhibit 18-9)"]},{"id":11,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considera as seguintes afirmações sobre ferramentas de controlo organizacional (Slide 17 / Cap. 18.4):","statements":["Os MIS (Management Information Systems) focam o fornecimento regular de informação processada para controlar processos internos.","O Balanced Scorecard combina as perspetivas financeira, cliente, processos internos e inovação/crescimento.","Os média sociais servem exclusivamente para publicidade institucional, sem utilidade de feedback ou gestão de crises."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e III são verdadeiras."},{"key":"B","text":"Apenas II e III são verdadeiras."},{"key":"C","text":"I, II e III são verdadeiras."},{"key":"D","text":"Apenas I e II são verdadeiras."}],"correct":"D","optionFeedback":{"A":"Incorreta. A afirmação III é falsa: o Slide 17 destaca os média sociais precisamente pelo feedback na relação com o cliente.","B":"Incorreta. A afirmação I é verdadeira e a afirmação III é falsa.","C":"Incorreta. As redes sociais são hoje um canal imediato de feedback do cliente e resposta rápida em crises.","D":"Correta. I e II sintetizam fielmente o papel dos MIS e do Balanced Scorecard no Slide 17."},"explanation":"O Slide 17 apresenta seis ferramentas complementares de controlo: orçamentos e rácios (financeiro), MIS (processos internos), Balanced Scorecard (4 perspetivas), benchmarking (melhores práticas) e média sociais (feedback rápido com clientes).","refs":["Slides 17 e 27","Robbins Cap. 18.4–18.5"]},{"id":12,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Um orçamento desempenha um duplo papel na gestão: serve como técnica de planeamento ao alocar recursos futuros e como ferramenta de controlo ao fornecer padrões quantitativos.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"A","optionFeedback":{"A":"Correta. Ao traduzir atividades diversas em planos numéricos, o orçamento orienta a alocação prévia e permite medir desvios posteriores.","B":"Incorreta. Nos slides, os orçamentos aparecem tanto nas ferramentas de controlo (Slide 17) como nas técnicas de alocação/planeamento (Slides 18–19)."},"explanation":"O orçamento é um plano numérico de alocação de recursos para atividades específicas (Slide 19) que atua simultaneamente no planeamento e no controlo financeiro (Slide 17), impondo disciplina e fornecendo padrões objetivos de comparação.","refs":["Slides 17–19","Robbins Cap. 18.4 e 18A.2"]},{"id":13,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"","prompt":"Qual é a principal diferença metodológica entre orçamento incremental e orçamento base zero (Slide 19)?","options":[{"key":"A","text":"O incremental parte do orçamento atual justificando apenas acréscimos; o base zero parte de zero justificando toda a despesa."},{"key":"B","text":"O incremental só se usa em empresas industriais; o base zero só se usa em serviços públicos."},{"key":"C","text":"O incremental proíbe custos fixos; o base zero proíbe custos variáveis."},{"key":"D","text":"O base zero copia automaticamente os valores do ano anterior com uma correção de inflação."}],"correct":"A","optionFeedback":{"A":"Correta. Sintetiza literalmente as duas abordagens orçamentais apresentadas no Slide 19.","B":"Incorreta. Ambas as técnicas podem ser aplicadas em qualquer setor privado ou público.","C":"Incorreta. Nenhuma das abordagens elimina custos fixos ou variáveis; diferem na forma de justificar verbas.","D":"Incorreta. Copiar a base histórica do ano anterior é característica do orçamento incremental, não do base zero."},"explanation":"O Slide 19 opõe o orçamento incremental (que usa o orçamento atual como ponto de partida e foca pedidos adicionais) ao orçamento base zero (ZBB), que parte do zero em cada ciclo para impedir a perpetuação automática de despesas ineficientes.","refs":["Slide 19","Robbins Cap. 18A.2"]},{"id":14,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Num projeto digital há dois percursos paralelos: Ramo 1 (P=4, Q=6, S=3 semanas) e Ramo 2 (P=4, R=9, S=3 semanas).","prompt":"Qual é a duração do caminho crítico e qual a folga da atividade Q?","options":[{"key":"A","text":"Caminho crítico de 13 semanas; folga de Q igual a 0 semanas."},{"key":"B","text":"Caminho crítico de 16 semanas; folga de Q igual a 0 semanas."},{"key":"C","text":"Caminho crítico de 16 semanas; folga de Q igual a 3 semanas."},{"key":"D","text":"Caminho crítico de 22 semanas; folga de Q igual a 6 semanas."}],"correct":"C","optionFeedback":{"A":"Incorreta. 13 semanas é o percurso mais curto (P-Q-S), mas o caminho crítico é sempre o percurso mais longo.","B":"Incorreta. A duração crítica é 16 semanas, mas como Q está fora do caminho crítico dispõe de folga positiva.","C":"Correta. O percurso mais longo é P-R-S (4 + 9 + 3 = 16 semanas); o ramo P-Q-S soma 13 semanas, dando 16 − 13 = 3 semanas de folga a Q.","D":"Incorreta. Não se somam todos os ramos paralelos; calcula-se a duração de cada percurso completo."},"explanation":"Numa Rede PERT (Slide 23), o caminho crítico é a sequência mais longa de atividades (P-R-S = 16 semanas, folga zero), determinando a duração mínima do projeto. O ramo paralelo P-Q-S demora 13 semanas, conferindo à atividade Q uma folga de 3 semanas sem atrasar o prazo final.","refs":["Slide 23","Robbins Cap. 18A.2"]},{"id":15,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considera as seguintes afirmações sobre planeamento temporal e gestão de projetos (Slides 21–22 / Cap. 18A.2):","statements":["Um projeto é um conjunto único e temporário de atividades com início e fim definidos.","Na variação do Gráfico de Gantt chamada Gráfico de Carga, o foco passa a ser a utilização de capacidade de departamentos ou pessoas.","O Gráfico de Gantt clássico não permite comparar o progresso real das tarefas com o que foi inicialmente planeado."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e III são verdadeiras."},{"key":"B","text":"Apenas I e II são verdadeiras."},{"key":"C","text":"Apenas II e III são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"B","optionFeedback":{"A":"Incorreta. A afirmação III é falsa: comparar progresso real com planeado ao longo do tempo é precisamente a função do Gráfico de Gantt.","B":"Correta. I define projeto com rigor e II caracteriza corretamente o Gráfico de Carga (load chart).","C":"Incorreta. A afirmação I é verdadeira e a afirmação III contradiz o Slide 21.","D":"Incorreta. O Slide 21 define explicitamente o Gráfico de Gantt como representação da produção real e planeada ao longo do tempo."},"explanation":"O planeamento temporal combina o Gráfico de Gantt (progresso real vs. planeado por atividade), o Gráfico de Carga (utilização de capacidade por recurso/departamento) e a gestão de projetos únicos e temporários com início e fim definidos.","refs":["Slides 21–22","Robbins Cap. 18A.2"]},{"id":16,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Uma gráfica digital tem 48 000 € de custos fixos anuais, vende cada catálogo a 20 € e suporta 8 € de custos variáveis por exemplar.","prompt":"Qual é o volume e a receita correspondentes ao ponto crítico (breakeven)?","options":[{"key":"A","text":"2 400 catálogos e 48 000 € de receita."},{"key":"B","text":"6 000 catálogos e 120 000 € de receita."},{"key":"C","text":"4 000 catálogos e 48 000 € de receita."},{"key":"D","text":"4 000 catálogos e 80 000 € de receita."}],"correct":"D","optionFeedback":{"A":"Incorreta. 2 400 resulta de dividir custos fixos pelo preço (48 000 / 20), ignorando os 8 € de custo variável.","B":"Incorreta. 6 000 resulta de dividir custos fixos pelo custo variável (48 000 / 8).","C":"Incorreta. O volume de 4 000 catálogos está certo, mas a receita de equilíbrio é 4 000 × 20 € = 80 000 €, pois também tem de cobrir 32 000 € de custos variáveis.","D":"Correta. BE = 48 000 / (20 − 8) = 4 000 catálogos; receita de equilíbrio = 4 000 × 20 € = 80 000 €."},"explanation":"Pela fórmula BE = TFC / (P − VC), a margem de contribuição unitária é 20 € − 8 € = 12 €, resultando em 48 000 / 12 = 4 000 catálogos. Multiplicando pelo preço de venda (20 €), a receita de ponto crítico é 80 000 €, igualando exatamente custos fixos (48 000 €) mais custos variáveis (32 000 €).","refs":["Slide 18","Robbins Cap. 18A.2"]},{"id":17,"type":"tf","typeLabel":"Verdadeiro/Falso","scenario":"","prompt":"Nas organizações globais, as diferenças nos sistemas de controlo manifestam-se quase exclusivamente na definição abstrata das metas, mantendo-se a medição e a ação corretiva idênticas entre países.","options":[{"key":"A","text":"Verdadeiro"},{"key":"B","text":"Falso"}],"correct":"B","optionFeedback":{"A":"Incorreta. O Slide 24 afirma precisamente o contrário quanto às etapas onde ocorrem as maiores diferenças.","B":"Correta. As diferenças globais nos sistemas de controlo ocorrem principalmente na medição e na ação corretiva."},"explanation":"Segundo o Slide 24 e Robbins Cap. 18.5, distância geográfica, grau tecnológico, comparabilidade de custos e restrições legais locais fazem com que as grandes diferenças transculturais do controlo residam na medição e na ação corretiva.","refs":["Slides 24 e 27","Robbins Cap. 18.5"]},{"id":18,"type":"mcq","typeLabel":"Escolha múltipla","scenario":"Considera as seguintes afirmações sobre privacidade, roubo interno e governação corporativa (Slides 25 e 27 / Cap. 18.5):","statements":["As três más condutas destacadas no Slide 25 são confidencialidade, utilização de tecnologia e roubo.","A governação corporativa protege os interesses de proprietários e acionistas através de conselhos independentes, transparência financeira e compliance.","A violência no local de trabalho e as interações com o cliente não constam na revisão final dos desafios do controlo (Slide 27)."],"prompt":"Qual das opções está correta?","options":[{"key":"A","text":"Apenas I e II são verdadeiras."},{"key":"B","text":"Apenas I e III são verdadeiras."},{"key":"C","text":"Apenas II e III são verdadeiras."},{"key":"D","text":"I, II e III são verdadeiras."}],"correct":"A","optionFeedback":{"A":"Correta. I e II refletem exatamente o Slide 25 e Robbins Cap. 18.5; III é falsa porque ambos os temas constam literalmente no Slide 27.","B":"Incorreta. A afirmação II é verdadeira e a afirmação III contradiz o Slide 27.","C":"Incorreta. A afirmação I é verdadeira e a afirmação III é falsa.","D":"Incorreta. O Slide 27 enumera explicitamente violência no local de trabalho e interações com o cliente."},"explanation":"O Slide 25 lista confidencialidade, utilização de tecnologia e roubo como más condutas centrais, o Slide 27 acrescenta diferenças transculturais, privacidade, violência laboral e interações com clientes, e Robbins Cap. 18.5 completa o quadro com os três pilares da governação corporativa.","refs":["Slides 25 e 27","Robbins Cap. 18.5"]},{"id":19,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Integrando os Capítulos 1 e 2 (ciclo de controlo e medição de desempenho, Slides 4–15), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"O controlo é a primeira função da cadeia funcional da gestão, precedendo o planeamento."},{"key":"B","text":"A eficácia organizacional avalia a adequação das metas escolhidas e o grau do seu cumprimento."},{"key":"C","text":"No processo de controlo, escolher o que medir é considerado mais crítico do que escolher como medir."},{"key":"D","text":"Os relatórios orais têm como principal vantagem ser automaticamente arquivados em formato formal imutável."},{"key":"E","text":"A maioria dos colaboradores tende a subavaliar o seu próprio desempenho muito abaixo da mediana."}],"correct":["B","C"],"optionFeedback":{"A":"Incorreta. O controlo é o elo final na cadeia funcional da gestão (Slide 5), vindo depois do planeamento, organização e direção.","B":"Correta. Distingue eficácia (adequação e alcance das metas) de produtividade (Outputs / Inputs).","C":"Correta. Princípio literal do Slide 8: critérios errados comprometem todo o controlo.","D":"Incorreta. A dificuldade de arquivo é justamente um limite dos relatórios orais; arquivar com facilidade é vantagem dos escritos.","E":"Incorreta. O enviesamento típico vai no sentido contrário: o trabalhador médio autoavalia-se perto do percentil 75."},"explanation":"Os Capítulos 1 e 2 ligam o ciclo de controlo às medidas de desempenho: o controlo fecha a cadeia iniciada no planeamento, depende criticamente do que é medido (Slide 8) e distingue produtividade de eficácia organizacional (Slide 15).","refs":["Slides 5, 8 e 15","Robbins Cap. 18.1–18.3"]},{"id":20,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre tipos temporais e ferramentas de controlo organizacional (Slides 16–17 e 27 / Cap. 18.4), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"O controlo de inputs antecipa problemas antes da atividade, sendo o mais desejável mas exigindo informação prévia rigorosa."},{"key":"B","text":"Os rácios de alavancagem incluem a liquidez geral e a rotação de inventários."},{"key":"C","text":"O controlo de informação engloba tanto o uso de MIS para apoiar decisões como a proteção contra ciberataques."},{"key":"D","text":"O benchmarking procura melhores práticas em concorrentes, organizações de outros setores ou unidades internas."},{"key":"E","text":"A supervisão direta constitui um exemplo típico de controlo de outputs aplicado apenas após concluir a obra."}],"correct":["A","C","D"],"optionFeedback":{"A":"Correta. Resume a vantagem e o limite central do controlo de inputs (feedforward).","B":"Incorreta. Alavancagem agrupa endividamento e cobertura de juros; liquidez geral é liquidez e rotação de inventários é atividade.","C":"Correta. Reflete a dupla perspetiva do controlo de informação (ferramenta de gestão via MIS e ativo vulnerável a proteger).","D":"Correta. Abrange tanto benchmarking externo (concorrentes ou não) como benchmarking interno.","E":"Incorreta. A supervisão direta é a forma mais conhecida de controlo do processo/corrente (durante a atividade)."},"explanation":"O painel de controlo do Capítulo 3 articula os três tempos (inputs, processo/corrente e outputs) com ferramentas complementares: rácios financeiros agrupados em quatro objetivos, MIS e cibersegurança, Balanced Scorecard, benchmarking e média sociais.","refs":["Slides 16–17 e 27","Robbins Cap. 18.4"]},{"id":21,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre técnicas para alocar recursos (Slides 18–23 / Cap. 18A), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"Nos slides oficiais, os recursos de uma organização excluem ativos intangíveis e estruturais/culturais."},{"key":"B","text":"Numa Rede PERT, qualquer atividade fora do caminho crítico tem folga igual a zero."},{"key":"C","text":"Entre as sugestões para potenciar a orçamentação consta usar software apropriado e manter flexibilidade."},{"key":"D","text":"A projeção de cenários prepara planos contingentes para futuros plausíveis, mas não prevê todas as aberrações aleatórias."},{"key":"E","text":"No cálculo do ponto crítico (breakeven), aumentar o custo variável unitário reduz o volume necessário para atingir o equilíbrio."}],"correct":["C","D"],"optionFeedback":{"A":"Incorreta. O Slide 18 inclui explicitamente ativos financeiros, físicos, humanos, intangíveis e estruturais/culturais.","B":"Incorreta. As atividades com folga zero são exatamente as que pertencem ao caminho crítico; as restantes possuem folga positiva.","C":"Correta. Ambas constam literalmente entre as sete sugestões do Slide 20 para potenciar o processo de orçamentação.","D":"Correta. A projeção de cenários exige complemento de sistemas de alerta precoce perante eventos totalmente inesperados.","E":"Incorreta. Aumentar VC reduz a margem de contribuição (P − VC), exigindo vender mais unidades para cobrir os custos fixos."},"explanation":"As técnicas de alocação de recursos (Slides 18–23) mobilizam cinco categorias de ativos através de orçamentação flexível orientada por metas, agendamento por Gantt/Carga/PERT (caminho crítico com folga zero), análise breakeven e projeção de cenários apoiada em alertas precoces.","refs":["Slides 18–23","Robbins Cap. 18A.2–18A.3"]},{"id":22,"type":"multi","typeLabel":"Múltipla seleção","scenario":"","prompt":"Sobre desafios contemporâneos do controlo e governação corporativa (Slides 24–27 / Cap. 18.5), seleciona todas as afirmações corretas.","options":[{"key":"A","text":"Comparar diretamente o custo salarial por peça entre uma fábrica manual e outra altamente robotizada garante sempre rigor comparativo."},{"key":"B","text":"A prevenção do roubo interno pode articular controlo de inputs (seleção e políticas), controlo corrente (linhas de denúncia) e outputs (redesenhar controlos)."},{"key":"C","text":"Produtividade, prevenção de ambiente hostil e proteção de segredos comerciais são motivos que justificam a monitorização eletrónica."},{"key":"D","text":"A lei Sarbanes-Oxley (2002) dispensou o CEO e o CFO de certificar pessoalmente as demonstrações financeiras."},{"key":"E","text":"Em organizações globais, a distância geográfica tende a reforçar o recurso a relatórios formais enviados eletronicamente."}],"correct":["B","C","E"],"optionFeedback":{"A":"Incorreta. Esse é precisamente o erro clássico de falta de comparabilidade entre contextos produtivos distintos.","B":"Correta. O combate eficaz ao roubo interno combina medidas antes, durante e depois da ocorrência.","C":"Correta. São as três justificações legítimas da monitorização laboral, que deve contudo ser transparente e proporcional.","D":"Incorreta. A lei Sarbanes-Oxley fez exatamente o oposto: obrigou CEO e CFO a certificar pessoalmente a veracidade financeira.","E":"Correta. Sem observação direta na sede, as multinacionais recorrem fortemente a relatórios formais por via eletrónica."},"explanation":"Os desafios atuais do controlo combinam complexidade global (distância, formalização, tecnologia, leis locais e comparabilidade), ética na monitorização tecnológica, combate ao roubo interno nos três tempos e governação corporativa robusta.","refs":["Slides 24–27","Robbins Cap. 18.5"]},{"id":23,"type":"short","typeLabel":"Resposta curta","scenario":"Numa rede de clínicas, a direção só avalia o lucro trimestral, compensa atrasos com horas extraordinárias mensais sem investigar causas e deixa gastar todo o orçamento em dezembro.","prompt":"Diagnostica as falhas de controlo integrando ação corretiva imediata vs. permanente, tipos temporais de controlo, Balanced Scorecard e abordagem orçamental, propondo correções.","modelAnswer":"A direção depende excessivamente de controlo de outputs (lucro trimestral tardio) e limita-se a ações corretivas imediatas (horas extraordinárias) sem investigar a causa raiz dos atrasos (ação corretiva permanente). Além disso, focar apenas finanças cria miopia, exigindo um Balanced Scorecard com indicadores de clientes, processos internos e inovação, apoiado em controlo de inputs e corrente. Finalmente, o desperdício em dezembro resulta de orçamento incremental, devendo adotar-se orçamento base zero (ZBB) guiado pelas metas.","rubric":["Distingue ação corretiva imediata (horas extraordinárias paliativas) de ação corretiva permanente (identificar e corrigir a causa raiz dos tempos de espera fora de tolerância).","Identifica a dependência excessiva de controlo de outputs e de indicadores financeiros, propondo controlo de inputs/corrente e Balanced Scorecard (4 perspetivas).","Diagnostica o incentivo perverso do orçamento incremental no gasto de dezembro e propõe orçamento base zero (ZBB) alinhado com a regra de que as metas direcionam o orçamento."],"maxChars":600,"explanation":"O caso cruza os Capítulos 1, 3 e 4 (Slides 13, 16–20): apagar fogos com remendos imediatos, medir apenas lucro tardio e perpetuar orçamentos incrementais são falhas típicas corrigidas por ação corretiva permanente, Balanced Scorecard, controlo preventivo/corrente e orçamento base zero.","refs":["Slides 13, 16–20","Robbins Cap. 18.2, 18.4 e 18A.2"]},{"id":24,"type":"short","typeLabel":"Resposta curta","scenario":"Perante quebras de inventário numa filial estrangeira, a sede instalou software oculto de registo de teclas sem aviso e despediu logo um operador por um primeiro atraso leve.","prompt":"Analisa criticamente esta atuação articulando controlo global, privacidade no trabalho, prevenção do roubo interno nos três tempos e ação disciplinar progressiva.","modelAnswer":"A sede desrespeita os limites éticos e legais da monitorização tecnológica e do controlo global: a vigilância deve assentar em políticas claras, comunicadas antecipadamente e proporcionais, respeitando ainda restrições legais locais na ação corretiva. Para combater o roubo interno (até 85% das fraudes), deve combinar inputs (seleção, políticas e segregação de funções), controlo corrente (linhas de denúncia e respeito) e outputs (auditoria e redesenho de controlos). Já o despedimento imediato por um primeiro atraso leve viola a ação disciplinar progressiva, que exige começar por aviso oral documentado.","rubric":["Critica a monitorização secreta exigindo políticas transparentes, comunicação prévia e proporcionalidade, enquadrando as diferenças globais na medição e ação corretiva (legislação local).","Propõe prevenção estruturada do roubo interno nos três tempos (inputs, processo/corrente e outputs), em vez de hipervigilância oculta.","Identifica a violação da ação disciplinar progressiva no despedimento imediato por falta leve, indicando a escada proporcional (iniciando no aviso oral documentado)."],"maxChars":600,"explanation":"A resposta integra os Capítulos 2 e 5 (Slides 16, 24–25 e 27): controlo eficaz em contexto global exige respeitar leis locais, adotar monitorização tecnológica transparente, combater o roubo interno nos três tempos do controlo e aplicar disciplina progressiva proporcional.","refs":["Slides 16, 24–25 e 27","Robbins Cap. 18.3 e 18.5"]}]}]}</script>
+  <script>
+    "use strict";
+
+    const data = JSON.parse(document.getElementById("quiz-payload").textContent);
+    const payload = data && typeof data === "object" ? data : null;
+    const app = document.getElementById("app");
+    const resetDialog = document.getElementById("reset-dialog");
+    const finishDialog = document.getElementById("finish-dialog");
+    const finishSummary = document.getElementById("finish-summary");
+    const copyDialog = document.getElementById("copy-dialog");
+    const copyOutput = document.getElementById("copy-output");
+    const emptyState = () => ({ index: 0, answers: {}, started: false, elapsedMs: 0, completedAt: "", flagged: [] });
+    let activeClock = null;
+    let activeTest = null;
+    let storageUnavailable = false;
+
+    const ICONS = {
+      back: '<path d="M15 18l-6-6 6-6"/>',
+      flag: '<path d="M5 21V4"/><path d="M5 4.5c2.8-1.5 5.2 1.5 8 0s4.6-.9 6 0v8.6c-1.4-.9-3.2-1.5-6 0s-5.2-1.5-8 0"/>',
+      pause: '<path d="M9 6v12M15 6v12"/>',
+      play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+      check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+      alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>',
+      copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+      print: '<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/>',
+      redo: '<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/>',
+      grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+      arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+      arrowLeft: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    };
+    const TYPE_ABBR = {
+      mcq: ["EM", "escolha múltipla"],
+      tf: ["V/F", "verdadeiro/falso"],
+      multi: ["MS", "múltipla seleção"],
+      short: ["RC", "resposta curta"],
+    };
+    const ROMAN = ["I", "II", "III", "IV"];
+    const isSingleChoice = question => question.type === "mcq" || question.type === "tf";
+
+    function readStorage() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(payload.storageKey));
+        return Object.assign(Object.create(null), saved);
+      } catch {
+        return Object.create(null);
+      }
+    }
+
+    function restore(module, saved) {
+      const state = emptyState();
+      if (!saved || typeof saved !== "object") return state;
+      if (Number.isInteger(saved.index) && saved.index >= 0 && saved.index < module.questions.length) {
+        state.index = saved.index;
+      }
+      state.started = saved.started === true;
+      if (Number.isFinite(saved.elapsedMs) && saved.elapsedMs >= 0) state.elapsedMs = saved.elapsedMs;
+      if (typeof saved.completedAt === "string" && Number.isFinite(Date.parse(saved.completedAt))) {
+        state.completedAt = saved.completedAt;
+      }
+      for (const question of module.questions) {
+        const answer = saved.answers?.[question.id];
+        if (question.type === "short" && typeof answer === "string") {
+          state.answers[question.id] = answer.slice(0, question.maxChars ?? 600);
+        } else if (isSingleChoice(question) && question.options.some(option => option.key === answer)) {
+          state.answers[question.id] = answer;
+        } else if (question.type === "multi" && Array.isArray(answer)) {
+          state.answers[question.id] = question.options.map(option => option.key).filter(key => answer.includes(key));
+        }
+      }
+      if (Array.isArray(saved.flagged)) {
+        const ids = new Set(module.questions.map(question => question.id));
+        state.flagged = [...new Set(saved.flagged)].filter(id => ids.has(id)).sort((a, b) => a - b);
+      }
+      return state;
+    }
+
+    const saved = payload ? readStorage() : Object.create(null);
+    const states = new Map((payload?.modules ?? []).map(module => [module.id, restore(module, saved[module.id])]));
+
+    function save(module) {
+      try {
+        const latest = readStorage();
+        latest[module.id] = states.get(module.id);
+        localStorage.setItem(payload.storageKey, JSON.stringify(latest));
+      } catch {
+        storageUnavailable = true;
+        const notice = document.getElementById("storage-notice");
+        if (notice) notice.hidden = false;
+      }
+    }
+
+    /* Utilitários de DOM */
+    function el(tag, className = "", text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text !== undefined) element.textContent = text;
+      return element;
+    }
+
+    function appendTo(parent, tag, className, text) {
+      const element = el(tag, className, text);
+      parent.append(element);
+      return element;
+    }
+
+    function icon(name) {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("class", "icon");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("focusable", "false");
+      svg.innerHTML = ICONS[name];
+      return svg;
+    }
+
+    function button(label, action, { variant = "", iconName = "", iconAfter = false } = {}) {
+      const element = el("button", variant);
+      element.type = "button";
+      setButtonContent(element, label, iconName, iconAfter);
+      if (action) element.addEventListener("click", action);
+      return element;
+    }
+
+    function setButtonContent(element, label, iconName = "", iconAfter = false) {
+      const text = el("span", "", label);
+      if (!iconName) element.replaceChildren(text);
+      else if (iconAfter) element.replaceChildren(text, icon(iconName));
+      else element.replaceChildren(icon(iconName), text);
+    }
+
+    function pill(text, tone = "neutral", className = "pill") {
+      return el("span", `${className} tone-${tone}`, text);
+    }
+
+    function focusHeading(heading, preventScroll = false) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll });
+    }
+
+    function openView(view, { focus = true } = {}) {
+      app.replaceChildren(view);
+      window.scrollTo(0, 0);
+      const heading = view.querySelector("h1");
+      if (focus && heading) focusHeading(heading, true);
+    }
+
+    function pageHeader(parent, eyebrow, title, description = "") {
+      const header = appendTo(parent, "header", "page-header");
+      appendTo(header, "p", "eyebrow", eyebrow);
+      appendTo(header, "h1", "", title);
+      if (description) appendTo(header, "p", "lede", description);
+      return header;
+    }
+
+    function statList(entries, className = "stats") {
+      const list = el("dl", className);
+      for (const [label, value, note] of entries) {
+        const pair = appendTo(list, "div");
+        appendTo(pair, "dt", "", label);
+        const dd = appendTo(pair, "dd", "", String(value));
+        if (note) appendTo(dd, "small", "", note);
+      }
+      return list;
+    }
+
+    function addStorageNotice(view, visible = storageUnavailable) {
+      const notice = appendTo(view, "p", "notice no-print", "O navegador bloqueou a gravação local. Mantém este ficheiro aberto para conservar a sessão.");
+      notice.id = "storage-notice";
+      notice.setAttribute("role", "status");
+      notice.hidden = !visible;
+    }
+
+    /* Correção */
+    function isAnswered(question, answer) {
+      return question.type === "multi" ? Boolean(answer?.length) : Boolean(answer?.trim());
+    }
+
+    function isCorrect(question, answer) {
+      if (isSingleChoice(question)) return answer === question.correct;
+      if (question.type === "multi") {
+        const selected = new Set(answer);
+        return selected.size === question.correct.length && question.correct.every(key => selected.has(key));
+      }
+      return false;
+    }
+
+    function score(module) {
+      const { answers } = states.get(module.id);
+      const result = { mcq: [0, 0], tf: [0, 0], multi: [0, 0], short: [0, 0], objective: [0, 0] };
+      for (const question of module.questions) {
+        const answer = answers[question.id];
+        const tally = result[question.type];
+        tally[1]++;
+        if (question.type === "short") {
+          if (isAnswered(question, answer)) tally[0]++;
+        } else if (isCorrect(question, answer)) {
+          tally[0]++;
+        }
+      }
+      result.objective = [0, 1].map(index => result.mcq[index] + result.tf[index] + result.multi[index]);
+      return result;
+    }
+
+    function percent(correct, total) {
+      return total ? Math.round(100 * correct / total).toLocaleString("pt-PT") + "%" : "—";
+    }
+
+    function duration(seconds) {
+      return [Math.floor(seconds / 60), seconds % 60].map(value => String(value).padStart(2, "0")).join(":");
+    }
+
+    function elapsedLabel(module) {
+      const seconds = Math.floor(states.get(module.id).elapsedMs / 1000);
+      const extra = seconds - module.timeLimitMinutes * 60;
+      return extra > 0 ? `${duration(seconds)} (mais ${duration(extra)})` : duration(seconds);
+    }
+
+    function dateLabel(state) {
+      return new Date(state.completedAt).toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" });
+    }
+
+    function composition(module) {
+      const tally = { mcq: 0, tf: 0, multi: 0, short: 0 };
+      for (const question of module.questions) tally[question.type]++;
+      return [["mcq", "escolha múltipla"], ["tf", "verdadeiro/falso"], ["multi", "múltipla seleção"], ["short", "resposta curta"]]
+        .filter(([kind]) => tally[kind] > 0)
+        .map(([kind, label]) => `${tally[kind]} ${label}`).join(" · ");
+    }
+
+    function compositionShort(module) {
+      const tally = { mcq: 0, tf: 0, multi: 0, short: 0 };
+      for (const question of module.questions) tally[question.type]++;
+      const span = el("span");
+      const parts = Object.keys(TYPE_ABBR).filter(kind => tally[kind] > 0);
+      parts.forEach((kind, index) => {
+        if (index) span.append(" · ");
+        const abbr = appendTo(span, "abbr", "", `${tally[kind]} ${TYPE_ABBR[kind][0]}`);
+        abbr.title = `${tally[kind]} de ${TYPE_ABBR[kind][1]}`;
+      });
+      return span;
+    }
+
+    function renderStatements(parent, statements) {
+      if (!Array.isArray(statements) || !statements.length) return;
+      const list = appendTo(parent, "ol", "statements");
+      statements.forEach((text, index) => {
+        const li = appendTo(list, "li");
+        appendTo(li, "span", "stmt-num", `${ROMAN[index] ?? index + 1}.`);
+        appendTo(li, "span", "prose", text);
+      });
+    }
+
+    function answeredCount(module) {
+      const { answers } = states.get(module.id);
+      return module.questions.filter(question => isAnswered(question, answers[question.id])).length;
+    }
+
+    function isHub() {
+      return payload.modules.length > 1;
+    }
+
+    function enter(module) {
+      if (isHub()) showTest(module);
+      else showIntro(module);
+    }
+
+    /* Ecrã 1 — Índice */
+    function showIndex({ focus = true } = {}) {
+      stopClock();
+      if (!isHub()) {
+        showIntro(payload.modules[0], { focus });
+        return;
+      }
+
+      const view = el("div", "wrap page");
+      const header = pageHeader(view, `${payload.courseCode} · ${payload.themeLabel}`, payload.themeTitle, payload.subtitle);
+      header.classList.add("hub-header");
+      view.append(summaryCard());
+
+      const groups = [
+        ["mini", "Mini-testes por capítulo"],
+        ["final", "Teste Final Integrador"],
+      ];
+      for (const [kind, label] of groups) {
+        const modules = payload.modules.filter(module => module.kind === kind);
+        if (!modules.length) continue;
+        const section = appendTo(view, "section", "section");
+        const head = appendTo(section, "div", "section-head");
+        const heading = appendTo(head, "h2", "", label);
+        heading.id = `section-${kind}`;
+        section.setAttribute("aria-labelledby", heading.id);
+        if (kind === "mini") appendTo(head, "p", "legend", "EM escolha múltipla · V/F verdadeiro/falso · MS múltipla seleção · RC resposta curta");
+        const cards = appendTo(section, "div", kind === "mini" ? "cards" : "cards-final");
+        for (const module of modules) cards.append(moduleCard(module, kind === "final"));
+      }
+      addStorageNotice(view);
+      openView(view, { focus });
+    }
+
+    function summaryCard() {
+      const completed = payload.modules.filter(module => states.get(module.id).completedAt);
+      const [correct, total] = completed.reduce(([sumCorrect, sumTotal], module) => {
+        const [nextCorrect, nextTotal] = score(module).objective;
+        return [sumCorrect + nextCorrect, sumTotal + nextTotal];
+      }, [0, 0]);
+      const questionCount = payload.modules.reduce((count, module) => count + module.questions.length, 0);
+      const card = el("section", "panel summary");
+      card.setAttribute("aria-label", "Progresso global");
+      const left = appendTo(card, "div");
+      appendTo(left, "p", "summary-label", "Progresso global");
+      appendTo(left, "p", "summary-value numeric", `${completed.length} de ${payload.modules.length} módulos concluídos`);
+      const meter = appendTo(left, "div", "meter");
+      meter.setAttribute("role", "progressbar");
+      meter.setAttribute("aria-label", "Módulos concluídos");
+      meter.setAttribute("aria-valuemin", "0");
+      meter.setAttribute("aria-valuemax", String(payload.modules.length));
+      meter.setAttribute("aria-valuenow", String(completed.length));
+      appendTo(meter, "div", "meter-fill").style.width = `${100 * completed.length / payload.modules.length}%`;
+      card.append(statList([
+        ["Módulos concluídos", `${completed.length}/${payload.modules.length}`],
+        ["Total de perguntas", questionCount],
+        ["Precisão nas objetivas", percent(correct, total), total ? `${correct}/${total}` : ""],
+      ]));
+      return card;
+    }
+
+    function moduleCard(module, wide = false) {
+      const state = states.get(module.id);
+      const card = el("article", `panel module-card${wide ? " module-card--final" : ""}`);
+      const top = appendTo(card, "div", "card-top");
+      appendTo(top, "span", "badge", module.chapterRef);
+      if (state.completedAt) {
+        const [correct, total] = score(module).objective;
+        const status = pill(`Concluído · ${correct}/${total}`, "ok");
+        status.title = `${correct} de ${total} perguntas objetivas certas`;
+        status.prepend(icon("check"));
+        top.append(status);
+      } else if (state.started) {
+        const status = pill("Em curso", "accent");
+        status.prepend(el("span", "dot"));
+        top.append(status);
+      } else {
+        top.append(pill("Por iniciar", "neutral"));
+      }
+
+      appendTo(card, "h3", "", module.title);
+      const meta = appendTo(card, "p", "meta-line");
+      appendTo(meta, "span", "", module.slidesRange);
+      appendTo(meta, "span", "", `${module.questions.length} perguntas`);
+      appendTo(meta, "span", "", `${module.timeLimitMinutes} min`);
+      meta.append(compositionShort(module));
+      if (wide) appendTo(card, "p", "module-desc", module.description);
+      else card.title = module.description;
+
+      const foot = appendTo(card, "div", "card-foot");
+      const note = appendTo(foot, "span", "note");
+      const actions = appendTo(foot, "div", "actions");
+      if (state.completedAt) {
+        note.textContent = `Tempo ${elapsedLabel(module)}`;
+        actions.append(button("Refazer", () => confirmReset(module), { variant: "compact", iconName: "redo" }),
+          button("Ver revisão", () => showReview(module), { variant: "primary compact" }));
+      } else if (state.started) {
+        note.textContent = `${answeredCount(module)}/${module.questions.length} respondidas · ${duration(Math.floor(state.elapsedMs / 1000))}`;
+        actions.append(button("Retomar", () => showTest(module), { variant: "primary compact", iconName: "arrowRight", iconAfter: true }));
+      } else {
+        actions.append(button("Iniciar", () => showTest(module), { variant: "primary compact", iconName: "arrowRight", iconAfter: true }));
+      }
+      return card;
+    }
+
+    /* Introdução — só em ficheiros com um único módulo */
+    function showIntro(module, { focus = true } = {}) {
+      stopClock();
+      const state = states.get(module.id);
+      const view = el("div", "wrap narrow page");
+      if (isHub()) {
+        const back = button("Voltar ao índice", showIndex, { variant: "ghost compact", iconName: "back" });
+        back.style.marginBlockEnd = "1rem";
+        view.append(back);
+      }
+      pageHeader(view, `${payload.courseCode} · ${payload.themeLabel} · ${module.chapterRef}`, module.title, module.description);
+      const card = appendTo(view, "section", "panel intro-card");
+      card.append(statList([
+        ["Âmbito", module.slidesRange],
+        ["Composição", composition(module)],
+        ["Tempo recomendado", `${module.timeLimitMinutes} min`],
+      ]));
+      appendTo(card, "p", "", "As soluções e explicações ficam disponíveis depois de terminares. Podes voltar a perguntas anteriores, marcar perguntas para rever e continuar mesmo depois de acabar o tempo recomendado.");
+      const actions = appendTo(card, "div", "actions");
+      if (state.completedAt) {
+        actions.append(button("Ver revisão", () => showReview(module), { variant: "primary" }),
+          button("Refazer", () => confirmReset(module), { iconName: "redo" }));
+      } else {
+        actions.append(button(state.started ? "Retomar teste" : "Iniciar teste", () => showTest(module),
+          { variant: "primary", iconName: "arrowRight", iconAfter: true }));
+        if (state.started) appendTo(actions, "span", "muted numeric", `${answeredCount(module)}/${module.questions.length} respondidas`);
+      }
+      addStorageNotice(view);
+      openView(view, { focus });
+    }
+
+    /* Cronómetro */
+    function elapsedMs() {
+      const clock = activeClock;
+      return clock.state.elapsedMs + (clock.running ? performance.now() - clock.startedAt : 0);
+    }
+
+    function checkpointClock() {
+      if (!activeClock) return;
+      activeClock.state.elapsedMs = elapsedMs();
+      activeClock.startedAt = performance.now();
+      save(activeClock.module);
+    }
+
+    function setRunning(running) {
+      const clock = activeClock;
+      if (!clock) return;
+      if (clock.running !== running) {
+        checkpointClock();
+        clock.running = running;
+        clock.startedAt = performance.now();
+      }
+      clock.onChange?.();
+    }
+
+    function toggleManualPause() {
+      const clock = activeClock;
+      if (!clock) return;
+      clock.manualPaused = !clock.manualPaused;
+      setRunning(!clock.manualPaused && !document.hidden);
+    }
+
+    function stopClock() {
+      activeTest = null;
+      if (!activeClock) return;
+      clearInterval(activeClock.interval);
+      checkpointClock();
+      activeClock = null;
+    }
+
+    window.addEventListener("pagehide", checkpointClock);
+    document.addEventListener("visibilitychange", () => {
+      if (!activeClock) return;
+      if (document.hidden) setRunning(false);
+      else if (!activeClock.manualPaused) setRunning(true);
+    });
+
+    document.addEventListener("keydown", event => {
+      if (!activeTest || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (document.querySelector("dialog[open]")) return;
+      const target = event.target;
+      if (target instanceof HTMLTextAreaElement || target?.isContentEditable) return;
+      if (target instanceof HTMLInputElement && target.type !== "radio" && target.type !== "checkbox") return;
+      activeTest.handleKey(event);
+    });
+
+    /* Ecrã 2 — Execução do teste */
+    function showTest(module) {
+      const state = states.get(module.id);
+      if (state.completedAt) return showReview(module);
+      stopClock();
+      state.started = true;
+      const total = module.questions.length;
+
+      const view = el("div", "test-view");
+      const sticky = appendTo(view, "header", "testbar");
+      const bar = appendTo(sticky, "div", "wrap test-wrap testbar-row");
+      const left = appendTo(bar, "div", "testbar-left");
+      left.append(button(isHub() ? "Índice" : "Início", showIndex, { variant: "ghost compact", iconName: "back" }));
+      const name = appendTo(left, "strong", "testbar-name");
+      name.title = module.title;
+      appendTo(name, "span", "full", module.title);
+      appendTo(name, "span", "short", module.kind === "final" ? "Teste final" : module.chapterRef);
+      const counter = appendTo(left, "span", "testbar-counter");
+      const right = appendTo(bar, "div", "testbar-right");
+      const timer = button("", toggleManualPause, { variant: "timer" });
+      const finishButton = button("Terminar", finish, { variant: "compact" });
+      right.append(timer, finishButton);
+      const track = appendTo(sticky, "div", "thin-progress");
+      track.setAttribute("role", "progressbar");
+      track.setAttribute("aria-label", "Perguntas respondidas");
+      track.setAttribute("aria-valuemin", "0");
+      track.setAttribute("aria-valuemax", String(total));
+      const fill = appendTo(track, "div", "thin-progress-fill");
+
+      const body = appendTo(view, "div", "wrap test-wrap test-body");
+      const nav = appendTo(body, "nav", total > 20 ? "qnav dense" : "qnav");
+      nav.setAttribute("aria-label", "Navegação por pergunta");
+      const navButtons = module.questions.map((question, index) => {
+        const item = button(String(question.id), () => goTo(index));
+        nav.append(item);
+        return item;
+      });
+
+      const card = appendTo(body, "section", "panel qcard");
+      card.setAttribute("aria-labelledby", "test-prompt");
+      const head = appendTo(card, "div", "qcard-head");
+      const content = appendTo(card, "div", "qcard-body");
+      const foot = appendTo(card, "div", "qcard-foot");
+      const previous = button("Anterior", () => goTo(state.index - 1), { iconName: "arrowLeft" });
+      const hint = appendTo(foot, "span", "kbd-hint");
+      const advance = button("Seguinte", () => {
+        if (state.index + 1 === total) finish();
+        else goTo(state.index + 1);
+      }, { variant: "primary" });
+      foot.prepend(previous);
+      foot.append(advance);
+      addStorageNotice(body);
+
+      let flagButton = null;
+
+      function isFlagged(question) {
+        return state.flagged.includes(question.id);
+      }
+
+      function missingQuestions() {
+        return module.questions.filter(question => !isAnswered(question, state.answers[question.id]));
+      }
+
+      function updateProgress() {
+        const missing = missingQuestions().length;
+        const count = total - missing;
+        counter.textContent = `${state.index + 1}/${total} · ${count} resp.`;
+        counter.setAttribute("aria-label", `Pergunta ${state.index + 1} de ${total}, ${count} respondidas`);
+        fill.style.width = `${100 * count / total}%`;
+        track.setAttribute("aria-valuenow", String(count));
+        navButtons.forEach((item, index) => {
+          const question = module.questions[index];
+          const filled = isAnswered(question, state.answers[question.id]);
+          const flagged = isFlagged(question);
+          item.dataset.answered = String(filled);
+          item.dataset.flagged = String(flagged);
+          item.setAttribute("aria-label",
+            `Pergunta ${question.id}, ${filled ? "respondida" : "por responder"}${flagged ? ", marcada para rever" : ""}`);
+          if (index === state.index) item.setAttribute("aria-current", "step");
+          else item.removeAttribute("aria-current");
+        });
+      }
+
+      function updateTimer() {
+        if (!activeClock) return;
+        const elapsed = Math.floor(elapsedMs() / 1000);
+        const remaining = module.timeLimitMinutes * 60 - elapsed;
+        const over = remaining < 0;
+        const paused = !activeClock.running;
+        const time = over ? `+${duration(-remaining)}` : duration(remaining);
+        timer.classList.toggle("is-over", over);
+        timer.classList.toggle("is-paused", paused);
+        timer.setAttribute("aria-pressed", String(activeClock.manualPaused));
+        const description = over
+          ? `Tempo recomendado esgotado há ${duration(-remaining)}. Podes continuar e terminar quando quiseres.`
+          : `Tempo restante: ${duration(remaining)}.`;
+        const action = activeClock.manualPaused ? "Cronómetro em pausa — clica para retomar." : "Clica para pausar o cronómetro.";
+        timer.title = `${description} ${action}`;
+        timer.setAttribute("aria-label", `${description} ${action}`);
+        const iconName = activeClock.manualPaused ? "play" : "pause";
+        if (timer.dataset.icon !== iconName || timer.dataset.time !== time) {
+          timer.dataset.icon = iconName;
+          timer.dataset.time = time;
+          setButtonContent(timer, time, iconName);
+        }
+      }
+
+      function renderHead(question) {
+        head.replaceChildren();
+        const type = appendTo(head, "div", "qcard-type");
+        appendTo(type, "span", "badge", question.typeLabel);
+        if (question.statements?.length) appendTo(type, "span", "type-hint", "Afirmações");
+        if (question.type === "multi") appendTo(type, "span", "type-hint", "Seleciona todas as corretas");
+        flagButton = button("", toggleFlag, { variant: "flag" });
+        head.append(flagButton);
+        updateFlagButton(question);
+      }
+
+      function updateFlagButton(question) {
+        const on = isFlagged(question);
+        flagButton.setAttribute("aria-pressed", String(on));
+        flagButton.title = on ? "Desmarcar (tecla F)" : "Marcar para rever (tecla F)";
+        flagButton.replaceChildren(icon("flag"), el("span", "flag-text", on ? "Marcada para rever" : "Marcar para rever"));
+      }
+
+      function renderHint(question) {
+        hint.replaceChildren();
+        hint.hidden = question.type === "short";
+        if (hint.hidden) return;
+        const keys = [...question.options].map(option => option.key).sort();
+        const first = keys[0];
+        const last = keys[keys.length - 1];
+        hint.title = `Atalhos: ${first}–${last} ou 1–${keys.length} escolhem a opção, ← → mudam de pergunta, F marca para rever.`;
+        appendTo(hint, "kbd", "", `${first}–${last}`);
+        hint.append("·");
+        appendTo(hint, "kbd", "", "←");
+        appendTo(hint, "kbd", "", "→");
+      }
+
+      function renderQuestion() {
+        const question = module.questions[state.index];
+        renderHead(question);
+        content.replaceChildren();
+        if (question.scenario) appendTo(content, "p", "scenario", question.scenario);
+        renderStatements(content, question.statements);
+        const prompt = appendTo(content, "h1", "prompt", question.prompt);
+        prompt.id = "test-prompt";
+        questionInput(content, question, state.answers[question.id], answer => {
+          state.answers[question.id] = answer;
+          checkpointClock();
+          updateProgress();
+        });
+        renderHint(question);
+        previous.disabled = state.index === 0;
+        const last = state.index + 1 === total;
+        setButtonContent(advance, last ? "Terminar teste" : "Seguinte", last ? "" : "arrowRight", true);
+        updateProgress();
+        navButtons[state.index]?.scrollIntoView({ inline: "nearest", block: "nearest" });
+        return prompt;
+      }
+
+      function goTo(index) {
+        if (index < 0 || index >= total) return;
+        state.index = index;
+        checkpointClock();
+        const prompt = renderQuestion();
+        if (card.getBoundingClientRect().top < 0) window.scrollTo(0, 0);
+        focusHeading(prompt, true);
+      }
+
+      function toggleFlag() {
+        const question = module.questions[state.index];
+        state.flagged = isFlagged(question)
+          ? state.flagged.filter(id => id !== question.id)
+          : [...state.flagged, question.id].sort((a, b) => a - b);
+        checkpointClock();
+        updateFlagButton(question);
+        updateProgress();
+      }
+
+      function selectOption(key) {
+        const inputs = [...content.querySelectorAll(".option input")];
+        let input = null;
+        if (/^[1-9]$/.test(key)) input = inputs[Number(key) - 1];
+        else if (/^[a-z]$/i.test(key)) input = inputs.find(item => item.value.toLowerCase() === key.toLowerCase());
+        if (!input) return false;
+        input.click();
+        return true;
+      }
+
+      function handleKey(event) {
+        const key = event.key;
+        if (key === "ArrowLeft") {
+          event.preventDefault();
+          goTo(state.index - 1);
+        } else if (key === "ArrowRight") {
+          event.preventDefault();
+          goTo(state.index + 1);
+        } else if (key === "f" || key === "F") {
+          event.preventDefault();
+          toggleFlag();
+        } else if (key.length === 1 && selectOption(key)) {
+          event.preventDefault();
+        }
+      }
+
+      function finish() {
+        const missing = missingQuestions();
+        const flagged = module.questions.filter(isFlagged);
+        if (!missing.length && !flagged.length) {
+          submit();
+          return;
+        }
+        const ids = list => list.map(question => question.id).join(", ");
+        finishSummary.replaceChildren();
+        if (missing.length) {
+          const item = appendTo(finishSummary, "li", "tone-warn");
+          item.append(icon("alert"));
+          const text = appendTo(item, "div", "", missing.length === 1
+            ? "Falta responder a 1 pergunta."
+            : `Faltam responder ${missing.length} perguntas.`);
+          appendTo(text, "small", "", `Pergunta${missing.length === 1 ? "" : "s"} ${ids(missing)}`);
+        }
+        if (flagged.length) {
+          const item = appendTo(finishSummary, "li", "tone-warn");
+          item.append(icon("flag"));
+          const text = appendTo(item, "div", "", flagged.length === 1
+            ? "Tens 1 pergunta marcada para rever."
+            : `Tens ${flagged.length} perguntas marcadas para rever.`);
+          appendTo(text, "small", "", `Pergunta${flagged.length === 1 ? "" : "s"} ${ids(flagged)}`);
+        }
+        const done = appendTo(finishSummary, "li", "tone-neutral");
+        done.append(icon("check"));
+        appendTo(done, "div", "numeric", `${total - missing.length} de ${total} perguntas respondidas.`);
+        finishDialog.querySelector("form").onsubmit = event => {
+          if (event.submitter?.value !== "finish") return;
+          event.preventDefault();
+          finishDialog.close();
+          submit();
+        };
+        finishDialog.showModal();
+      }
+
+      function submit() {
+        stopClock();
+        state.completedAt = new Date().toISOString();
+        save(module);
+        showReview(module);
+      }
+
+      renderQuestion();
+      openView(view);
+      activeClock = {
+        state,
+        module,
+        running: !document.hidden,
+        manualPaused: false,
+        startedAt: performance.now(),
+        onChange: updateTimer,
+        interval: setInterval(() => {
+          if (activeClock?.running) checkpointClock();
+          updateTimer();
+        }, 1000),
+      };
+      activeTest = { handleKey };
+      save(module);
+      updateTimer();
+    }
+
+    function questionInput(container, question, answer, onAnswer) {
+      if (question.type === "short") {
+        const wrapper = appendTo(container, "div");
+        const label = appendTo(wrapper, "label", "short-label", "Resposta objetiva em 2 a 3 linhas");
+        label.htmlFor = "short-answer";
+        label.style.display = "block";
+        label.style.marginBlockEnd = ".35rem";
+        const textarea = appendTo(wrapper, "textarea");
+        textarea.id = label.htmlFor;
+        textarea.maxLength = question.maxChars ?? 600;
+        textarea.value = answer ?? "";
+        textarea.setAttribute("aria-describedby", "short-counter");
+        const counter = appendTo(wrapper, "p", "counter");
+        counter.id = "short-counter";
+        const updateCount = () => {
+          counter.textContent = `${textarea.value.length} / ${textarea.maxLength} carateres`;
+        };
+        textarea.addEventListener("input", () => {
+          updateCount();
+          onAnswer(textarea.value);
+        });
+        updateCount();
+        return;
+      }
+
+      const multiple = question.type === "multi";
+      const list = appendTo(container, "div", question.type === "tf" ? "option-list option-list--tf" : "option-list");
+      list.setAttribute("role", multiple ? "group" : "radiogroup");
+      list.setAttribute("aria-labelledby", "test-prompt");
+      const options = [...question.options].sort((a, b) => a.key.localeCompare(b.key));
+      for (const option of options) {
+        const label = appendTo(list, "label", `option ${multiple ? "option--multi" : "option--single"}`);
+        const input = appendTo(label, "input");
+        input.type = multiple ? "checkbox" : "radio";
+        input.name = "answer";
+        input.value = option.key;
+        input.checked = multiple ? Boolean(answer?.includes(option.key)) : answer === option.key;
+        const mark = appendTo(label, "span", "option-mark");
+        mark.setAttribute("aria-hidden", "true");
+        if (multiple) mark.append(icon("check"));
+        appendTo(label, "span", "option-letter", option.key);
+        appendTo(label, "span", "option-text", option.text);
+        input.addEventListener("change", () => {
+          const selected = [...list.querySelectorAll("input:checked")].map(item => item.value);
+          onAnswer(multiple ? selected : selected[0]);
+        });
+      }
+    }
+
+    /* Ecrã 3 — Revisão */
+    function showReview(module) {
+      const state = states.get(module.id);
+      if (!state.completedAt) return enter(module);
+      stopClock();
+      const result = score(module);
+      const view = el("div", "wrap review-wrap page");
+      pageHeader(view, `${payload.courseCode} · ${payload.themeLabel} · ${module.chapterRef} · Revisão`, module.title, module.slidesRange);
+
+      const summary = appendTo(view, "section", "panel review-summary");
+      summary.setAttribute("aria-label", "Resumo do resultado");
+      const scoreRow = appendTo(summary, "div", "score-row");
+      const scoreBox = appendTo(scoreRow, "div", "score");
+      appendTo(scoreBox, "span", "score-label", "Pontuação nas objetivas");
+      appendTo(scoreBox, "span", "score-value", percent(...result.objective));
+      appendTo(scoreBox, "span", "score-sub", `${result.objective[0]}/${result.objective[1]} certas`);
+      const ratio = values => values.join("/");
+      const breakdownEntries = [];
+      if (result.mcq[1] > 0) breakdownEntries.push(["Escolha múltipla", ratio(result.mcq)]);
+      if (result.tf[1] > 0) breakdownEntries.push(["Verdadeiro/Falso", ratio(result.tf)]);
+      if (result.multi[1] > 0) breakdownEntries.push(["Múltipla seleção", ratio(result.multi), "tudo-ou-nada"]);
+      if (result.short[1] > 0) breakdownEntries.push(["Respostas curtas", ratio(result.short), "respondidas"]);
+      breakdownEntries.push(["Tempo gasto", elapsedLabel(module)], ["Conclusão", dateLabel(state)]);
+      scoreRow.append(statList(breakdownEntries, "breakdown"));
+
+      const actionsBox = appendTo(summary, "div", "review-actions no-print");
+      const actions = appendTo(actionsBox, "div", "actions");
+      const copyStatus = el("p", "copy-status");
+      copyStatus.setAttribute("role", "status");
+      if (result.short[1] > 0) {
+        actions.append(button("Copiar respostas curtas para IA",
+          () => copyReport(makeReport(module, true), copyStatus), { variant: "primary", iconName: "copy" }));
+      }
+      actions.append(
+        button("Copiar relatório (Markdown)", () => copyReport(makeReport(module, false), copyStatus),
+          { variant: result.short[1] === 0 ? "primary" : "", iconName: "copy" }),
+        button("Imprimir revisão", () => window.print(), { iconName: "print" }),
+        button("Refazer", () => confirmReset(module), { iconName: "redo" }),
+        button(isHub() ? "Voltar ao índice" : "Voltar ao início", showIndex, { variant: "ghost", iconName: "back" }));
+      actionsBox.append(copyStatus);
+      addStorageNotice(actionsBox);
+
+      const section = appendTo(view, "section", "section");
+      const head = appendTo(section, "div", "section-head");
+      const heading = appendTo(head, "h2", "", "Revisão por pergunta");
+      heading.id = "review-heading";
+      section.setAttribute("aria-labelledby", heading.id);
+      const filters = appendTo(head, "div", "filters no-print");
+      filters.setAttribute("role", "group");
+      filters.setAttribute("aria-label", "Filtrar perguntas");
+      const list = appendTo(section, "div", "review-list");
+      const empty = appendTo(section, "p", "filter-empty", "");
+      empty.hidden = true;
+
+      const items = module.questions.map(question => {
+        const answer = state.answers[question.id];
+        const node = reviewItem(question, answer);
+        list.append(node);
+        return {
+          node,
+          incorrect: question.type !== "short" && !isCorrect(question, answer),
+          short: question.type === "short",
+        };
+      });
+      const filterDefs = [
+        ["all", "Todas", () => true, ""],
+        ["incorrect", "Incorretas", item => item.incorrect, "Não há perguntas objetivas incorretas. Excelente trabalho!"],
+      ];
+      if (result.short[1] > 0) {
+        filterDefs.push(["short", "Respostas curtas", item => item.short, "Este teste não tem perguntas de resposta curta."]);
+      }
+      const filterButtons = filterDefs.map(([id, label, test, emptyText]) => {
+        const count = items.filter(test).length;
+        const item = button(`${label} (${count})`, () => applyFilter(id));
+        item.dataset.filter = id;
+        item.dataset.empty = emptyText;
+        filters.append(item);
+        return item;
+      });
+      function applyFilter(id) {
+        const [, , test] = filterDefs.find(([key]) => key === id);
+        let visible = 0;
+        for (const item of items) {
+          item.node.hidden = !test(item);
+          if (!item.node.hidden) visible++;
+        }
+        for (const item of filterButtons) item.setAttribute("aria-pressed", String(item.dataset.filter === id));
+        const current = filterButtons.find(item => item.dataset.filter === id);
+        empty.textContent = current.dataset.empty;
+        empty.hidden = visible > 0;
+      }
+      applyFilter("all");
+      openView(view);
+    }
+
+    function questionStatus(question, answer) {
+      if (!isAnswered(question, answer)) return ["Não respondida", ""];
+      if (question.type === "short") return ["Rubrica IA", ""];
+      return isCorrect(question, answer) ? ["Correta", "correct"] : ["Incorreta", "incorrect"];
+    }
+
+    function optionStatus(question, key, answer) {
+      if (isSingleChoice(question)) {
+        const tags = [];
+        if (key === answer) tags.push("A tua escolha");
+        if (key === question.correct) tags.push("Correta");
+        return tags;
+      }
+      const selected = Boolean(answer?.includes(key));
+      if (question.correct.includes(key)) return [selected ? "Acertada" : "Faltou marcar"];
+      return [selected ? "Marcada a mais" : "Corretamente omitida"];
+    }
+
+    function reviewItem(question, answer) {
+      const answered = isAnswered(question, answer);
+      const isShort = question.type === "short";
+      const right = !isShort && isCorrect(question, answer);
+      const tone = isShort ? "short" : right ? "correct" : "incorrect";
+      const item = el("article", `panel review-item ${tone}`);
+      const head = appendTo(item, "div", "review-head");
+      const typeText = question.statements?.length ? `${question.typeLabel} · Afirmações` : question.typeLabel;
+      appendTo(head, "span", "qlabel", `Pergunta ${question.id} · ${typeText}`);
+      let status;
+      if (isShort) status = answered ? pill("Para correção por IA", "accent") : pill("Não respondida", "warn");
+      else if (!answered) status = pill("Não respondida", "err");
+      else status = right ? pill("Correta", "ok") : pill("Incorreta", "err");
+      head.append(status);
+
+      if (question.scenario) appendTo(item, "p", "scenario", question.scenario);
+      renderStatements(item, question.statements);
+      appendTo(item, "h3", "prompt", question.prompt);
+
+      if (isShort) {
+        const comparison = appendTo(item, "div", "comparison");
+        const mine = appendTo(comparison, "div");
+        appendTo(mine, "h4", "", "A tua resposta");
+        appendTo(mine, "p", answered ? "prose" : "empty", answered ? answer : "Sem resposta.");
+        const model = appendTo(comparison, "div", "model");
+        appendTo(model, "h4", "", "Resposta-modelo");
+        appendTo(model, "p", "prose", question.modelAnswer);
+        const criteria = appendTo(item, "div");
+        appendTo(criteria, "h4", "block-label", "Critérios de correção");
+        const rubric = appendTo(criteria, "ul", "rubric");
+        for (const criterion of question.rubric) appendTo(rubric, "li", "prose", criterion);
+      } else {
+        const options = appendTo(item, "ul", "ropts");
+        const single = isSingleChoice(question);
+        for (const option of [...question.options].sort((a, b) => a.key.localeCompare(b.key))) {
+          const isRight = single ? option.key === question.correct : question.correct.includes(option.key);
+          const chosen = single ? option.key === answer : Boolean(answer?.includes(option.key));
+          const cls = isRight ? (chosen || single ? "ok" : "missed") : chosen ? "err" : "";
+          const line = appendTo(options, "li", `ropt ${cls}`);
+          const main = appendTo(line, "div", "ropt-main");
+          appendTo(main, "strong", "option-letter", option.key);
+          const summary = appendTo(main, "div");
+          appendTo(summary, "span", "ropt-text prose", option.text);
+          const tags = optionStatus(question, option.key, answer);
+          if (tags.length) {
+            const box = appendTo(summary, "span", "ropt-tags");
+            for (const tag of tags) box.append(pill(tag, tagTone(tag, isRight), "tag"));
+          }
+          appendTo(line, "p", "ropt-feedback", question.optionFeedback[option.key]);
+        }
+      }
+      const explain = appendTo(item, "div", "explain");
+      appendTo(explain, "p", "block-label", "Explicação");
+      appendTo(explain, "p", "prose", question.explanation);
+      const refs = appendTo(item, "p", "refs");
+      appendTo(refs, "span", "", "Referências");
+      for (const ref of question.refs) appendTo(refs, "span", "chip", ref);
+      return item;
+    }
+
+    function tagTone(tag, isRight) {
+      if (tag === "Correta" || tag === "Acertada") return "ok";
+      if (tag === "A tua escolha") return isRight ? "ok" : "err";
+      if (tag === "Faltou marcar") return "warn";
+      if (tag === "Marcada a mais") return "err";
+      return "neutral";
+    }
+
+    /* Exportação */
+    function markdownText(text) {
+      return text.replace(/[\\`*_\[\]#<>~|]/g, "\\$&");
+    }
+
+    function markdownBlock(label, text) {
+      return `**${label}**\n\n` + text.split(/\r?\n/).map(line => `> ${markdownText(line)}`).join("\n");
+    }
+
+    function makeReport(module, shortOnly) {
+      const state = states.get(module.id);
+      const result = score(module);
+      const parts = [
+        `# ${shortOnly ? "Correção de respostas curtas" : "Relatório do teste"} · ${markdownText(module.title)}`,
+        `${markdownText(payload.courseCode)} · ${markdownText(payload.themeLabel)} · ${markdownText(module.slidesRange)}`,
+      ];
+      if (result.short[1] > 0) {
+        parts.push("Age como corretor rigoroso de Gestão das Organizações (GO, ISCA-UA). Nas respostas curtas, avalia cada critério da rubrica, identifica lacunas ou erros conceptuais e propõe uma versão otimizada em 3 linhas. Usa a resposta-modelo e os critérios como referência e aceita formulações conceptualmente equivalentes.");
+      }
+      if (!shortOnly) {
+        const summaryBits = [`**Objetivas** ${result.objective.join(" / ")}`];
+        if (result.mcq[1] > 0) summaryBits.push(`**Escolha múltipla** ${result.mcq.join(" / ")}`);
+        if (result.tf[1] > 0) summaryBits.push(`**Verdadeiro/Falso** ${result.tf.join(" / ")}`);
+        if (result.multi[1] > 0) summaryBits.push(`**Múltipla seleção (tudo-ou-nada)** ${result.multi.join(" / ")}`);
+        const metaBits = [];
+        if (result.short[1] > 0) metaBits.push(`**Respostas curtas respondidas** ${result.short.join(" / ")}`);
+        metaBits.push(`**Tempo** ${elapsedLabel(module)}`, `**Conclusão** ${dateLabel(state)}`);
+        parts.push(summaryBits.join(" · ") + "\n\n" + metaBits.join(" · "));
+      }
+      for (const question of module.questions) {
+        if (shortOnly && question.type !== "short") continue;
+        const answer = state.answers[question.id];
+        const status = questionStatus(question, answer)[0];
+        parts.push(`## Pergunta ${question.id} · ${question.typeLabel} · ${status}`);
+        if (question.scenario) parts.push(markdownBlock("Contexto", question.scenario));
+        if (question.statements?.length) {
+          const stmts = question.statements.map((stmt, i) => `${ROMAN[i] ?? i + 1}. ${markdownText(stmt)}`);
+          parts.push("**Afirmações**\n\n" + stmts.join("\n"));
+        }
+        parts.push(markdownBlock("Enunciado", question.prompt));
+        if (question.type === "short") {
+          parts.push(markdownBlock("Resposta do estudante", isAnswered(question, answer) ? answer : "Sem resposta."));
+          parts.push(markdownBlock("Resposta-modelo", question.modelAnswer));
+          const criteria = question.rubric.map(criterion => `- ${markdownText(criterion.replace(/\s+/g, " "))}`);
+          parts.push("**Critérios da rubrica**\n\n" + criteria.join("\n"));
+        } else {
+          const choice = Array.isArray(answer) ? answer.join(", ") : answer;
+          const correct = Array.isArray(question.correct) ? question.correct.join(", ") : question.correct;
+          parts.push(`**Resposta do estudante** ${choice || "Sem resposta."} · **Correta** ${correct}`);
+          const options = [...question.options].sort((a, b) => a.key.localeCompare(b.key)).map(option => {
+            const tags = optionStatus(question, option.key, answer);
+            const label = tags.length ? ` (${tags.join(", ")})` : "";
+            const text = `${option.text}${label}. ${question.optionFeedback[option.key]}`.replace(/\s+/g, " ");
+            return `- **${option.key}** ${markdownText(text)}`;
+          });
+          parts.push(options.join("\n"));
+        }
+        parts.push(markdownBlock("Explicação", question.explanation),
+          `**Referências** ${question.refs.map(markdownText).join(" · ")}`);
+      }
+      return parts.join("\n\n") + "\n";
+    }
+
+    async function copyReport(text, status) {
+      status.replaceChildren();
+      try {
+        await navigator.clipboard.writeText(text);
+        status.append(icon("check"), "Copiado para a área de transferência.");
+      } catch {
+        if (!status.isConnected) return;
+        copyOutput.value = text;
+        if (!copyDialog.open) copyDialog.showModal();
+        copyOutput.focus();
+        copyOutput.select();
+      }
+    }
+
+    function confirmReset(module) {
+      resetDialog.querySelector("form").onsubmit = event => {
+        if (event.submitter?.value !== "reset") return;
+        event.preventDefault();
+        resetDialog.close();
+        states.set(module.id, emptyState());
+        save(module);
+        enter(module);
+      };
+      resetDialog.showModal();
+    }
+
+    if (payload) {
+      document.title = `${payload.themeLabel} · ${payload.themeTitle} · ${payload.courseCode}`;
+      showIndex({ focus: false });
+    } else {
+      const view = el("div", "wrap narrow page");
+      pageHeader(view, "Motor de testes", "Testes de consolidação", "Gera o HTML com build_quiz.py para carregar os módulos.");
+      app.append(view);
+    }
+  </script>
+</body>
+</html>
